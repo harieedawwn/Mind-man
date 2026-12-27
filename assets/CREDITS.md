@@ -1,0 +1,3 @@
+- Human animation clips: mesh2motion (https://github.com/scottpetrovic/mesh2motion-app), CC0 1.0. Packed by tools/bake-anim.py.
+- Fonts: Alegreya Sans, Barlow Condensed, Pixelify Sans, SIL OFL 1.1.
+- Characters, building, textures, effects and sounds are made for this project.

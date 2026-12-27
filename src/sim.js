@@ -1,350 +1,229 @@
-// Game rules only. No drawing, no DOM. Units are metres; the room is 24 x 14.
-export const W = 24, H = 14, PR = 0.42;
-
+// Game rules only. No drawing, no DOM. Units are metres.
+import { HALLS, DOORS, EXIT, POSTS, isFloor, hallAt } from './level.js';
+export const PR = 0.4;
 export const TUNE = {
-  speed: 6.4, slow: 0.15,
-  focusStart: 60, focusCost: 8, focusDrain: 24,
-  graze: 14, friendly: 28, grab: 18,
-  cd: { swap: 4, barrier: 6, anchor: 6 },
-  barrierLife: 4, anchorLife: 5, breakTime: 4,
-  slicer: { idle: 1.3, lock: 1.0, commit: 0.6, fire: 0.16, rest: 0.9, w: 0.95 },
-  charger: { idle: 1.0, lock: 0.9, commit: 0.5, rest: 1.1, w: 1.3, speed: 21 },
-  magnet: { idle: 1.6, lock: 0.7, commit: 0.4, fire: 1.9, rest: 0.8, r: 5.2, pull: 5.0 },
-  stalker: { idle: 1.1, lock: 0.7, commit: 0.55, fire: 0.18, rest: 0.8, r: 1.75, back: 2.4 },
-  maxCommit: 2, // attack tokens: never more than two lethal attacks committed at once
+  speed: 4.5, accel: 13, turn: 11, slow: 0.18, armor: 3,
+  focusStart: 70, focusCost: 6, focusDrain: 20, graze: 12, broke: 25, seal: 15,
+  cd: { swap: 5, barrier: 7, anchor: 7 }, barrierLife: 5, anchorLife: 6, stagger: 3.6,
+  // idle -> lock (wind-up, still tracking) -> commit (held pose, aim is fixed) -> fire -> rest (recovery: the opening)
+  slicer: { idle: 2.0, lock: 1.25, commit: 0.6, fire: 0.6, rest: 1.7, w: 1.15, len: 13, v: 30 },
+  charger: { idle: 1.7, lock: 1.15, commit: 0.55, fire: 4, rest: 1.3, w: 1.5, speed: 13.5, ramp: 0.42, crash: 2.3 },
+  magnet: { idle: 2.4, lock: 0.9, commit: 0.35, fire: 2.6, rest: 1.6, r: 6.2, pull: 3.1, ramp: 0.7 },
+  stalker: { idle: 1.6, lock: 1.0, commit: 0.7, fire: 0.45, rest: 1.7, r: 1.9, back: 1.7 },
+  gap: 0.75, // two attacks never land closer together than this
 };
+export const GR = { slicer: 0.55, charger: 0.75, magnet: 0.6, stalker: 0.5 };
+const hyp = Math.hypot, clamp = (v, a, b) => (v < a ? a : v > b ? b : v), angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+const segDist = (px, py, x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy || 1, t = clamp(((px - x1) * dx + (py - y1) * dy) / l, 0, 1); return hyp(px - x1 - dx * t, py - y1 - dy * t); };
 
-export const GR = { slicer: 0.7, charger: 0.85, magnet: 0.85, stalker: 0.65 };
-
-const ROOMS = [
-  { walls: [[7.5, 2.6, 1.4, 3], [7.5, 8.4, 1.4, 3], [13, 5.6, 2.8, 2.8], [19, 2.6, 1.4, 2.6], [19, 8.8, 1.4, 2.6]],
-    cases: [[11, 7, 100], [17.4, 2, 200], [22, 11.6, 300]], spots: [[17.3, 7], [12, 2.4], [16.6, 11.6], [21.8, 6.9], [10.6, 11.6]] },
-  { walls: [[7, 6, 3.2, 1.4], [12.4, 1.8, 1.4, 3.6], [12.4, 8.6, 1.4, 3.6], [17, 6, 3.4, 1.4]],
-    cases: [[10.6, 2.2, 100], [15.4, 7, 200], [22.2, 7, 300]], spots: [[18.6, 3], [15.6, 11.4], [21.6, 10.4], [9.6, 10.6], [21.4, 2.6]] },
-  { walls: [[6.6, 3.4, 2.4, 1.4], [6.6, 9.2, 2.4, 1.4], [11.6, 6.2, 1.6, 1.6], [16, 3, 1.6, 1.6], [16, 9.4, 1.6, 1.6], [20.4, 6.2, 1.6, 1.6]],
-    cases: [[12.4, 3, 100], [18.4, 7, 200], [22.4, 2.2, 300]], spots: [[14.6, 7], [12, 11.4], [19.6, 11.6], [20, 3.6], [9.8, 7]] },
-];
-const CREW = [
-  ['slicer', 'charger', 'magnet'],
-  ['slicer', 'charger', 'magnet', 'stalker'],
-  ['slicer', 'charger', 'stalker', 'slicer', 'magnet'],
-];
-
-const hyp = Math.hypot, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const segDist = (px, py, x1, y1, x2, y2) => {
-  const dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy || 1;
-  const t = clamp(((px - x1) * dx + (py - y1) * dy) / l, 0, 1);
-  return hyp(px - x1 - dx * t, py - y1 - dy * t);
-};
-
-export function newRun() {
-  const g = { depth: 1, haul: 0, focus: TUNE.focusStart, armor: 2, stats: { breaks: 0, grazes: 0 } };
-  enterRoom(g);
+export function newRun(heat = 0) {
+  const g = { heat, state: 'play', t: 0, focus: TUNE.focusStart, armor: TUNE.armor, bag: 0, prize: false, checkpoint: 0, stats: { breaks: 0, grazes: 0 } };
+  g.doors = DOORS.map((d) => ({ ...d, open: false, lift: 0 }));
+  g.seals = HALLS.flatMap((h, i) => h.seals.map(([x, y]) => ({ x, y, hall: i, r: 0.6, hp: 1, age: 0 })));
+  g.loot = HALLS.flatMap((h) => [...(h.loot || []).map(([x, y, v]) => ({ x, y, v })), ...(h.prize ? [{ x: h.prize[0], y: h.prize[1], v: 500, prize: true }] : [])]);
+  g.guards = HALLS.flatMap((h, i) => h.guards.map(([type, x, y]) => ({ type, hall: i, hx: x, hy: y })));
+  g.guards.forEach((q, id) => { q.id = id; q.r = GR[q.type]; resetGuard(q); });
+  g.p = { x: 8.5, y: 36, vx: 0, vy: 0, ang: -Math.PI / 2, inv: 0, walk: 0, act: null, actT: 9 };
+  Object.assign(g, { hall: 0, bars: [], anchor: null, fx: [], ev: [], cd: { swap: 0, barrier: 0, anchor: 0 }, trail: [], stop: 0, slow: 1, focusOn: false, lastHit: -9, cause: '' });
   return g;
 }
-
-export function enterRoom(g) {
-  const room = ROOMS[(g.depth - 1) % ROOMS.length], crew = CREW[Math.min(g.depth, CREW.length) - 1];
-  Object.assign(g, {
-    state: 'play', t: 0, roomT: 0, awake: false, heat: 0, stop: 0, shake: 0, slow: 1, focusOn: false, cause: '',
-    roomId: (g.depth - 1) % ROOMS.length,
-    walls: room.walls.map(([x, y, w, h]) => ({ x, y, w, h })),
-    cases: room.cases.map(([x, y, v]) => ({ x, y, v })),
-    guards: crew.map((type, i) => ({
-      id: i, type, x: room.spots[i][0], y: room.spots[i][1], r: GR[type], st: 'idle', p: 0,
-      time: 0.5 + i * 0.75, ang: Math.PI, broken: 0, vx: 0, vy: 0, tx: 0, ty: 0, grazed: false, face: -1,
-    })),
-    p: { x: 1.7, y: 7, vx: 0, vy: 0, fx: 1, fy: 0, face: 1, inv: 0, carry: [], walk: 0 },
-    exit: { x: 0.1, y: 5.4, w: 1.5, h: 3.2, open: false },
-    bars: [], anchor: null, fx: [], cd: { swap: 0, barrier: 0, anchor: 0 }, trail: [],
-  });
+function resetGuard(q) { Object.assign(q, { x: q.hx, y: q.hy, st: 'sleep', p: 0, time: 0.8 + (q.id % 3) * 0.9, ang: Math.PI / 2, broken: 0, crash: 0, v: 0, walk: 0, tx: q.hx, ty: q.hy, reach: 0, hit: false, hurt: 9, seed: q.id * 1.7 }); }
+/** Back to the entrance of the hall you died in. Broken seals and open doors stay. */
+export function retry(g) {
+  const h = HALLS[g.checkpoint], from = [[8.5, 36], [8, 17.4], [28.6, 12], [55.6, 11], [70, 28.6], [51.4, 35], [30.4, 35]][g.checkpoint];
+  for (const q of g.guards) if (q.hall === g.checkpoint) resetGuard(q);
+  Object.assign(g.p, { x: from[0], y: from[1], vx: 0, vy: 0, inv: 1, act: null, actT: 9 });
+  Object.assign(g, { state: 'play', armor: TUNE.armor, focus: Math.max(g.focus, TUNE.focusStart), bars: [], anchor: null, trail: [], fx: [], stop: 0, cause: '', cd: { swap: 0, barrier: 0, anchor: 0 } });
+  return h;
 }
-
-const fx = (g, k, x, y, o) => { g.fx.push({ k, x, y, age: 0, life: 0.5, seed: Math.random() * 99, role: 'tool', ...o }); };
+const ev = (g, k, x, y, a = 1) => g.ev.push({ k, x, y, a }); // for sound and camera only
+const fx = (g, k, x, y, o) => g.fx.push({ k, x, y, age: 0, life: 0.6, seed: (g.t * 37) % 10, ...o });
 const addFocus = (g, n) => { g.focus = clamp(g.focus + n, 0, 100); };
 
-function pushOut(g, o, r, solidBars = true) {
+function pushOut(g, o, r, bars = true) {
   let hit = null;
-  for (const w of g.walls) {
-    const cx = clamp(o.x, w.x, w.x + w.w), cy = clamp(o.y, w.y, w.y + w.h);
-    let dx = o.x - cx, dy = o.y - cy, d = hyp(dx, dy);
-    if (d >= r) continue;
-    hit = 'wall';
-    if (d > 1e-6) { o.x = cx + (dx / d) * r; o.y = cy + (dy / d) * r; } else {
-      const l = o.x - w.x, R = w.x + w.w - o.x, t = o.y - w.y, b = w.y + w.h - o.y, m = Math.min(l, R, t, b);
-      if (m === l) o.x = w.x - r; else if (m === R) o.x = w.x + w.w + r; else if (m === t) o.y = w.y - r; else o.y = w.y + w.h + r;
+  for (let k = 0; k < 2; k++) {
+    const x0 = Math.floor(o.x - r), x1 = Math.floor(o.x + r), y0 = Math.floor(o.y - r), y1 = Math.floor(o.y + r);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!isFloor(x, y)) {
+      const cx = clamp(o.x, x, x + 1), cy = clamp(o.y, y, y + 1), dx = o.x - cx, dy = o.y - cy, d = hyp(dx, dy);
+      if (d >= r) continue; hit = 'wall';
+      if (d > 1e-5) { o.x = cx + (dx / d) * r; o.y = cy + (dy / d) * r; } else if (isFloor(x, y + 1)) o.y = y + 1 + r; else if (isFloor(x, y - 1)) o.y = y - r; else if (isFloor(x + 1, y)) o.x = x + 1 + r; else o.x = x - r;
     }
   }
-  if (solidBars) for (const b of g.bars) {
-    const d = segDist(o.x, o.y, b.x1, b.y1, b.x2, b.y2), lim = r + 0.25;
-    if (d >= lim) continue;
-    hit = 'bar';
-    const nx = b.y2 - b.y1, ny = b.x1 - b.x2, l = hyp(nx, ny) || 1, s = Math.sign((o.x - b.x1) * nx + (o.y - b.y1) * ny) || 1;
-    o.x += (nx / l) * s * (lim - d); o.y += (ny / l) * s * (lim - d);
-  }
-  const X = clamp(o.x, r, W - r), Y = clamp(o.y, r, H - r);
-  if (X !== o.x || Y !== o.y) { hit = hit || 'edge'; o.x = X; o.y = Y; }
+  const round = (c, R, tag) => { const dx = o.x - c.x, dy = o.y - c.y, d = hyp(dx, dy) || 1e-3; if (d < R + r) { o.x = c.x + (dx / d) * (R + r); o.y = c.y + (dy / d) * (R + r); hit = tag; } };
+  for (const c of POSTS) round(c, c.r, 'post');
+  for (const s of g.seals) if (s.hp > 0 && s !== o) round(s, s.r, 'seal');
+  for (const d of g.doors) if (d.lift < 0.7) { const a = d.axis === 'x' ? o.x - d.x : o.y - d.y, b = d.axis === 'x' ? o.y - d.y : o.x - d.x; if (Math.abs(a) < 0.35 + r && Math.abs(b) < 2.5) { const s = Math.sign(a) || 1; if (d.axis === 'x') o.x = d.x + s * (0.35 + r); else o.y = d.y + s * (0.35 + r); hit = 'door'; } }
+  if (bars) for (const b of g.bars) { const d = segDist(o.x, o.y, b.x1, b.y1, b.x2, b.y2), lim = r + 0.25; if (d >= lim) continue; hit = 'bar'; const nx = b.y2 - b.y1, ny = b.x1 - b.x2, l = hyp(nx, ny) || 1, s = Math.sign((o.x - b.x1) * nx + (o.y - b.y1) * ny) || 1; o.x += (nx / l) * s * (lim - d); o.y += (ny / l) * s * (lim - d); }
   return hit;
 }
-
-function hurt(g, cause) {
-  const p = g.p;
-  if (p.inv > 0 || g.state !== 'play') return;
-  g.armor--; p.inv = 1.3; g.stop = 0.12; g.shake = 1; g.cause = cause;
-  fx(g, 'burst', p.x, p.y, { role: 'danger', life: 0.6 });
-  if (g.armor <= 0) { g.state = 'dead'; g.stop = 0; }
-}
-
-function breakGuard(g, q, by) {
-  if (by) { addFocus(g, TUNE.friendly); g.stop = 0.08; g.shake = 0.7; g.stats.breaks++; }
-  fx(g, 'burst', q.x, q.y, { life: 0.6 });
-  if (q.broken > 0 && q.broken < TUNE.breakTime - 0.4) { // hit again while broken: it drops a part
-    const c = { x: q.x, y: q.y + q.r + 0.5, v: 50 };
-    pushOut(g, c, 0.4); g.cases.push(c);
-    fx(g, 'text', q.x, q.y - 1.6, { text: 'SHATTER', life: 1 });
-    q.broken = TUNE.breakTime + 3;
-  } else {
-    fx(g, 'text', q.x, q.y - 1.6, { text: 'BREAK', life: 0.9 });
-    q.broken = TUNE.breakTime;
+/** How far a ground strike travels before stone or a barrier stops it. */
+function reach(g, x, y, a, max, w) {
+  const c = Math.cos(a), s = Math.sin(a);
+  for (let d = 0.6; d < max; d += 0.2) {
+    const px = x + c * d, py = y + s * d;
+    if (!isFloor(px, py)) return d;
+    for (const o of POSTS) if (hyp(o.x - px, o.y - py) < o.r + w * 0.15) return d;
+    for (const o of g.seals) if (o.hp > 0 && hyp(o.x - px, o.y - py) < o.r) return d;
+    for (const b of g.bars) if (segDist(px, py, b.x1, b.y1, b.x2, b.y2) < 0.3) return d;
   }
-  q.st = 'idle'; q.time = 0.8; q.vx = q.vy = 0;
+  return max;
 }
-
-/** Clip a beam at player barriers. Returns end distance. */
-function beamReach(g, x, y, a) {
-  let far = 40;
-  const dx = Math.cos(a), dy = Math.sin(a);
-  for (const b of g.bars) {
-    const ex = b.x2 - b.x1, ey = b.y2 - b.y1, den = dx * ey - dy * ex;
-    if (Math.abs(den) < 1e-6) continue;
-    const t = ((b.x1 - x) * ey - (b.y1 - y) * ex) / den, u = ((b.x1 - x) * dy - (b.y1 - y) * dx) / den;
-    if (t > 0 && u >= 0 && u <= 1) far = Math.min(far, t);
-  }
-  const tx = dx > 0 ? (W - x) / dx : dx < 0 ? -x / dx : 99, ty = dy > 0 ? (H - y) / dy : dy < 0 ? -y / dy : 99;
-  return Math.min(far, tx, ty);
+function hurt(g, cause, ang) {
+  const p = g.p; if (p.inv > 0 || g.state !== 'play') return;
+  g.armor--; p.inv = 1.5; p.act = 'hurt'; p.actT = 0; g.stop = 0.13; g.cause = cause; p.vx += Math.cos(ang) * 7; p.vy += Math.sin(ang) * 7;
+  fx(g, 'hit', p.x, p.y, { ang, life: 0.5 }); ev(g, 'hurt', p.x, p.y);
+  if (g.armor <= 0) { g.state = 'dead'; p.act = 'dead'; }
 }
-const beamSeg = (g, q) => {
-  const a = beamReach(g, q.x, q.y, q.ang), b = beamReach(g, q.x, q.y, q.ang + Math.PI), c = Math.cos(q.ang), s = Math.sin(q.ang);
-  return { x1: q.x - c * b, y1: q.y - s * b, x2: q.x + c * a, y2: q.y + s * a };
-};
-function laneSeg(g, q) { // where the charge will end
-  const c = Math.cos(q.ang), s = Math.sin(q.ang), o = { x: q.x, y: q.y };
-  for (let d = 0; d < 34; d += 0.4) { o.x += c * 0.4; o.y += s * 0.4; if (pushOut(g, o, q.r)) break; }
-  return { x1: q.x, y1: q.y, x2: o.x, y2: o.y };
+function breakSeal(g, s, ang) {
+  if (s.hp <= 0 || g.hall !== s.hall) return; const h = HALLS[s.hall]; s.hp = 0; s.age = 0; s.ang = ang; g.stop = 0.1; addFocus(g, TUNE.seal); fx(g, 'stone', s.x, s.y, { ang, life: 1.6 }); ev(g, 'seal', s.x, s.y);
+  if (g.seals.every((o) => o.hall !== s.hall || o.hp <= 0) && (!h.prize || g.prize)) openDoor(g, h.door);
 }
-
+function openDoor(g, i) { const d = g.doors[i]; if (!d.open) { d.open = true; ev(g, 'door', d.x, d.y); } }
+function breakGuard(g, q, ang) {
+  if (q.broken > 0) return; q.broken = TUNE.stagger; q.st = 'rest'; q.time = 0.4; q.hurt = 0; q.v = 0; g.stop = 0.1; g.stats.breaks++; addFocus(g, TUNE.broke);
+  fx(g, 'hit', q.x, q.y, { ang, life: 0.5 }); ev(g, 'break', q.x, q.y);
+}
 export function swapTarget(g, dx, dy) {
-  const p = g.p, has = hyp(dx, dy) > 0.2, a = Math.atan2(dy, dx);
-  let best = null, bs = 1e9;
-  for (const o of [...g.guards, ...g.cases]) {
-    const d = hyp(o.x - p.x, o.y - p.y);
-    let s = d;
-    if (has) {
-      const da = Math.abs(Math.atan2(Math.sin(Math.atan2(o.y - p.y, o.x - p.x) - a), Math.cos(Math.atan2(o.y - p.y, o.x - p.x) - a)));
-      if (da > 0.55) continue;
-      s = da * 9 + d * 0.25;
-    }
+  const p = g.p, has = hyp(dx, dy) > 0.2, a = Math.atan2(dy, dx); let best = null, bs = 1e9;
+  for (const o of [...g.guards.filter((q) => q.hall === g.hall && q.st !== 'sleep' && !hidden(q)), ...g.loot]) {
+    const d = hyp(o.x - p.x, o.y - p.y); if (d > 13) continue; let s = d;
+    if (has) { const da = Math.abs(angDiff(Math.atan2(o.y - p.y, o.x - p.x), a)); if (da > 0.5) continue; s = da * 10 + d * 0.25; }
     if (s < bs) { bs = s; best = o; }
   }
   return best;
 }
-
+const hidden = (q) => q.type === 'stalker' && (q.st === 'lock' || q.st === 'commit');
 export function cast(g, tool, dx = 0, dy = 0) {
   if (g.state !== 'play') return false;
-  const p = g.p;
-  if (tool === 'anchor' && g.anchor) {
-    fx(g, 'line', p.x, p.y, { x2: g.anchor.x, y2: g.anchor.y, life: 0.35 });
-    p.x = g.anchor.x; p.y = g.anchor.y; g.anchor = null; g.cd.anchor = TUNE.cd.anchor;
-    p.inv = Math.max(p.inv, 0.15);
-    fx(g, 'ring', p.x, p.y);
-    return true;
-  }
+  const p = g.p, l0 = hyp(dx, dy);
+  if (tool === 'anchor' && g.anchor) { fx(g, 'warp', p.x, p.y, { x2: g.anchor.x, y2: g.anchor.y, life: 0.5 }); p.x = g.anchor.x; p.y = g.anchor.y; g.anchor = null; g.cd.anchor = TUNE.cd.anchor; p.inv = Math.max(p.inv, 0.2); p.vx = p.vy = 0; ev(g, 'warp', p.x, p.y); return true; }
   if (g.cd[tool] > 0) return false;
-  if (hyp(dx, dy) < 0.2) { dx = tool === 'swap' ? 0 : p.fx; dy = tool === 'swap' ? 0 : p.fy; }
   if (tool === 'swap') {
-    const o = swapTarget(g, dx, dy);
-    if (!o) return false;
-    fx(g, 'line', p.x, p.y, { x2: o.x, y2: o.y, life: 0.35 });
-    fx(g, 'ring', p.x, p.y); fx(g, 'ring', o.x, o.y);
-    const x = p.x, y = p.y; p.x = o.x; p.y = o.y; o.x = x; o.y = y;
-    pushOut(g, p, PR); pushOut(g, o, o.r || 0.4);
-    if (o.type) g.awake = true;
-    g.stop = 0.04; p.inv = Math.max(p.inv, 0.12);
+    const o = swapTarget(g, dx, dy); if (!o) return false;
+    fx(g, 'warp', p.x, p.y, { x2: o.x, y2: o.y, life: 0.5 }); const x = p.x, y = p.y; p.x = o.x; p.y = o.y; o.x = x; o.y = y; p.vx = p.vy = 0; pushOut(g, p, PR); pushOut(g, o, o.r || 0.4); p.inv = Math.max(p.inv, 0.2); g.stop = 0.05; ev(g, 'warp', x, y);
   } else if (tool === 'barrier') {
-    const l = hyp(dx, dy) || 1, nx = dx / l, ny = dy / l, cx = p.x + nx * 1.5, cy = p.y + ny * 1.5;
-    g.bars.push({ x1: cx - ny * 1.7, y1: cy + nx * 1.7, x2: cx + ny * 1.7, y2: cy - nx * 1.7, life: TUNE.barrierLife });
-    fx(g, 'ring', cx, cy);
-  } else {
-    g.anchor = { x: p.x, y: p.y, life: TUNE.anchorLife };
-    fx(g, 'ring', p.x, p.y);
-    return true;
-  }
-  g.cd[tool] = TUNE.cd[tool];
-  return true;
+    if (l0 < 0.2) { dx = Math.cos(p.ang); dy = Math.sin(p.ang); }
+    const l = hyp(dx, dy), nx = dx / l, ny = dy / l, cx = p.x + nx * 1.4, cy = p.y + ny * 1.4;
+    g.bars.push({ x1: cx - ny * 1.5, y1: cy + nx * 1.5, x2: cx + ny * 1.5, y2: cy - nx * 1.5, life: TUNE.barrierLife }); p.ang = Math.atan2(ny, nx); ev(g, 'barrier', cx, cy);
+  } else { g.anchor = { x: p.x, y: p.y, life: TUNE.anchorLife }; p.act = 'plant'; p.actT = 0; ev(g, 'plant', p.x, p.y); return true; }
+  p.act = 'cast'; p.actT = 0; g.cd[tool] = TUNE.cd[tool]; return true;
 }
-
-/** inp: {mx,my (move -1..1), focus:bool, aiming:bool}. dt is real seconds. Returns simulated seconds. */
+/** inp: {mx,my (-1..1), focus, aiming}. dt is real seconds. Returns simulated seconds. */
 export function step(g, inp, dt) {
   if (g.state !== 'play') return 0;
-  g.shake = Math.max(0, g.shake - dt * 4);
   if (g.stop > 0) { g.stop -= dt; return 0; }
-  const want = (inp.focus || inp.aiming) && g.awake;
-  if (want && !g.focusOn && g.focus > TUNE.focusCost) { g.focusOn = true; g.focus -= TUNE.focusCost; }
+  const danger = g.guards.some((q) => q.hall === g.hall && q.st !== 'sleep'), want = (inp.focus || inp.aiming) && danger;
+  if (want && !g.focusOn && g.focus > TUNE.focusCost) { g.focusOn = true; g.focus -= TUNE.focusCost; ev(g, 'focus', 0, 0); }
   if (!want) g.focusOn = false;
   if (g.focusOn) { g.focus -= TUNE.focusDrain * dt; if (g.focus <= 0) { g.focus = 0; g.focusOn = false; } }
-  g.slow += ((g.focusOn ? TUNE.slow : 1) - g.slow) * Math.min(1, dt * 18);
-  const total = dt * g.slow, n = Math.max(1, Math.ceil(total / (1 / 90)));
-  for (let i = 0; i < n && g.state === 'play'; i++) tick(g, inp, total / n);
+  g.slow += ((g.focusOn ? TUNE.slow : 1) - g.slow) * Math.min(1, dt * (g.focusOn ? 14 : 7));
+  const total = dt * g.slow, n = Math.max(1, Math.ceil(total * 90));
+  for (let i = 0; i < n && g.state === 'play' && g.stop <= 0; i++) tick(g, inp, total / n);
   return total;
 }
-
 function tick(g, inp, dt) {
-  const p = g.p;
-  g.t += dt;
+  const p = g.p; g.t += dt;
   for (const k in g.cd) g.cd[k] = Math.max(0, g.cd[k] - dt);
-  for (const f of g.fx) f.age += dt;
-  g.fx = g.fx.filter((f) => f.age < f.life);
-  for (const b of g.bars) b.life -= dt;
-  g.bars = g.bars.filter((b) => b.life > 0);
+  for (const f of g.fx) f.age += dt; g.fx = g.fx.filter((f) => f.age < f.life);
+  for (const b of g.bars) b.life -= dt; g.bars = g.bars.filter((b) => b.life > 0);
+  for (const d of g.doors) if (d.open && d.lift < 1) d.lift = Math.min(1, d.lift + dt * 0.62);
+  for (const s of g.seals) if (s.hp <= 0) s.age += dt;
   if (g.anchor && (g.anchor.life -= dt) <= 0) { g.anchor = null; g.cd.anchor = TUNE.cd.anchor * 0.5; }
-  p.inv = Math.max(0, p.inv - dt);
-
-  // player
-  const ml = hyp(inp.mx, inp.my), m = ml > 1 ? 1 / ml : 1, k = Math.min(1, dt * 16);
+  p.inv = Math.max(0, p.inv - dt); p.actT += dt; if (p.act === 'hurt' && p.actT > 0.45) p.act = null; if ((p.act === 'cast' || p.act === 'plant') && p.actT > 0.5) p.act = null;
+  // the body has weight: speed builds, the turn follows, stopping takes a step
+  const ml = hyp(inp.mx, inp.my), m = ml > 1 ? 1 / ml : 1, k = 1 - Math.exp(-dt * (ml > 0.1 ? TUNE.accel : TUNE.accel * 0.8));
   p.vx += (inp.mx * m * TUNE.speed - p.vx) * k; p.vy += (inp.my * m * TUNE.speed - p.vy) * k;
-  if (ml > 0.15) { p.fx = inp.mx / ml; p.fy = inp.my / ml; }
-  p.x += p.vx * dt; p.y += p.vy * dt; p.walk += hyp(p.vx, p.vy) * dt;
-  if (!g.awake && p.x > 4) g.awake = true;
-  g.trail.push({ t: g.t, x: p.x, y: p.y });
-  while (g.trail.length && g.trail[0].t < g.t - TUNE.stalker.back) g.trail.shift();
-
-  if (g.awake) for (const q of g.guards) guard(g, q, dt);
+  if (ml > 0.15) p.ang += angDiff(Math.atan2(inp.my, inp.mx), p.ang) * (1 - Math.exp(-dt * TUNE.turn));
+  p.x += p.vx * dt; p.y += p.vy * dt; const w0 = p.walk; p.walk += hyp(p.vx, p.vy) * dt; if (Math.floor(w0 / 1.25) !== Math.floor(p.walk / 1.25)) ev(g, 'step', p.x, p.y, 0.5);
+  g.trail.push({ t: g.t, x: p.x, y: p.y }); while (g.trail.length > 2 && g.trail[0].t < g.t - TUNE.stalker.back) g.trail.shift();
+  const h = hallAt(p.x, p.y, 1.2); if (h >= 0 && h !== g.hall) { g.hall = h; g.checkpoint = h; } if (h < 0 && g.hall >= 0 && hallAt(p.x, p.y) < 0) g.hall = -1;
+  const H = HALLS[g.hall];
+  for (const q of g.guards) {
+    if (q.hall === g.hall) { if (q.st === 'sleep' && (!H.prize || g.prize)) { q.st = 'idle'; q.time = 1.3 + q.id % 3 * 0.8; ev(g, 'wake', q.x, q.y); } if (q.st !== 'sleep') guard(g, q, dt); } else if (q.st !== 'sleep') { if (q.st !== 'idle') { q.st = 'idle'; q.crash = 0; } q.time = 1.6; q.v = 0; }
+  }
   pushOut(g, p, PR);
-
-  for (const c of g.cases) if (hyp(c.x - p.x, c.y - p.y) < 0.95) {
-    c.got = true; p.carry.push(c.v); addFocus(g, TUNE.grab); g.awake = true;
-    if (c.v > 50) { g.heat++; g.shake = Math.max(g.shake, 0.4); }
-    g.exit.open = true;
-    fx(g, 'text', c.x, c.y - 1.2, { text: '+' + c.v, role: 'loot', life: 0.9 }); fx(g, 'ring', c.x, c.y, { role: 'loot' });
+  for (const c of g.loot) if (hyp(c.x - p.x, c.y - p.y) < 0.9) {
+    c.got = true; g.bag += c.v; addFocus(g, 20); fx(g, 'gold', c.x, c.y, { life: 0.8 }); ev(g, c.prize ? 'prize' : 'loot', c.x, c.y);
+    if (c.prize) { g.prize = true; const hh = HALLS.findIndex((o) => o.prize); if (g.seals.every((o) => o.hall !== hh || o.hp <= 0)) openDoor(g, HALLS[hh].door); }
   }
-  g.cases = g.cases.filter((c) => !c.got);
-
-  const e = g.exit;
-  if (e.open && p.x < e.x + e.w && p.y > e.y && p.y < e.y + e.h) {
-    g.haul += p.carry.reduce((a, b) => a + b, 0) * [1, 2, 3, 5][Math.min(g.depth - 1, 3)];
-    g.state = 'out';
-  }
+  g.loot = g.loot.filter((c) => !c.got);
+  if (g.prize && p.x < EXIT.x + EXIT.w && p.y > EXIT.y && p.y < EXIT.y + EXIT.h) { g.state = 'out'; ev(g, 'out', p.x, p.y); }
 }
-
 function guard(g, q, dt) {
-  const T = TUNE[q.type], p = g.p;
-  if (q.broken > 0) { q.broken -= dt; return; }
-  const rate = 0.85 + g.heat * 0.18 + (g.depth - 1) * 0.07;
-  const committed = g.guards.filter((o) => o !== q && o.type !== 'magnet' && (o.st === 'commit' || o.st === 'fire')).length;
+  const T = TUNE[q.type], p = g.p, rate = 1 + g.heat * 0.14, toP = Math.atan2(p.y - q.y, p.x - q.x), dP = hyp(p.x - q.x, p.y - q.y); q.hurt += dt;
+  if (q.broken > 0) { q.broken -= dt; q.v = 0; return; }
+  if (q.crash > 0) { q.crash -= dt; q.v = 0; return; }
   q.time -= dt * (q.st === 'fire' || q.st === 'commit' ? 1 : rate);
-  const go = (st) => { q.st = st; q.time = T[st]; q.p = 0; };
-  const toP = Math.atan2(p.y - q.y, p.x - q.x);
-  if (q.st === 'idle' || q.st === 'rest') {
-    const v = { slicer: 1.1, charger: 1.7, magnet: 1.5, stalker: 0 }[q.type] * rate, keep = q.type === 'slicer' ? 5.5 : 3;
-    const d = hyp(p.x - q.x, p.y - q.y), s = d > keep ? 1 : -0.5;
-    if (q.st === 'idle') { q.x += Math.cos(toP) * v * s * dt; q.y += Math.sin(toP) * v * s * dt; pushOut(g, q, q.r); }
-    q.face = Math.cos(toP) >= 0 ? 1 : -1;
+  const go = (st) => { q.st = st; q.time = T[st]; q.p = 0; if (st !== 'idle' && st !== 'rest') ev(g, q.type + '-' + st, q.x, q.y); };
+  q.p = clamp(1 - q.time / T[q.st], 0, 1);
+  const turn = (a, s) => { q.ang += angDiff(a, q.ang) * (1 - Math.exp(-dt * s)); };
+  let want = 0;
+  if (q.st === 'idle') {
+    turn(toP, 3.2); const keep = { slicer: 6, charger: 7, magnet: 5, stalker: 5 }[q.type], sp = { slicer: 1.5, charger: 1.4, magnet: 1.2, stalker: 1.6 }[q.type];
+    want = dP > keep + 0.8 ? sp : dP < keep - 1.5 ? -sp * 0.7 : 0;
   }
-  for (const o of g.guards) if (o !== q && q.st !== 'fire') { // no stacking
-    const d = hyp(o.x - q.x, o.y - q.y), min = o.r + q.r + 0.2;
-    if (d < min && d > 1e-4) { q.x += ((q.x - o.x) / d) * (min - d) * 0.5; q.y += ((q.y - o.y) / d) * (min - d) * 0.5; pushOut(g, q, q.r); }
-  }
-  if (T[q.st]) q.p = clamp(1 - q.time / T[q.st], 0, 1);
-
-  if (q.type === 'charger' && q.st === 'fire') return charge(g, q, dt);
-  if (q.type === 'magnet' && q.st === 'fire') {
-    for (const o of [p, ...g.guards]) {
-      if (o === q) continue;
-      const dx = q.x - o.x, dy = q.y - o.y, d = hyp(dx, dy);
-      if (d > T.r || d < 1.3) continue;
-      const f = T.pull * (1 - d / T.r * 0.45) * (o === p ? 1 : 0.7);
-      o.x += (dx / d) * f * dt; o.y += (dy / d) * f * dt;
-      if (o.st === 'fire' && o.type === 'charger') o.ang += Math.sin(Math.atan2(dy, dx) - o.ang) * dt * 3; // bends charges
-    }
+  if (q.st !== 'fire' || q.type !== 'charger') {
+    q.v += (want - q.v) * (1 - Math.exp(-dt * 5)); const dir = q.st === 'idle' ? toP : q.ang; q.x += Math.cos(dir) * q.v * dt; q.y += Math.sin(dir) * q.v * dt; q.walk += q.v * dt;
+    for (const o of g.guards) if (o !== q && o.hall === q.hall && !hidden(o) && !hidden(q)) { const d = hyp(o.x - q.x, o.y - q.y), min = o.r + q.r + 0.5; if (d < min && d > 1e-4) { q.x += ((q.x - o.x) / d) * (min - d) * 0.1; q.y += ((q.y - o.y) / d) * (min - d) * 0.1; } }
+    const h = HALLS[q.hall]; q.x = clamp(q.x, h.x + 1, h.x + h.w - 1); q.y = clamp(q.y, h.y + 1, h.y + h.h - 1); pushOut(g, q, q.r);
   }
   if (q.st === 'lock') {
-    if (q.type === 'slicer' || q.type === 'charger') q.ang = toP;
-    if (q.type === 'stalker') { const o = g.trail[0]; q.tx = o.x; q.ty = o.y; }
+    if (q.type === 'stalker') { const o = g.trail[0]; q.tx += (o.x - q.tx) * Math.min(1, dt * 5); q.ty += (o.y - q.ty) * Math.min(1, dt * 5); } else turn(toP, q.p < 0.8 ? 6 : 2.5);
+    if (q.type === 'slicer') q.reach = reach(g, q.x, q.y, q.ang, T.len, T.w); if (q.type === 'charger') q.reach = reach(g, q.x, q.y, q.ang, 30, T.w);
+  }
+  if (q.type === 'charger' && q.st === 'fire') return charge(g, q, dt, T);
+  if (q.type === 'magnet' && q.st === 'fire') {
+    const e = Math.min(1, (q.p * T.fire) / T.ramp, ((1 - q.p) * T.fire) / 0.5);
+    for (const o of [p, ...g.guards]) { if (o === q || (o !== p && (o.hall !== q.hall || hidden(o)))) continue; const dx = q.x - o.x, dy = q.y - o.y, d = hyp(dx, dy); if (d > T.r || d < 1.5) continue; const f = T.pull * e * (1 - (d / T.r) * 0.35) * (o === p ? 1 : 0.6); o.x += (dx / d) * f * dt; o.y += (dy / d) * f * dt; if (o.type === 'charger' && o.st === 'fire') o.ang += angDiff(Math.atan2(dy, dx), o.ang) * dt * 1.6 * e; }
+  }
+  if (q.type === 'slicer' && q.st === 'fire') { // the strike runs along the floor, it is not instant
+    const a = q.front, b = q.p * T.fire < 0.1 ? a : (q.front = Math.min(q.reach, q.front + T.v * dt)), c = Math.cos(q.ang), s = Math.sin(q.ang);
+    if (b > a) strike(g, q, (o, r) => { const u = (o.x - q.x) * c + (o.y - q.y) * s, v = Math.abs((o.y - q.y) * c - (o.x - q.x) * s); return u > a - r - 0.2 && u < b + r + 0.2 ? v - T.w / 2 - r : 9; }, 'Cut down by the Headsman', q.ang);
   }
   if (q.time > 0) return;
-
-  if (q.st === 'idle') go('lock');
-  else if (q.st === 'lock') { if (q.type === 'magnet' || committed < TUNE.maxCommit) go('commit'); else q.time = 0.08; }
-  else if (q.st === 'commit') {
-    go('fire');
-    if (q.type === 'charger') { q.time = 3; q.grazed = false; }
-    if (q.type === 'slicer') {
-      const s = beamSeg(g, q), hitR = T.w / 2;
-      g.shake = Math.max(g.shake, 0.35);
-      lethal(g, q, (o, r) => segDist(o.x, o.y, s.x1, s.y1, s.x2, s.y2) - hitR - r, 'Slicer beam');
-    }
-    if (q.type === 'stalker') {
-      fx(g, 'ring', q.x, q.y); q.x = q.tx; q.y = q.ty; pushOut(g, q, q.r);
-      g.shake = Math.max(g.shake, 0.45);
-      lethal(g, q, (o, r) => hyp(o.x - q.tx, o.y - q.ty) - T.r - r, 'Stalker landing');
-    }
-  } else if (q.st === 'fire') go('rest');
-  else go('idle');
+  if (q.st === 'idle') { if (q.type === 'stalker') { const o = g.trail[0] || p; q.tx = o.x; q.ty = o.y; } go('lock'); } else if (q.st === 'lock') {
+    if (q.type !== 'magnet') { const land = g.t + T.commit; if (land - g.lastHit < TUNE.gap) { q.time = 0.05; return; } g.lastHit = land; } // director: hits are spaced into a rhythm
+    go('commit');
+  } else if (q.st === 'commit') {
+    go('fire'); q.hit = false;
+    if (q.type === 'slicer') { q.front = 0.6; fx(g, 'crack', q.x, q.y, { ang: q.ang, len: q.reach, w: T.w, v: T.v, life: 1.5 }); }
+    if (q.type === 'charger') q.v = 0;
+    if (q.type === 'stalker') { q.x = q.tx; q.y = q.ty; q.ang = toP; pushOut(g, q, q.r); fx(g, 'slam', q.tx, q.ty, { r: T.r, life: 1.1 }); strike(g, q, (o, r) => hyp(o.x - q.tx, o.y - q.ty) - T.r - r, 'Caught by the Shade', toP); }
+  } else if (q.st === 'fire') go('rest'); else go('idle');
 }
-
-function lethal(g, q, dist, cause) {
-  const d = dist(g.p, PR * 0.7); // forgiving hitbox
-  if (d < 0) hurt(g, cause); else if (d < 0.9) graze(g);
-  for (const o of g.guards) if (o !== q && dist(o, o.r * 0.6) < 0) breakGuard(g, o, q);
+function strike(g, q, dist, cause, ang) {
+  const d = dist(g.p, PR * 0.6); if (!q.hit) { if (d < 0) { q.hit = true; hurt(g, cause, q.type === 'stalker' ? Math.atan2(g.p.y - q.ty, g.p.x - q.tx) : ang); } else if (d < 0.75) { q.hit = true; graze(g); } }
+  for (const o of g.guards) if (o !== q && o.hall === q.hall && !hidden(o) && o.broken <= 0 && dist(o, o.r * 0.5) < 0) breakGuard(g, o, ang);
+  for (const s of g.seals) if (s.hp > 0 && dist(s, s.r) < 0) breakSeal(g, s, ang);
 }
-function graze(g) {
-  addFocus(g, TUNE.graze); g.stats.grazes++;
-  fx(g, 'text', g.p.x, g.p.y - 1.3, { text: 'GRAZE', life: 0.7 });
+function graze(g) { addFocus(g, TUNE.graze); g.stats.grazes++; fx(g, 'graze', g.p.x, g.p.y, { ang: g.p.ang, life: 0.45 }); ev(g, 'graze', g.p.x, g.p.y); }
+function charge(g, q, dt, T) {
+  const p = g.p, t = q.p * T.fire, w0 = q.walk; q.v = T.speed * Math.min(1, (t / T.ramp) ** 1.6 + 0.08); // heavy start, then unstoppable
+  q.x += Math.cos(q.ang) * q.v * dt; q.y += Math.sin(q.ang) * q.v * dt; q.walk += q.v * dt; if (Math.floor(w0 / 1.6) !== Math.floor(q.walk / 1.6)) { ev(g, 'hoof', q.x, q.y); fx(g, 'dust', q.x - Math.cos(q.ang) * 0.5, q.y - Math.sin(q.ang) * 0.5, { life: 0.7 }); }
+  const d = hyp(p.x - q.x, p.y - q.y); if (!q.hit) { if (d < q.r + PR * 0.7) { q.hit = true; hurt(g, 'Run over by the Ram', q.ang); } else if (d < q.r + PR + 0.6) { q.hit = true; graze(g); } }
+  for (const o of g.guards) if (o !== q && o.hall === q.hall && !hidden(o) && hyp(o.x - q.x, o.y - q.y) < o.r + q.r) { breakGuard(g, o, q.ang); crash(g, q, T); return; }
+  for (const s of g.seals) if (s.hp > 0 && hyp(s.x - q.x, s.y - q.y) < s.r + q.r + 0.12) { breakSeal(g, s, q.ang); crash(g, q, T); return; }
+  const h = pushOut(g, q, q.r); if (h || q.time <= 0) crash(g, q, T);
 }
+function crash(g, q, T) { q.st = 'rest'; q.time = 0.5; q.crash = T.crash; q.hurt = 0; q.v = 0; fx(g, 'dust', q.x + Math.cos(q.ang) * q.r, q.y + Math.sin(q.ang) * q.r, { life: 1, big: true }); ev(g, 'crash', q.x, q.y); }
 
-function charge(g, q, dt) {
-  const T = TUNE.charger, p = g.p;
-  q.x += Math.cos(q.ang) * T.speed * dt; q.y += Math.sin(q.ang) * T.speed * dt;
-  q.face = Math.cos(q.ang) >= 0 ? 1 : -1;
-  const d = hyp(p.x - q.x, p.y - q.y);
-  if (d < q.r + PR * 0.7) hurt(g, 'Charger'); else if (d < q.r + PR + 0.8 && !q.grazed) { q.grazed = true; graze(g); }
-  for (const o of g.guards) if (o !== q && hyp(o.x - q.x, o.y - q.y) < o.r + q.r) { breakGuard(g, o, q); breakGuard(g, q, null); return; }
-  const hit = pushOut(g, q, q.r);
-  if (hit === 'bar') breakGuard(g, q, q);
-  else if (hit || q.time <= 0) { q.st = 'rest'; q.time = T.rest; g.shake = Math.max(g.shake, 0.4); fx(g, 'burst', q.x + Math.cos(q.ang) * q.r, q.y + Math.sin(q.ang) * q.r, { life: 0.4, role: 'dust' }); }
-}
-
-/**
- * A picture of the game for the renderers. In portrait the room is turned a quarter,
- * so the whole room always fits any screen and renderers never need to know.
- */
-export function snapshot(g, portrait, aim) {
-  const P = portrait ? (x, y) => [y, W - x] : (x, y) => [x, y];
-  const V = portrait ? (x, y) => [y, -x] : (x, y) => [x, y];
-  const A = portrait ? (a) => a - Math.PI / 2 : (a) => a;
-  const box = (b) => (portrait ? { x: b.y, y: W - b.x - b.w, w: b.h, h: b.w } : { x: b.x, y: b.y, w: b.w, h: b.h });
-  const at = (o) => { const [x, y] = P(o.x, o.y); return { x, y }; };
-  const seg = (s) => { const [x1, y1] = P(s.x1, s.y1), [x2, y2] = P(s.x2, s.y2); return { x1, y1, x2, y2 }; };
-  const PH = { lock: 0, commit: 1, fire: 2 }, tele = [], p = g.p, pf = V(p.fx, p.fy), pv = V(p.vx, p.vy);
+/** Everything a renderer needs, as plain copies, so replays are just a list of these. */
+export function snapshot(g, aim) {
+  const PH = { lock: 0, commit: 1, fire: 2 }, tele = [], p = g.p;
   for (const q of g.guards) {
-    const ph = PH[q.st];
-    if (ph === undefined || q.broken > 0) continue;
-    if (q.type === 'slicer') tele.push({ k: 'beam', ...seg(beamSeg(g, q)), w: TUNE.slicer.w, ph, p: q.p });
-    if (q.type === 'charger' && ph < 2) tele.push({ k: 'beam', ...seg(laneSeg(g, q)), w: TUNE.charger.w, ph, p: q.p });
-    if (q.type === 'stalker') { const [x, y] = P(q.tx, q.ty); tele.push({ k: 'circle', x, y, r: TUNE.stalker.r, ph, p: q.p }); }
-    if (q.type === 'magnet') tele.push({ k: 'field', ...at(q), r: TUNE.magnet.r, ph, p: q.p });
+    const ph = PH[q.st]; if (ph === undefined || q.broken > 0 || q.hall !== g.hall) continue; const T = TUNE[q.type];
+    if ((q.type === 'slicer' || q.type === 'charger') && ph < 2) tele.push({ k: 'lane', x: q.x, y: q.y, ang: q.ang, len: q.reach, w: T.w, ph, p: q.p });
+    if (q.type === 'stalker' && ph < 2) tele.push({ k: 'circle', x: q.tx, y: q.ty, r: T.r, ph, p: q.p });
+    if (q.type === 'magnet') tele.push({ k: 'field', x: q.x, y: q.y, r: T.r, ph, p: q.p });
   }
-  let a = null;
-  if (aim) {
-    const [dx, dy] = V(aim.dx, aim.dy), t = aim.tool === 'swap' ? swapTarget(g, aim.dx, aim.dy) : null;
-    a = { tool: aim.tool, dx, dy, target: t && at(t) };
-  }
+  const t = aim && aim.tool === 'swap' ? swapTarget(g, aim.dx, aim.dy) : null;
   return {
-    W: portrait ? H : W, H: portrait ? W : H, key: g.roomId + (portrait ? 'p' : 'l'), t: g.t, shake: g.shake, slow: g.slow, awake: g.awake,
-    p: { ...at(p), fx: pf[0], fy: pf[1], face: Math.abs(pf[0]) > 0.1 ? Math.sign(pf[0]) : 1, moving: hyp(pv[0], pv[1]) > 0.8, walk: p.walk, inv: p.inv, carry: p.carry.slice(), dead: g.state === 'dead' },
-    guards: g.guards.map((q) => ({ id: q.id, type: q.type, ...at(q), r: q.r, st: q.broken > 0 ? 'broken' : q.st, p: q.p, ang: A(q.ang), face: Math.cos(A(q.ang)) >= 0 ? 1 : -1 })),
-    walls: g.walls.map(box), exit: { ...box(g.exit), open: g.exit.open }, cases: g.cases.map((c) => ({ ...at(c), v: c.v })),
-    bars: g.bars.map((b) => ({ ...seg(b), life: b.life / TUNE.barrierLife })), anchor: g.anchor && { ...at(g.anchor), life: g.anchor.life / TUNE.anchorLife },
-    tele, aim: a, fx: g.fx.map((f) => { const o = { ...f, ...at(f) }; if (f.x2 !== undefined) [o.x2, o.y2] = P(f.x2, f.y2); return o; }),
+    t: g.t, slow: g.slow, hall: g.hall, focusOn: g.focusOn, tele,
+    p: { x: p.x, y: p.y, ang: p.ang, v: hyp(p.vx, p.vy), walk: p.walk, inv: p.inv, act: p.act, actT: p.actT, prize: g.prize },
+    guards: g.guards.map((q) => ({ id: q.id, type: q.type, hall: q.hall, x: q.x, y: q.y, ang: q.ang, st: q.broken > 0 ? 'broken' : q.crash > 0 ? 'crash' : q.st, p: q.broken > 0 ? 1 - q.broken / TUNE.stagger : q.crash > 0 ? 1 - q.crash / TUNE.charger.crash : q.p, v: q.v, walk: q.walk, hurt: q.hurt, tx: q.tx, ty: q.ty })),
+    seals: g.seals.map((s) => ({ x: s.x, y: s.y, hp: s.hp, age: s.age, ang: s.ang || 0, live: s.hall === g.hall && (!HALLS[s.hall].prize || g.prize) })), doors: g.doors.map((d) => ({ x: d.x, y: d.y, axis: d.axis, lift: d.lift })),
+    loot: g.loot.map((c) => ({ x: c.x, y: c.y, v: c.v, prize: !!c.prize })), bars: g.bars.map((b) => ({ ...b, life: b.life / TUNE.barrierLife })), anchor: g.anchor && { ...g.anchor, life: g.anchor.life / TUNE.anchorLife },
+    aim: aim && { tool: aim.tool, dx: aim.dx, dy: aim.dy, target: t && { x: t.x, y: t.y } }, fx: g.fx.map((f) => ({ ...f })), exit: g.prize,
   };
 }
