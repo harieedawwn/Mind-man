@@ -1,4 +1,4 @@
-Status: DONE
+Status: PARTIAL
 Needs: none
 Touches: src/guards/**, src/core/attention.js, src/core/director.js, src/core/combat.js, src/core/senses.js, src/core/mood.js, src/core/snapshot.js, src/dev/overlay.js, test/scenes/guards*, test/scenes/minds*
 Model: Opus 5.6 · medium — state machines across modules and the heart of the complaint; raise to high only if stuck
@@ -48,6 +48,9 @@ Guards now sense, believe, feel and want; files are listed at the top of guards.
 **Cost**: 0.04 to 0.11 ms per tick for a whole building with 10 to 19 guards. The map for finding ways takes 5 to 12 ms, once per building. The smoke limit of 4 ms per frame (six ticks per frame) sits right at what this cloud machine can do: phone-portrait measured 3.3 to 4.8 ms here, and `check.sh` was red on that line alone when P04 was pushed. CI is faster: it measured `main` before P04 at 1.6 ms. Side by side, alone: `main` 2.4 to 3.0, with P04 3.0 to 3.7, so P04 adds about 0.8. Most of the frame is drawing (P06). The limit was not touched.
 
 **CI**: all green, smoke 2.9, 1.3 and 1.1 ms. The bots die 244 times in 1000 jobs, 113 before P04 on the same buildings: the guards are about twice as deadly to them. For P08.
+
+**PARTIAL, blocked by**: `scripts/check.sh` fails on this cloud machine at one line, `phone-portrait watchReplay` (4 ms of script per frame). Measured last, alone: 3.2, 4.7 and 4.6 ms, so it also fails without other checks beside it. In a profile of 6.0 ms per frame the rules, guards included, took 1.0 and the drawing 4.4. CI passes with 2.9.
+Remaining steps: (1) make drawing cheaper, mainly the renderer with its shadow pass (2.5) and posing the hero (1.3), which is P06 and the actors; (2) or the manager decides whether the limit should be judged on CI only; (3) then run `scripts/check.sh` and set P04 DONE. All behaviour in this phase is finished and nothing else is open.
 
 **Chosen or assumed**
 - `wake` is sent when a guard is first sure of the hero, as events.js says, no longer on entering a room. Guards stand on their posts instead of kneeling; only the prize room sleeps.
