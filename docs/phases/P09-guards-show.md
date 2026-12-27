@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-27T22:29Z
 Needs: P03, P04, P05
 Touches: src/actors/actor.js, src/actors/guard.js, src/actors/headsman/**, src/actors/ram/**, src/actors/lodestar/**, src/actors/shade/**, src/core/snapshot.js, src/core/columns.js, src/core/state.js, src/guards/ram.js, src/view/people.js, src/view/setpieces.js, src/view/pieces.js, src/view/props.js, src/view/effects/**, test/bots/watch.js, test/scenes/columns*, test/actors/**
 Model: Opus 5.6 · medium — acting is feel; it decides whether the new minds are visible at all
