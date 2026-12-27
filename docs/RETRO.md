@@ -1,6 +1,9 @@
 # What the work taught us
 The manager fills this from the Friction part of each Log and changes the workflow accordingly. Newest first. Keep it under 40 lines; drop what is settled.
 
+- Wave 2: P03, P04, P05 delivered well. A time budget measured on uneven cloud machines blocked P04 for nothing: CI judges time, elsewhere it only catches disasters.
+- "Eyes must be readable from every side" made the hero stare at the camera. A readability rule needs a limit: natural behaviour first.
+- Contracts lacked a place for what the picture must show (mood, wounds). Next wave: list what the view needs when a rule is new.
 - Wave 2: P05 stopped to ask because its `Touches` left out the files that connect it to the game. The manager's mistake. Rules now: wiring is always allowed, no questions during a phase, commands have a time limit.
 - Wave 1 (P01, P02): both went well at medium effort. Half of P01 was untangling dense code: paid once, do not go back. Capturing the old behaviour before a rewrite made the new one right first time: repeat that.
 - "Keep behaviour" made a worker keep a real bug (the Ram). Rule now in AGENTS.md.

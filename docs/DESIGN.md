@@ -15,7 +15,7 @@ Build this character. Top left, the three-quarter view, is the master; where vie
 - Very short: about 60% of a guard's height, hood about a third of him. Faceted teal hood with one bent tip, black inside, two tall white eyes, high scarf, layered mantle, sun clasp and chain on one side, open cloak with yellow-gold lining, gold hem, wrapped legs, big brown bag with buckles.
 - Changes for the game:
   - The scarf's upper edge must not curve up under the eyes: from the front it reads as a grin. Make it a flat or downward line.
-  - The camera looks from high above, so a true copy would hide the eyes under the hood. Lift the opening, tilt the head back a little and enlarge the eyes until both read at 60 pixels in every direction that faces the camera.
+  - The camera looks from high above, so a true copy would hide the eyes under the hood. The hood's opening leans back and the eyes are large. **The head itself stays level and looks where he goes**; only now and then, for about a second, does he look up toward the camera (user's correction).
   - Hem pattern, stitching and chain are simplified until they do not shimmer at game size; full detail only on close screens (home, unboxing).
   - From behind the bag is most of what is seen, so it carries his look there: it swells, shifts and shows chests.
   - Cel shading as in the game: flat tones and a contour, not the sheet's soft gradients.

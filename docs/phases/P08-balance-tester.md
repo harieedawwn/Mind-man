@@ -1,5 +1,5 @@
 Status: TODO
-Needs: P03, P04, P05, P06, P07
+Needs: P03, P04, P05, P06, P07, P09
 Touches: src/**, test/**, tools/**, docs/BALANCE-LOG.md
 Model: Opus 5.6 · medium — cross-module judgement by fresh eyes; must not be a session that built any of it
 Chain: no
@@ -12,6 +12,7 @@ Read: docs/spec/balance.md, docs/spec/testing.md
 The parts of this wave work as one game that is fair, tense and worth another try. Problems are found here, not by the user.
 
 ## Fixed
+- Known at the start: with P04 the guards kill bots about twice as often (244 of 1000 jobs, before 113); common rooms take bots 7 s against a target of 15 to 30.
 - First the machine for balance as in balance.md (skilled bots, one table), then the numbers, one change at a time with its line in `docs/BALANCE-LOG.md`.
 - Then the tester pass: the hostile list in testing.md, the seams between P03 to P07, a full job at each quality level. Report only gaps against the specs, missing edge cases, and wrong or lost data, each with its replay code or output. Skip style. Then fix them, each beginning with a failing scene.
 

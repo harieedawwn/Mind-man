@@ -13,7 +13,9 @@ export const TUNE = {
   push: 0.5, // how much the late bag shoves the body
   bagHz: 2.1,
   bagDamp: 0.3,
-  headTilt: -0.13,
-  glance: 0.34, // turning the face toward the camera
+  headTilt: 0.2, // he looks where he goes; the hood's opening leans back by itself
+  glance: 0.34, // now and then he looks up and round toward the camera: how far round
+  glanceUp: 0.33, // and how far up
+  glanceEvery: 7, // seconds between two such looks, at least
   cloth: { hold: [230, 120, 62], loose: [0.08, 0.2, 0.34], air: 6.4, weight: 6, floor: 0.035 },
 };

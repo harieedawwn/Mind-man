@@ -39,6 +39,8 @@ function memory(a) {
     springs,
     hands: { r: hand(), l: hand() },
     look: new Spring(3, 0.9),
+    glance: new Spring(1.6, 1),
+    peek: 4,
     eyes: { wide: new Spring(11, 0.7, 1), tall: new Spring(11, 0.7, 1), lid: new Spring(11, 0.9), tilt: new Spring(9, 1) },
     bag: { pitch: new Spring(2, 0.3), roll: new Spring(2, 0.3), y: new Spring(3, 0.35), z: new Spring(3, 0.5) },
     size: new Spring(3.4, 0.35, 0.3),

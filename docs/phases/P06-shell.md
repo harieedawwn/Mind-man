@@ -18,6 +18,8 @@ On a phone: tap the icon, tap the picture, and you are in a full landscape game 
 - `core/save.js` gains `settings` with a version step and its test. Audio reads volumes from there; the player API in `src/audio/player.js` belongs to P07, call what exists.
 - Smoke tests: phone landscape, small phone landscape 640x360, desktop.
 - Icon: use `docs/ref/icon-final.png` when it exists. Otherwise build it from `icon-base.jpg`: his hood and eyes, strong side light, warm lining glow from below, dark depth behind, readable at 48 px, eyes brightest.
+- Drawing is most of the script time per frame (P04's Log: renderer with shadow pass, posing the hero); bring it down, guards included.
+- Notes and goal text still speak of the old fixed rooms: use `g.level.rooms[g.room].strong` and `g.value`, as pictures where shell.md asks for it. The mute key is N, the map key M.
 - Leave `#minimap` as an empty element, top right, for P05.
 
 ## Done when

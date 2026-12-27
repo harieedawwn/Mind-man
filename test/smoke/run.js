@@ -13,7 +13,7 @@ const SHAPES = {
   'phone-landscape': { viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true },
   desktop: { viewport: { width: 1280, height: 720 } },
 };
-const BUDGET = { calls: 90, triangles: 120000, script: 4 }; // script: median ms per frame
+const BUDGET = { calls: 90, triangles: 120000, script: process.env.CI ? 4 : 8 }; // script: median ms per frame. CI judges; other machines are slower and uneven
 const PAGE = pathToFileURL(path.resolve('dist/index.html')).href;
 const FLAGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const shots = process.env.SMOKE_SHOTS; // folder for pictures, optional

@@ -54,7 +54,7 @@ export function snapshot(g, aim = null) {
     t: g.t,
     room: g.room,
     focusOn: g.focusOn,
-    exit: g.prize,
+    exit: g.value > 0,
     p: { x: p.x, y: p.y, ang: p.ang, v: dist(p.vx, p.vy), walk: p.walk, inv: p.inv, act: p.act, actT: p.actT, prize: g.prize },
     guards: g.guards.map(pose),
     tele: warnings(g),
