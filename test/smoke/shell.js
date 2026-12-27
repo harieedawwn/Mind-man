@@ -237,7 +237,9 @@ export async function settingsWork(browser, shape) {
     }
   }
   const heard = (n, v) =>
-    page.waitForFunction(([i, want]) => Math.abs(window.gains[i].gain.value - want) < 0.02, [n, v], { timeout: 5000 });
+    page.waitForFunction(([i, want]) => Math.abs((window.gains[i].gain.goal ?? window.gains[i].gain.value) - want) < 0.02, [n, v], {
+      timeout: 5000,
+    });
   const BUS = { sound: 2, ui: 3, music: 4 }; // in the order audio/graph.js makes them, after the master
   await page.waitForFunction(() => window.gains.length > 4, null, { timeout: 15000 }); // the sounds have arrived
   for (const [key, i] of Object.entries(BUS)) {

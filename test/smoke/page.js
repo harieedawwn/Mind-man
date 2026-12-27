@@ -81,14 +81,16 @@ export const spy = (page) =>
     window.buzzed = 0;
     Navigator.prototype.vibrate = () => ++window.buzzed;
     window.gains = [];
+    // The level a bus is sent to. Not gain.value: without a sound device (CI) the clock of the sound stands still.
+    const send = AudioParam.prototype.setTargetAtTime;
+    AudioParam.prototype.setTargetAtTime = function (to, ...more) {
+      this.goal = to;
+      return send.call(this, to, ...more);
+    };
     const make = BaseAudioContext.prototype.createGain;
     BaseAudioContext.prototype.createGain = function () {
       const g = make.call(this);
       window.gains.push(g);
-      const hum = this.createConstantSource(); // silence, but running: Chrome does not move the gain of a bus nothing plays through
-      hum.offset.value = 0;
-      hum.connect(g);
-      hum.start();
       return g;
     };
   });
