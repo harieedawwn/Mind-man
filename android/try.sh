@@ -9,6 +9,7 @@ wait_for() { # word, how often it must have been said
   echo "FAIL never said '$1' $2 times"; adb logcat -d | tail -n 200 > device/system.txt; adb exec-out screencap -p > device/failed.png; exit 1
 }
 shot() { adb exec-out screencap -p > "device/$1.png"; }
+adb shell settings put secure immersive_mode_confirmations confirmed # else Android lays a one-time hint over the game
 adb install -r "$apk"
 adb logcat -c
 start() { adb shell am start -W -n $id/game.mindman.MainActivity; }
