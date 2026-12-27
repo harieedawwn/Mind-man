@@ -43,6 +43,8 @@ Guards now sense, believe, feel and want; files are listed at the top of guards.
 
 **Checked**: 38 scenes and unit checks for guards and tools, 1000 bot jobs without failure (replays compared in every eighth), eight guards 0.10 ms per tick here, limit 0.5 as a test that also runs on CI. A one-off measurement of blocked feet: none in 176 minutes. The Ram scene that was marked broken is an ordinary scene now.
 
+**Cost on the page**: the smoke replay on a phone screen went from about 1.5 to 3.3 ms of script per frame alone on this machine (limit 4), and 4.7 once while other checks ran beside it, before `reach` was made cheaper. That replay runs six ticks per frame, so real play costs less; part of the rise is another scene being on screen. P05 and P06 share this small margin.
+
 **Chosen or assumed**
 - `wake` is sent when a guard is first sure of the hero, as events.js says, no longer on entering a room. Guards stand on their posts instead of kneeling; only the prize room sleeps.
 - Window for the second borrowed blow: 12 s. Last striker down: seals of his room crumble (otherwise a locked door).
@@ -59,3 +61,6 @@ Guards now sense, believe, feel and want; files are listed at the top of guards.
 - `g.ev` cannot be used by the rules (listeners empty it, hit stops swallow it), and `g.level` had no `ways`: noises are read from the state, exits from the floor. Worth a line in architecture.md.
 - The first film showed Headsman and Ram as the same person with attacks off; only looking revealed it, no test would have.
 - Effort: reading 20%, building 45%, testing and tuning 35%.
+
+### Report
+Đã làm: guard có giác quan, chỗ tin là hero đang đứng, tâm trạng, ý định, chia vai; ba đòn mượn; sửa Ram và barrier; lớp Senses và nút No attacks trên trang dev. Đã kiểm tra: scene, 1000 ván bot, `check.sh`, trang thật. Chưa thử được: điện thoại thật, và bài thử mù của cậu. Cậu cần làm: mở trang dev, tắt đòn, chơi 20 giây với từng guard và gọi tên tính cách. Tiếp theo: xem `phase.py next`.

@@ -17,6 +17,7 @@ export const CONE = {
   furious: [1.5, 20],
   shaken: [1.5, 20],
 };
+const BLINK = 0.03; // seconds between two looks
 export const FEEL = 1.9; // closer than this he notices without looking
 
 const side = (ax, ay, bx, by, x, y) => (bx - ax) * (y - ay) - (by - ay) * (x - ax);
@@ -78,7 +79,11 @@ export function sense(g, q, dt) {
   const d = dist(p.x - q.x, p.y - q.y);
   const [half, far] = CONE[m.mood];
   const inCone = d < FEEL || (d < far && Math.abs(angDiff(atan2(p.y - q.y, p.x - q.x), m.look)) < half);
-  const clear = inCone && sight(g, q.x, q.y, p.x, p.y);
+  if (inCone && g.t >= m.clearT) {
+    m.clear = sight(g, q.x, q.y, p.x, p.y);
+    m.clearT = g.t + BLINK;
+  }
+  const clear = inCone && m.clear;
   const kept = m.sees;
   m.sees = clear && isSure(m);
   m.unseen = m.sees ? 0 : m.unseen + dt;

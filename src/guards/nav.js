@@ -76,7 +76,8 @@ function near(m, x, y, score) {
 }
 /** Can a body of this width walk straight there? */
 function straight(g, x1, y1, x2, y2, r) {
-  for (const o of [...g.level.posts, ...g.seals]) if (!(o.hp <= 0) && segDist(o.x, o.y, x1, y1, x2, y2) < o.r + r) return false;
+  for (const o of g.level.posts) if (segDist(o.x, o.y, x1, y1, x2, y2) < o.r + r) return false;
+  for (const o of g.seals) if (o.hp > 0 && segDist(o.x, o.y, x1, y1, x2, y2) < o.r + r) return false;
   const d = dist(x2 - x1, y2 - y1) || 1;
   const nx = (-(y2 - y1) / d) * r;
   const ny = ((x2 - x1) / d) * r;

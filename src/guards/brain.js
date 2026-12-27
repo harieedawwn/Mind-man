@@ -15,6 +15,7 @@ import { choose } from './intent.js';
 import { toward } from './nav.js';
 const HEAT = 0.14; // each harder run shortens the waits by this much
 const RETHINK = 0.4;
+const STEP = 0.08; // seconds between two looks at the way
 const ABROAD = 12; // seconds away from his room before he gives up
 const NO_WAY = 2; // seconds without a way home before he is put back, if nobody sees it
 
@@ -39,6 +40,7 @@ function body(g, q, wx, wy, dt) {
   const k = approach(5, dt);
   m.vx += (wx - m.vx) * k;
   m.vy += (wy - m.vy) * k;
+  if (!wx && !wy && Math.abs(m.vx) + Math.abs(m.vy) < 0.03) m.vx = m.vy = 0;
   const v = dist(m.vx, m.vy);
   q.v = v < 0.02 ? 0 : v * (Math.abs(angDiff(atan2(m.vy, m.vx), q.ang)) > 1.8 ? -1 : 1);
   q.walk += q.v * dt;
@@ -95,7 +97,11 @@ function walk(g, q, def, dt) {
   const still = !m.going || m.beatT > 0;
   let [wx, wy] = [0, 0];
   if (!still) {
-    const way = toward(g, q, m.gx, m.gy);
+    if (g.t >= m.wayT) {
+      m.way = toward(g, q, m.gx, m.gy);
+      m.wayT = g.t + STEP;
+    }
+    const { way } = m;
     m.blocked = way ? 0 : m.blocked + dt;
     if (way) {
       const a = atan2(way[1] - q.y, way[0] - q.x);
@@ -157,6 +163,7 @@ export function brain(def) {
       m.plan = RETHINK;
       q.time = q.time > 0 ? 0 : tune.idle + g.t * 0.001; // a heartbeat: it flips with every decision, so a watcher sees a mind that hangs
       if (choose(g, q, def)) return strike(g, q);
+      m.wayT = 0;
     }
     walk(g, q, def, dt);
   }

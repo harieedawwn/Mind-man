@@ -99,12 +99,16 @@ function fell(g, q, ang) {
 export function reach(g, x, y, a, max, w) {
   const c = cos(a);
   const s = sin(a);
+  const [ex, ey] = [x + c * max, y + s * max];
+  const inLane = (o, r) => segDist(o.x, o.y, x, y, ex, ey) < r;
+  const posts = g.level.posts.filter((o) => inLane(o, o.r + w * 0.15)); // only what can stop it is asked at every step
+  const seals = g.seals.filter((o) => o.hp > 0 && inLane(o, o.r));
   for (let d = 0.6; d < max; d += 0.2) {
     const px = x + c * d;
     const py = y + s * d;
     if (!g.level.isFloor(px, py)) return d;
-    for (const o of g.level.posts) if (dist(o.x - px, o.y - py) < o.r + w * 0.15) return d;
-    for (const o of g.seals) if (o.hp > 0 && dist(o.x - px, o.y - py) < o.r) return d;
+    for (const o of posts) if (dist(o.x - px, o.y - py) < o.r + w * 0.15) return d;
+    for (const o of seals) if (dist(o.x - px, o.y - py) < o.r) return d;
     for (const b of g.bars) if (segDist(px, py, b.x1, b.y1, b.x2, b.y2) < 0.3) return d;
   }
   return max;
