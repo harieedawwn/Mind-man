@@ -6,6 +6,9 @@
 
 ## How clips become ours: never play a stock clip raw
 1. `clips.json` lists each clip with its key moments (gather, hold, impact, settle, foot contacts). 2. **Retime** by those keys with a curve per character. 3. **Pose layer**: per character offsets (spine, head, shoulders, weapon arm) that give temper; a kind of accent on one body. 4. **Springs** on hips, chest, head, weapon, cloth, so parts arrive late and settle. 5. **Feet** locked to the ground by two-bone IK during contacts; stride follows real distance. 6. **Look-at** for head and chest.
+**Guards act with data.** `actors/acting.js` turns `mood`, `stance`, `look` and pace into channels (hips, torso, head, hands, where the weapon points), each on a spring; `actors/<name>/motion.js` holds only his poses, gestures, daze and fall as data, so they survive a new model with the same bones. `figure.js` does the bone maths on plain numbers. Head turns first, chest a third and late, feet stand still until they step. Blows are still recorded clips; posture gives way to them. From this camera only outline counts: calm is upright and still, curious cranes the neck and searches, hunting is long and points at you, furious is the widest shape and changes, shaken is the smallest and backs off. `tools/moods.mjs` makes the picture (`--set moods|walk|gestures|down`, `--names no` for a blind test).
+**Broken armour**: shapes made inside `forge.loose()` leave the body at `wounds: 2` and lie where they fell (`piece.js`).
+
 The dev page has a motion bench: any character, any clip, scrub, speed, layers on and off, skeleton, hit shapes, and "copy values". That is where the user and workers adjust and learn, then the numbers go to `src/actors/<name>/motion.js`.
 
 ## No clipping, in three separate guarantees

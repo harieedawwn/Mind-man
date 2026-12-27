@@ -53,12 +53,14 @@ window.shoot = (shot) => {
   const { id = 'hero', view = 'game', size = 300, tall = 1.15, torch = 0, ang = Math.PI / 2, wide = size, middle = 0.62 } = shot;
   const a = play(ACTORS[id], bodyPaint, { ...shot, ang });
   scene.add(a.g);
+  const piece = a.armour?.piece.g;
+  if (piece) scene.add(piece);
   a.mat.uniforms.uProbe.value.set(torch, torch * 0.8, torch * 0.6, 1);
   floor.geometry.attributes.bake.array.fill(torch);
   floor.geometry.attributes.bake.needsUpdate = true;
   floor.visible = shot.floor !== false;
   scene.background.set(shot.floor === false ? '#777777' : CEL.bg);
-  const { x, z } = a.g.position;
+  const { x, z } = shot.stay ? { x: 0, z: 0 } : a.g.position; // stay: the camera does not follow him
   sun.target.position.set(x, 0, z);
   sun.position
     .set(...CEL.sun.dir)
@@ -78,6 +80,7 @@ window.shoot = (shot) => {
   gl.setSize(wide, size);
   gl.render(scene, cam);
   scene.remove(a.g);
+  if (piece) scene.remove(piece);
   return gl.domElement.toDataURL('image/png');
 };
 window.ready = true;

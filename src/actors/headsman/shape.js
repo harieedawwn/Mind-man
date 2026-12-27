@@ -49,7 +49,7 @@ export function shape() {
     ],
     { n: 8, up: 1, c: red, s: CLOTH, bones: ['pelvis', 'thigh_l', 'thigh_r'], shape: fold(3, 0.05) },
   );
-  for (const [s, k] of SIDES)
+  const shoulder = (s, k) => {
     for (let i = 0; i < 3; i++) {
       const u = J['upperarm' + s];
       f.loft(
@@ -61,6 +61,9 @@ export function shape() {
         { n: 10, up: 1, open: 1, c: iron, s: IRON, bones: i ? 'upperarm' + s : 'clavicle' + s },
       );
     }
+  };
+  shoulder('_r', -1);
+  f.loose(() => shoulder('_l', 1));
   const h = HEAD(),
     n = J.neck_01;
   f.loft(

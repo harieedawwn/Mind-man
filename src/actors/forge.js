@@ -1,5 +1,6 @@
 // Turns a short description (cross-sections along a path) into one skinned mesh with painted vertex colours.
 import * as T from 'three';
+import { split } from './piece.js';
 import { CHILD, HUMAN, J } from './rig.js';
 const V = (p) => (p.isVector3 ? p : new T.Vector3(...p));
 const END = { head: 0.2, cape2: -0.4 }; // bones without a joint after them: how far they reach
@@ -232,7 +233,12 @@ export class Forge {
     const start = this.i.length;
     make();
     this.bare.push([start, this.i.length]);
-    return this;
+  }
+  /** The shapes of make() come off when his armour breaks; spare: they are not on him before that. */
+  loose(make, { spare = false } = {}) {
+    const start = this.i.length;
+    make();
+    (this.off ||= []).push([start, this.i.length, spare]);
   }
   /** Area-weighted normals, joined over vertices for which key(v) is equal. */
   normals(index, key) {
@@ -279,7 +285,7 @@ export class Forge {
     put(g, 'skinWeight', this.sw, 4);
     g.setIndex(this.i);
     if (this.group.length) g.userData.contour = this.contour(g, spot);
-    return g;
+    return this.off ? Object.assign(g, { userData: { ...g.userData, armour: split(g, this.i, this.off) } }) : g;
   }
   /** The same vertices for the contour pass: normals joined everywhere, so the dark line has no cracks at hard edges. */
   contour(g, spot) {

@@ -27,5 +27,11 @@ They work together through one shared rule each: the Ram uses the Lodestar's pul
 ## Fairness that stays
 Lock (follows you) → Commit (aim fixed, same length every time) → Hit → long recovery. Two blows never land closer than `gap`. One floor shape per kind of danger. You can always name why you died.
 
+## Columns
+`core/columns.js`: columns are state (`g.columns`, in the order of `level.posts`), like seals. The Ram's charge breaks the one it ends in: event `column`, no more cover, no more obstacle, stays broken after a retry. A room may lose a seeded number of them (`g.spare`), at least one of two and never more than half; the others hold. Ask `g.columns` with `hp > 0`, never `level.posts`, for anything that stands in the way.
+
+## Ways
+`guards/nav.js`: a goal behind something shut becomes the nearest place on this side of it (`withinReach`), so he walks up to the door and waits. Friends who meet pass on the same side; pushing in a narrow gap for 0.7 s lets him squeeze by. A friend who already stands on the goal counts as arrived. The bots fail a job when a guard on his way gets nowhere for 4 s.
+
 ## Proof
 Headless scenes in `test/scenes/guards/`: hears a chest behind a wall and goes to look, not to you; loses you and searches the last place; the second guard takes the other door; a tricked Ram behaves differently for 6 s; two runs with one seed are identical. And one blind test by the user on the dev page: name each guard's temper from 20 seconds of play without attacks.

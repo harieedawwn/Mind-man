@@ -134,7 +134,8 @@ export function buildWorld(level, lightAt) {
   /** A fallen column is pressed into the floor where it stood: a low slab is all that is left of it in the building's mesh. */
   function press(c, down) {
     c.down = down;
-    for (let k = 0; k < c.was.length; k += 3) c.at.array[c.from + k + 1] = !down ? c.was[k + 1] : c.was[k + 1] > SLAB ? -1 : c.was[k + 1] * 0.2;
+    for (let k = 0; k < c.was.length; k += 3)
+      c.at.array[c.from + k + 1] = !down ? c.was[k + 1] : c.was[k + 1] > SLAB ? -1 : c.was[k + 1] * 0.2;
     c.at.addUpdateRange(c.from, c.to - c.from);
     c.at.needsUpdate = true;
   }

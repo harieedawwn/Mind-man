@@ -5,6 +5,7 @@
 import column from './column.js';
 import crack from './crack.js';
 import dust from './dust.js';
+import fell from './fell.js';
 import gold from './gold.js';
 import graze from './graze.js';
 import hit from './hit.js';
@@ -12,7 +13,7 @@ import rubble from './rubble.js';
 import slam from './slam.js';
 import warp from './warp.js';
 
-export const EFFECTS = [crack, column, slam, rubble, hit, dust, warp, gold, graze];
+export const EFFECTS = [crack, column, slam, rubble, hit, dust, fell, warp, gold, graze];
 
 export function makeEffects(kit) {
   let live = [];

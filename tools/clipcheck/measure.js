@@ -35,7 +35,9 @@ function sort(a) {
   for (const mesh of meshes) {
     const { skinIndex, skinWeight, position } = mesh.geometry.attributes;
     const seen = new Set();
+    const worn = new Set(mesh.geometry.index?.array); // the rest belongs to a piece that is not on him
     for (let i = 0; i < position.count; i++) {
+      if (worn.size && !worn.has(i)) continue;
       const key = [position.getX(i), position.getY(i), position.getZ(i)].map((x) => x.toFixed(4)).join() + skinIndex.getX(i);
       if (seen.has(key)) continue;
       seen.add(key);

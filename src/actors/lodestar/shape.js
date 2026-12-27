@@ -2,6 +2,11 @@
 import { Forge, J } from '../forge.js';
 import { CLOTH, BRONZE, mix, add, SIDES, fold, limbs, torso, HEAD } from '../parts.js';
 
+const SPIKE = Math.PI / 4; // between two thorns of the ring
+/** Which part of the ring breaks off, from and to, and where its middle is in the resting body. */
+export const BREAK = [-0.2, 1.5];
+const RING = [0, J.spine_03.y + 0.34, J.spine_03.z - 0.3];
+
 export function shape() {
   const f = new Forge(),
     robe = '#22344a',
@@ -83,5 +88,17 @@ export function shape() {
     { n: 12, up: 1, c: '#e4dcc8', s: [0.1, 0.35, 0], bones: 'head' },
   );
   for (const k of [-1, 1]) f.box(add(h, k * 0.034, 0.02, 0.14), [0.034, 0.01, 0.012], '#10141a', CLOTH, 'head', [0, k * 0.35, 0]);
+  // a quarter of the ring he wears (index.js), for the moment it breaks off
+  const at = (a, r = 0.98) => [RING[0] + Math.cos(a) * r, RING[1] + Math.sin(a) * r, RING[2]];
+  const arc = Array.from({ length: 10 }, (_, i) => [at(BREAK[0] + ((BREAK[1] - BREAK[0]) * i) / 9), 0.055, 0.055]);
+  const thorn = (a, long) => [[at(a, 1), 0.06, 0.06], [at(a, 1 + long), 0.008, 0.008]]; // prettier-ignore
+  f.loose(
+    () => {
+      f.loft(arc, { n: 6, c: '#8a7350', s: BRONZE, bones: 'spine_03' });
+      for (let a = Math.ceil(BREAK[0] / SPIKE) * SPIKE; a < BREAK[1]; a += SPIKE)
+        f.loft(thorn(a, 0.45), { n: 5, c: '#8a7350', s: BRONZE, bones: 'spine_03' });
+    },
+    { spare: true },
+  );
   return f.build();
 }

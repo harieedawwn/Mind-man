@@ -63,3 +63,63 @@ export function blendInto(bones, list, hipScale) {
     else hip.lerp(v, share);
   }
 }
+
+const plain = new Map(); // clip -> its turns as plain numbers, each frame on the near side of the one before
+function numbers(name) {
+  let list = plain.get(name);
+  if (list) return list;
+  const c = pack.clips[name];
+  list = new Float32Array(c.n * BONES * 4);
+  for (let i = 0; i < BONES; i++) {
+    for (let f = 0; f < c.n; f++) {
+      const o = (f * BONES + i) * 4;
+      turnAt(c, f, i, a).toArray(list, o);
+      if (!f) continue;
+      const w = o - BONES * 4;
+      if (list[o] * list[w] + list[o + 1] * list[w + 1] + list[o + 2] * list[w + 2] + list[o + 3] * list[w + 3] < 0)
+        for (let k = 0; k < 4; k++) list[o + k] *= -1;
+    }
+  }
+  plain.set(name, list);
+  return list;
+}
+/** Reads the clips of a character once, on the loading screen. */
+export const warmClips = (names) => names.forEach(numbers);
+
+/** The same blend into plain arrays (figure.js): out = 4 numbers per bone, hip = 3. Straight lines between turns, which are close together. */
+export function mixInto(out, hip, list, hipScale) {
+  out.fill(0);
+  hip.fill(0);
+  let sum = 0;
+  for (const { name, t, w } of list) {
+    if (w <= 0) continue;
+    const c = pack.clips[name];
+    const q = numbers(name);
+    const at = (clamp(t, 0, c.d) / c.d) * (c.n - 1);
+    const f = Math.min(c.n - 2, Math.floor(at));
+    const k2 = (at - f) * w;
+    const k1 = w - k2;
+    for (let i = 0; i < BONES; i++) {
+      const o = i * 4;
+      const p = (f * BONES + i) * 4;
+      const n = p + BONES * 4;
+      const x = q[p] * k1 + q[n] * k2;
+      const y = q[p + 1] * k1 + q[n + 1] * k2;
+      const z = q[p + 2] * k1 + q[n + 2] * k2;
+      const r = q[p + 3] * k1 + q[n + 3] * k2;
+      const s = sum && out[o] * x + out[o + 1] * y + out[o + 2] * z + out[o + 3] * r < 0 ? -1 : 1;
+      out[o] += x * s;
+      out[o + 1] += y * s;
+      out[o + 2] += z * s;
+      out[o + 3] += r * s;
+    }
+    const h = c.o / 2 + c.n * BONES * 4 + f * 3;
+    for (let k = 0; k < 3; k++) hip[k] += ((raw[h + k] * k1 + raw[h + 3 + k] * k2) / 8000) * hipScale;
+    sum += w;
+  }
+  for (let i = 0; i < BONES * 4; i += 4) {
+    const l = 1 / (Math.sqrt(out[i] ** 2 + out[i + 1] ** 2 + out[i + 2] ** 2 + out[i + 3] ** 2) || 1);
+    for (let k = 0; k < 4; k++) out[i + k] *= l;
+  }
+  for (let k = 0; k < 3; k++) hip[k] /= sum || 1;
+}

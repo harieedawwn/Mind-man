@@ -96,7 +96,9 @@ export function makeView(level) {
     sunAt(target.x, target.z);
     world.update(S, dt, clock, warm);
     const near = (o) => Math.abs(o.x - target.x) < half * 3 && world.shown(o.x, o.y);
-    const nearBody = (q) => Math.hypot(q.x - target.x, q.y - target.z) <= half * 2.6 + 4 && world.shown(q.x, q.y);
+    // on the screen, or so close to its edge that a shadow or a sword reaches in: nobody else needs a pose
+    const [side, deep] = [half * camera.cam.aspect * 1.15 + 3, half * 1.35 + 4];
+    const nearBody = (q) => Math.abs(q.x - target.x) < side && Math.abs(q.y - target.z) < deep && world.shown(q.x, q.y);
     const heroDt = people.guest ? dt : passed || (dead || people.out(S) ? dt : 0);
     if (people.guest) clock += dt - passed;
     const hero = people.draw(S, { dt: passed, heroDt, dead, clock, near: nearBody, puff: kit.puff });

@@ -30,8 +30,16 @@ export default {
       }
       if (after < 0.7)
         for (const side of [-1, 1])
-          puff(f.x + c * x - s * side * (0.3 + after), 0.25 + after * 0.5, f.y + s * x + c * side * (0.3 + after), 0.8 + after * 1.8, 0.8 - after * 1.1);
+          puff(
+            f.x + c * x - s * side * (0.3 + after),
+            0.25 + after * 0.5,
+            f.y + s * x + c * side * (0.3 + after),
+            0.8 + after * 1.8,
+            0.8 - after * 1.1,
+          );
     }
-    if (t < 0.1) for (let n = 0; n < 5; n++) rock(f.x - c * 0.3, 0.7 + scatter(n) * 0.5, f.y - s * 0.3 + (scatter(n + 3) - 0.5), 0.3, 0.06, 0.06, n, CEL.spark);
+    if (t < 0.1)
+      for (let n = 0; n < 5; n++)
+        rock(f.x - c * 0.3, 0.7 + scatter(n) * 0.5, f.y - s * 0.3 + (scatter(n + 3) - 0.5), 0.3, 0.06, 0.06, n, CEL.spark);
   },
 };

@@ -50,11 +50,13 @@ export function makePeople(scene, level, lightAt) {
     let a = cast.get(key);
     if (a && a.def !== def) {
       scene.remove(a.g);
+      if (a.armour) scene.remove(a.armour.piece.g);
       a = null;
     }
     if (!a) {
       a = new Actor(def, bodyPaint);
       scene.add(a.g);
+      if (a.armour) scene.add(a.armour.piece.g);
       cast.set(key, a);
     }
     return a;
@@ -77,6 +79,7 @@ export function makePeople(scene, level, lightAt) {
     a.g.visible = true;
     a.def.pose(a, q, dt);
     light(a, q.x, q.y);
+    if (a.armour?.piece.g.visible) light(a.armour.piece, a.armour.piece.at.x, a.armour.piece.at.z);
     a.mat.uniforms.uFlash.value = q.hurt < 0.06 ? 0.9 : 0;
     if (q.hurt < 0.12) a.g.position.x += Math.sin(clock * 90) * 0.05;
     if (dt) a.def.aura?.(q, clock, puff);
@@ -150,7 +153,11 @@ export function makePeople(scene, level, lightAt) {
         seen.add(q.id);
         guard(q, dt, clock, puff);
       }
-      for (const [key, o] of cast) if (!seen.has(key)) o.g.visible = false;
+      for (const [key, o] of cast) {
+        if (!seen.has(key)) o.g.visible = o.met = false; // what happens to him meanwhile is not played later
+        const piece = o.armour?.piece;
+        if (piece?.off) piece.g.visible = near({ x: piece.at.x, y: piece.at.z });
+      }
       return carrier(a);
     },
   };

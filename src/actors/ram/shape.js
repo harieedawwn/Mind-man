@@ -49,7 +49,7 @@ export function shape() {
         gap: (a) => i > 0 && Math.abs(Math.cos(a * 1)) < 0.13,
       },
     );
-  for (const [s, k] of SIDES) {
+  const shoulder = (s, k) => {
     const u = J['upperarm' + s];
     for (let i = 0; i < 3; i++)
       f.loft(
@@ -60,7 +60,9 @@ export function shape() {
         ],
         { n: 12, up: 1, open: 1, c: bronze, s: BRONZE, bones: i ? 'upperarm' + s : 'clavicle' + s },
       );
-  }
+  };
+  shoulder('_r', -1);
+  f.loose(() => shoulder('_l', 1));
   f.loft(
     [
       [[0, sp.y + 0.33, pz - 0.05], 0.13, 0.13, fur],
