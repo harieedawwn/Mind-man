@@ -5,6 +5,6 @@
 
 **Decided**: see docs/spec/game.md (marks U and M), docs/DESIGN.md, docs/spec/*.md. Not wanted: dash or roll, music for now, many places, a long phase board.
 
-**Next step**: read the Logs of P01 and P02, above all `### Friction`; update docs/RETRO.md and the specs; answer docs/REQUESTS.md; then write wave 2 (hero and motion bench · guards' brains · rooms, fog, minimap · settings) with separate `Touches`. The hero phase needs the approved concept sheet in docs/ref/.
+**Next step**: read the Logs of P01 and P02, above all `### Friction`; update docs/RETRO.md and the specs; answer docs/REQUESTS.md; then write wave 2 (hero and motion bench · guards' brains · rooms, fog, minimap · settings) with separate `Touches`. The hero is approved (docs/ref/hero.jpg, corrections in DESIGN.md) and can be built. Guards have no approved look: their brains can be built on the present placeholders, their models wait for the outline round.
 
 **Open**: guards' names stay or change per place; licence of 100STYLE; what the user thinks of the difficulty after the first real playtest.
