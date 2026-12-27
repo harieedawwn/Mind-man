@@ -47,6 +47,8 @@ Guards now sense, believe, feel and want; files are listed at the top of guards.
 
 **Cost**: 0.04 to 0.11 ms per tick for a whole building with 10 to 19 guards. The map for finding ways takes 5 to 12 ms, once per building. The smoke limit of 4 ms per frame (six ticks per frame) sits right at what this cloud machine can do: phone-portrait measured 3.3 to 4.8 ms here, and `check.sh` was red on that line alone when P04 was pushed. CI is faster: it measured `main` before P04 at 1.6 ms. Side by side, alone: `main` 2.4 to 3.0, with P04 3.0 to 3.7, so P04 adds about 0.8. Most of the frame is drawing (P06). The limit was not touched.
 
+**CI**: all green, smoke 2.9, 1.3 and 1.1 ms. The bots die 244 times in 1000 jobs, 113 before P04 on the same buildings: the guards are about twice as deadly to them. For P08.
+
 **Chosen or assumed**
 - `wake` is sent when a guard is first sure of the hero, as events.js says, no longer on entering a room. Guards stand on their posts instead of kneeling; only the prize room sleeps.
 - Window for the second borrowed blow: 12 s. Last striker down: seals of his room crumble (otherwise a locked door).
