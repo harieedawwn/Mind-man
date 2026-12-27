@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-27T15:45Z
 Needs: none
 Touches: src/content/rooms/**, src/core/level.js, src/core/rooms.js, src/core/step.js, src/core/state.js, src/view/world.js, src/view/bake.js, src/view/props.js, src/view/setpieces.js, src/view/pieces.js, src/view/camera.js, src/ui/minimap.js, test/unit/level*, test/scenes/rooms*, test/bots/**
 Model: Opus 5.6 · medium — crosses rules, building and light; the shape of every job
