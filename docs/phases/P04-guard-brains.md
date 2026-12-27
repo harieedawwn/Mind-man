@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-27T15:41Z
 Needs: none
 Touches: src/guards/**, src/core/attention.js, src/core/director.js, src/core/combat.js, src/core/senses.js, src/core/mood.js, src/core/snapshot.js, src/dev/overlay.js, test/scenes/guards*, test/scenes/minds*
 Model: Opus 5.6 · medium — state machines across modules and the heart of the complaint; raise to high only if stuck
