@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <title>Mind-man</title>
+    <meta
+      name="description"
+      content="A top-down heist game. A small thief without a weapon makes the guards hit the wrong thing, lifts the prize and gets out. Keyboard and mouse or touch."
+    />
+    <style>
+      /*CSS*/
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="vig"></div>
+    <div id="stick" hidden><i id="knob"></i></div>
+    <header id="hud">
+      <div id="armor" data-n="3" aria-label="Armor"><i></i><i></i><i></i></div>
+      <div id="track" aria-label="Focus"><i id="bar"></i></div>
+      <strong id="bag">0</strong><span id="goal"></span>
+    </header>
+    <button id="report" aria-label="Copy bug report" title="Copy bug report">
+      <svg viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2.500 4L17 12H6" /></svg>
+    </button>
+    <button id="mute" aria-label="Mute" aria-pressed="false">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" />
+        <path class="wave" d="M15.500 9a4.500 4.500 0 010 6M18 6.500a8 8 0 010 11" />
+        <path class="cross" d="M16 9.500l5 5M21 9.500l-5 5" />
+      </svg>
+    </button>
+    <div id="note" hidden></div>
+    <div id="hint" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <span id="perf"></span>
+    <div id="tools">
+      <button id="focus">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z" />
+          <circle cx="12" cy="12" r="2.600" /></svg
+        ><span>Focus</span><kbd>Space</kbd>
+      </button>
+    </div>
+    <section id="panel" hidden>
+      <div>
+        <h1 id="title"></h1>
+        <p id="sub"></p>
+      </div>
+      <button id="alt"></button><button id="main"></button>
+    </section>
+    <div id="load">Building the vault</div>
+    <script>
+      /*JS*/
+    </script>
+  </body>
+</html>

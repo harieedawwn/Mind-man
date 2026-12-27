@@ -2,11 +2,9 @@
 
 Top-down heist action. You have no weapon. Walk a long vault, bait the guards into breaking the stone seals, lift the reliquary, get out.
 
-Style test: one game, four looks, switchable while playing (keys 1 to 4).
+- `npm ci && npm test && npm run build` writes one self-contained `dist/index.html`; `scripts/check.sh` runs everything a push needs
+- `dist/index.html?dev` is the dev page: rooms, guards, cheats, speed, overlays, effects, sound cues, characters, replays. `?dev&place=bench` opens bare test rooms
+- A bug: press the flag button in the game and paste the text. `?dev&replay=<code>` plays it back tick for tick
+- `npm run bots 1000` lets bots play; `npm run smoke` presses the real buttons; `npm run fmt` formats; `npm run codemap` rewrites `docs/CODEMAP.md`
 
-- `src/level.js`: the map · `src/sim.js`: all rules and numbers, no drawing
-- `src/art/cast.js`: the characters · `actor.js`: posing and timing · `world.js`: building and baked light · `look.js`: the four looks · `view.js`: camera, effects, drawing
-- `src/sfx.js`: sounds, computed in a worker
-- `npm ci && npm test && npm run build` writes one self-contained `dist/index.html`
-
-See `docs/DESIGN.md` for direction and budget, `assets/CREDITS.md` for sources.
+Where things are: `docs/CODEMAP.md` (grep it). Rules of the layout: `docs/spec/architecture.md`. Direction: `docs/DESIGN.md`. Sources: `assets/CREDITS.md`.

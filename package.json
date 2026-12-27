@@ -4,13 +4,21 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/sim.test.mjs"
+    "unit": "node --test --test-reporter=dot \"test/unit/*.test.js\" \"test/scenes/*.test.js\"",
+    "bots": "node test/bots/run.js",
+    "test": "npm run -s unit && npm run -s bots 40",
+    "smoke": "node test/smoke/run.js",
+    "lint": "node tools/lint.mjs",
+    "fmt": "prettier --write src test build.mjs tools/*.mjs",
+    "codemap": "node tools/codemap.mjs"
   },
   "dependencies": {
-    "@fontsource/alegreya-sans": "^6.0.1",
     "@fontsource/barlow-condensed": "^6.0.1",
-    "@fontsource/pixelify-sans": "^6.0.0",
     "esbuild": "^0.28.2",
     "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.63.0",
+    "prettier": "^3.10.3"
   }
 }

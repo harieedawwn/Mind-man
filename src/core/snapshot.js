@@ -1,0 +1,85 @@
+// Plain copies of what a renderer needs. The view draws snapshots and never touches the state.
+import { TUNE } from '../content/tuning.js';
+import { GUARDS, TOOLS } from './registry.js';
+import { angDiff, dist } from './math.js';
+const PHASE = { lock: 0, commit: 1, fire: 2 };
+
+function pose(q) {
+  const def = GUARDS[q.type];
+  const own = {
+    id: q.id,
+    type: q.type,
+    room: q.room,
+    x: q.x,
+    y: q.y,
+    r: q.r,
+    ang: q.ang,
+    v: q.v,
+    walk: q.walk,
+    hurt: q.hurt,
+    tx: q.tx,
+    ty: q.ty,
+  };
+  if (q.broken > 0) return { ...own, st: 'broken', p: 1 - q.broken / TUNE.stagger };
+  if (q.crash > 0) return { ...own, st: 'crash', p: 1 - q.crash / def.tune.crash };
+  return { ...own, st: q.st, p: q.p };
+}
+/** Warnings on the floor, one shape per kind of danger. */
+function warnings(g) {
+  const list = [];
+  for (const q of g.guards) {
+    const ph = PHASE[q.st];
+    if (ph === undefined || q.broken > 0 || q.room !== g.room) continue;
+    const shape = GUARDS[q.type].warn?.(q, ph);
+    if (shape) list.push({ ...shape, id: q.id, ph, p: q.p });
+  }
+  return list;
+}
+/** aim: { tool, ang } while a tool is held, ang null when it has no direction yet. */
+export function snapshot(g, aim = null) {
+  const p = g.p;
+  return {
+    t: g.t,
+    room: g.room,
+    focusOn: g.focusOn,
+    exit: g.prize,
+    p: { x: p.x, y: p.y, ang: p.ang, v: dist(p.vx, p.vy), walk: p.walk, inv: p.inv, act: p.act, actT: p.actT, prize: g.prize },
+    guards: g.guards.map(pose),
+    tele: warnings(g),
+    seals: g.seals.map((s) => ({
+      x: s.x,
+      y: s.y,
+      hp: s.hp,
+      age: s.age,
+      ang: s.ang,
+      live: s.room === g.room && (!g.level.rooms[s.room].prize || g.prize),
+    })),
+    doors: g.doors.map((d) => ({ x: d.x, y: d.y, axis: d.axis, lift: d.lift })),
+    loot: g.loot.map((c) => ({ x: c.x, y: c.y, v: c.v, prize: c.prize })),
+    bars: g.bars.map((b) => ({ ...b, life: b.life / b.full })),
+    anchor: g.anchor && { ...g.anchor, life: g.anchor.life / g.anchor.full },
+    aim: aim ? TOOLS[aim.tool]?.aim?.(g, aim.ang) || [] : [],
+  };
+}
+
+const JUMP = 0.8; // further than anything moves in one tick: a teleport, not a walk
+function between(a, b, k) {
+  if (Math.abs(b.x - a.x) + Math.abs(b.y - a.y) > JUMP) return b;
+  const o = { ...b, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+  if (b.ang !== undefined) o.ang = a.ang + angDiff(b.ang, a.ang) * k;
+  if (b.walk !== undefined) o.walk = a.walk + (b.walk - a.walk) * k;
+  return o;
+}
+/** The picture between two ticks, so screens that are not at 60 Hz move smoothly. */
+export function blend(a, b, k) {
+  if (!a || b.t < a.t || k >= 1) return b;
+  const old = new Map(a.guards.map((q) => [q.id, q]));
+  const warned = new Map(a.tele.map((w) => [w.id, w]));
+  return {
+    ...b,
+    t: a.t + (b.t - a.t) * k,
+    p: between(a.p, b.p, k),
+    guards: b.guards.map((q) => (old.has(q.id) ? between(old.get(q.id), q, k) : q)),
+    tele: b.tele.map((w) => (warned.get(w.id)?.ph === w.ph ? between(warned.get(w.id), w, k) : w)),
+  };
+}

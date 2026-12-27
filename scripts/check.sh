@@ -7,7 +7,8 @@ cd "$(git rev-parse --show-toplevel)" || exit 2
 # name|command   (install.py fills these in; keep the whole run under about 2 minutes, leave slower suites to CI)
 STEPS=(
   "test|npm run -s test"
-  "build|npm run -s build"
+  "page|npm run -s build && node tools/lint.mjs && node test/smoke/run.js phone-portrait watchReplay"
+  "format|npx --no-install prettier --log-level warn --check src test build.mjs 'tools/*.mjs' || { echo 'run: npm run fmt'; false; }"
 )
 
 fingerprint() {  # content hash of code files, the same before and after a commit

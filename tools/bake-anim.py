@@ -1,4 +1,4 @@
-"""Pack the CC0 human clips from mesh2motion into one small file. Usage: python3 tools/bake-anim.py <dir with .glb> src/art/anim.json"""
+"""Pack the CC0 human clips from mesh2motion into one small file. Usage: python3 tools/bake-anim.py <dir with .glb> src/actors/anim.json"""
 import json, struct, sys, base64, numpy as np
 SRC, OUT = sys.argv[1], sys.argv[2]
 FPS = 24

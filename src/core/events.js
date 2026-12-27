@@ -1,0 +1,31 @@
+// Every event the rules can send. View, ui and audio listen to these and to nothing else.
+// Contract: frozen during a wave. All events carry k, x, y; the other fields are listed here.
+export const EVENTS = {
+  step: 'the hero puts a foot down; a = loudness',
+  hurt: 'the hero loses armour; ang = direction of the blow',
+  dead: 'the last armour is gone',
+  graze: 'a blow missed the hero by a hand; ang = where he faces',
+  focus: 'slow time begins',
+  unfocus: 'slow time ends',
+  swap: 'the hero and a thing trade places; x2, y2 = where he lands',
+  barrier: 'a barrier rises; ang = its facing',
+  plant: 'the anchor goes into the floor',
+  recall: 'the hero jumps back to his anchor; x2, y2 = where he lands',
+  wake: 'a guard sees him for the first time; type, id',
+  windup: 'a guard starts an attack and still follows the hero; type, id',
+  commit: 'the aim is fixed; type, id',
+  strike: 'the blow falls; type, id, ang, and what its floor shape needs (len, w, v or r)',
+  hoof: 'a heavy foot during a charge; ang',
+  crash: 'a charging guard hits something solid; ang',
+  break: 'a guard is staggered by a borrowed blow; type, id, ang',
+  seal: 'a stone seal breaks; ang',
+  door: 'a door starts to open',
+  loot: 'a chest goes into the bag; v = value',
+  prize: 'the place wakes: the big chest is taken; v = value',
+  out: 'the hero leaves with the bag',
+};
+
+export function emit(g, k, x, y, more) {
+  if (!EVENTS[k]) throw new Error(`unknown event ${k}: add it to core/events.js`);
+  g.ev.push({ k, x, y, ...more });
+}

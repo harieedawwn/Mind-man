@@ -1,11 +1,35 @@
-// One self-contained file: dist/index.html
+// One self-contained file: dist/index.html. Sounds, music and lab/ are copied beside it.
+import { execSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
-import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from 'node:fs';
-const o = { bundle: true, minify: true, write: false, loader: { '.woff2': 'dataurl', '.json': 'json' }, legalComments: 'none' };
-const worker = (await build({ ...o, entryPoints: ['src/sfx.worker.js'], format: 'iife', target: 'es2020' })).outputFiles[0].text;
-const js = (await build({ ...o, entryPoints: ['src/main.js'], define: { __SFX_WORKER__: JSON.stringify(worker) }, format: 'iife', target: 'es2020' })).outputFiles[0].text;
-const css = (await build({ ...o, entryPoints: ['src/style.css'] })).outputFiles[0].text;
-const html = readFileSync('src/index.html', 'utf8').replace('/*CSS*/', () => css).replace('/*JS*/', () => js.replace(/<\/script/gi, '<\\/script'));
-mkdirSync('dist', { recursive: true }); writeFileSync('dist/index.html', html);
+
+function commit() {
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  } catch {
+    return 'dev';
+  }
+}
+const common = { bundle: true, minify: true, write: false, legalComments: 'none' };
+const bundle = async (entry, more) => (await build({ ...common, ...more, entryPoints: [entry] })).outputFiles[0].text;
+const js = await bundle('src/main.js', {
+  format: 'iife',
+  target: 'es2020',
+  loader: { '.json': 'json', '.css': 'text' },
+  define: { __BUILD__: JSON.stringify(commit()) },
+});
+const css = await bundle('src/ui/style.css', { loader: { '.woff2': 'dataurl' } });
+const html = readFileSync('src/ui/page.html', 'utf8')
+  .replace(/\/\*CSS\*\//, () => css)
+  .replace(/\/\*JS\*\//, () => js.replace(/<\/script/gi, '<\\/script'));
+mkdirSync('dist', { recursive: true });
+writeFileSync('dist/index.html', html);
+for (const [from, to] of [
+  ['lab', 'dist/lab'],
+  ['assets/sfx', 'dist/sfx'],
+  ['assets/music', 'dist/music'],
+])
+  if (existsSync(from)) cpSync(from, to, { recursive: true });
 console.log('dist/index.html', Math.round(html.length / 1024), 'KB');
-if (existsSync('lab')) cpSync('lab', 'dist/lab', { recursive: true });

@@ -1,0 +1,89 @@
+// Makes and resets the game state. Everything the rules remember is in this one plain object.
+import { TUNE } from '../content/tuning.js';
+import { GUARDS, TOOLS } from './registry.js';
+import { makeLevel } from './level.js';
+import { PI } from './math.js';
+import { placeSafe } from './move.js';
+
+export function newRun({ place, seed = 1, heat = 0 }) {
+  const level = makeLevel(place);
+  const g = {
+    level,
+    seed,
+    heat,
+    rng: seed | 0,
+    state: 'play', // play, dead, out
+    t: 0, // game seconds: stands still in a hit stop, runs slow in Focus
+    room: level.roomAt(level.start[0], level.start[1]),
+    checkpoint: 0,
+    focus: TUNE.focusStart,
+    armor: TUNE.armor,
+    bag: 0,
+    prize: false,
+    stats: { breaks: 0, grazes: 0 },
+    cheat: { god: false, focus: false, cooldown: false },
+    doors: level.doors.map((d) => ({ ...d, open: false, lift: 0 })),
+    seals: level.rooms.flatMap((r, room) => r.seals.map(([x, y]) => ({ x, y, room, r: 0.6, hp: 1, age: 0, ang: 0 }))),
+    loot: level.rooms.flatMap((r) => [
+      ...(r.loot || []).map(([x, y, v]) => ({ x, y, v, r: 0.4, prize: false })),
+      ...(r.prize ? [{ x: r.prize[0], y: r.prize[1], v: 500, r: 0.4, prize: true }] : []),
+    ]),
+    guards: [],
+    nextId: 0,
+    ev: [],
+    stop: 0,
+    slow: 1,
+    focusOn: false,
+    lastHit: -9,
+    buffer: null,
+    p: { r: TUNE.radius, ang: 0, walk: 0 },
+  };
+  g.checkpoint = Math.max(0, g.room);
+  clearRoom(g);
+  level.rooms.forEach((r, room) => r.guards.forEach(([type, x, y]) => addGuard(g, type, room, x, y)));
+  resetHero(g, level.start[0], level.start[1], 0);
+  g.p.ang = level.start[2] ?? -PI / 2;
+  return g;
+}
+
+/** Forget everything short-lived: barriers, cooldowns, the hero's trail. */
+export function clearRoom(g) {
+  g.bars = [];
+  g.trail = [];
+  g.stop = 0;
+  g.cause = '';
+  g.buffer = null;
+  g.cd = {};
+  for (const id in TOOLS) {
+    g.cd[id] = 0;
+    TOOLS[id].reset?.(g);
+  }
+}
+export function resetHero(g, x, y, inv) {
+  Object.assign(g.p, { vx: 0, vy: 0, inv, act: null, actT: 9 });
+  placeSafe(g, g.p, x, y);
+}
+
+export function addGuard(g, type, room, hx, hy) {
+  if (!GUARDS[type]) throw new Error(`unknown guard ${type}`);
+  const q = { id: g.nextId++, type, room, hx, hy, r: GUARDS[type].r };
+  g.guards.push(q);
+  resetGuard(g, q);
+  return q;
+}
+export function resetGuard(g, q) {
+  Object.assign(q, { st: 'sleep', p: 0, time: 0.8 + (q.id % 3) * 0.9, ang: PI / 2, broken: 0, crash: 0, v: 0, walk: 0 });
+  Object.assign(q, { tx: q.hx, ty: q.hy, reach: 0, front: 0, away: 0, hit: false, hurt: 9 });
+  placeSafe(g, q, q.hx, q.hy);
+}
+
+/** Back to the entrance of the room you died in. Broken seals and open doors stay. */
+export function retry(g) {
+  const room = g.level.rooms[g.checkpoint];
+  clearRoom(g);
+  g.state = 'play';
+  g.armor = TUNE.armor;
+  g.focus = Math.max(g.focus, TUNE.focusStart);
+  for (const q of g.guards) if (q.room === g.checkpoint) resetGuard(g, q);
+  resetHero(g, room.entry[0], room.entry[1], 1);
+}
