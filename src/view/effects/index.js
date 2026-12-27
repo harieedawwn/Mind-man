@@ -41,7 +41,10 @@ export function makeEffects(kit) {
         live.push(f);
       }
       live = live.filter((f) => f.age < (f.life || f.def.life));
-      for (const f of live) f.def.draw(f, f.age / (f.life || f.def.life), kit);
+      for (const f of live) {
+        kit.begin();
+        f.def.draw(f, f.age / (f.life || f.def.life), kit);
+      }
     },
   };
 }

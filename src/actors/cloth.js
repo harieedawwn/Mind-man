@@ -9,8 +9,11 @@ const d = new T.Vector3();
 const from = new T.Vector3();
 const spread = new T.Vector3();
 const UP = new T.Vector3(0, 1, 0);
+const back = new T.Matrix4();
 
 export class Cloth {
+  /** How often each link is pulled straight per step: fewer on weak devices (view/quality.js). */
+  static rounds = 3;
   /** at(u, v): rest shape. tune: { hold: [per joint], loose: [furthest from the rest shape, per joint], air, weight, floor } */
   constructor(a, { name, chains, joints, at, tune }) {
     this.a = a;
@@ -103,7 +106,7 @@ export class Cloth {
       d.y -= weight;
       p.p.add(v).addScaledVector(d, STEP * STEP);
     }
-    for (let round = 0; round < 3; round++) {
+    for (let round = 0; round < Cloth.rounds; round++) {
       for (const { p, q, len, soft } of this.links) {
         d.copy(q.p).sub(p.p);
         const far = d.length() || 1e-6;
@@ -148,7 +151,7 @@ export class Cloth {
     if (p.p.y < floor) p.p.y = floor;
   }
   write() {
-    const back = this.a.g.matrixWorld.clone().invert();
+    back.copy(this.a.g.matrixWorld).invert();
     for (const p of this.points) {
       if (!p.bone) continue;
       const next = this.get(p.i, p.j + 1);

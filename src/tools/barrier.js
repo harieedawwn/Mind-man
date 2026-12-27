@@ -16,7 +16,7 @@ export default {
   id: 'barrier',
   name: 'Barrier',
   key: 'KeyE',
-  icon: '<path d="M4 20V9l3-3v14M10 20V6l4-3v17M17 20V8l3 3v9M2 20h20"/>',
+  icon: '<path d="M1 2h13v28H1z"/><path class="d" d="M1 10h13v2.500H1zM1 19.500h13V22H1zM6 2h2.500v8H6zM6 22h2.500v8H6zM9 12h2.500v8H9z"/><path class="t" d="M31 1v6l-8 8 3 6 4-2-2 12-11-5 4-2-5-9L27 1z"/>',
   cd: tune.cd,
   held: true,
   use(g, ang) {

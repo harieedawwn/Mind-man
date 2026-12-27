@@ -55,9 +55,10 @@ export function makeCamera() {
       cam.aspect = w / h;
       half = Math.max(5.9, 4.7 / cam.aspect);
     },
-    kick(e) {
+    /** share: how much of it he wants to see, 0 to 1. */
+    kick(e, share = 1) {
       const a = KICK[`${e.k}.${e.type}`] || KICK[e.k];
-      if (a) shake = Math.min(1, shake + a);
+      if (a) shake = Math.min(1, shake + a * share);
     },
     /** cut: jump there. close: zoom for the end of a life or for looking at one character. */
     update(S, dt, clock, { cut, dead, close }) {

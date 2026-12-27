@@ -18,7 +18,7 @@ export function makeSetpieces(scene, kit) {
   const carried = pieces.chest(true);
   carried.scale.setScalar(0.4);
   const day = pieces.daylight();
-  scene.add(spike, day);
+  scene.add(spike, day, carried); // carried: only until the first picture, so the quality rules see it
   const piece = (list, i, make) => {
     if (!list[i]) scene.add((list[i] = make()));
     list[i].visible = true;

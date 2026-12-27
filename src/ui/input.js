@@ -7,8 +7,8 @@ const STICK = 50; // px from the middle to full speed
 const PAD = 40; // px of drag on a tool button for a full aim
 const PAD_DEAD = 0.35;
 
-/** toWorld(x, y) and hero() turn the mouse into an aim. playing(): are tools allowed now. */
-export function makeInput({ toWorld, hero, playing, onTouch, onKey, onGesture }) {
+/** toWorld(x, y) and hero() turn the mouse into an aim. playing(): are tools allowed now. help(tool, dx, dy): a kinder direction. */
+export function makeInput({ toWorld, hero, playing, help, onTouch, onKey, onGesture }) {
   const keys = new Set();
   const stick = { id: null, x: 0, y: 0, dx: 0, dy: 0 };
   const mouse = { x: 0, y: 0 };
@@ -23,8 +23,9 @@ export function makeInput({ toWorld, hero, playing, onTouch, onKey, onGesture })
     if (!TOOLS[tool].held) acts.push(['cast', tool, -1]);
     else aim = { tool, by, id: e.pointerId, dx: 0, dy: 0, sx: e.clientX, sy: e.clientY };
   }
+  const pointing = () => (aim.by === 'pad' ? help(aim.tool, aim.dx, aim.dy) : [aim.dx, aim.dy]);
   function release() {
-    acts.push(['cast', aim.tool, packAim(aim.dx, aim.dy)]);
+    acts.push(['cast', aim.tool, packAim(...pointing())]);
     aim = null;
   }
   function clear() {
@@ -131,7 +132,8 @@ export function makeInput({ toWorld, hero, playing, onTouch, onKey, onGesture })
     aiming() {
       if (!aim) return null;
       followMouse();
-      return { tool: aim.tool, ang: Math.hypot(aim.dx, aim.dy) > 0.2 ? Math.atan2(aim.dy, aim.dx) : null };
+      const [x, y] = pointing();
+      return { tool: aim.tool, ang: Math.hypot(x, y) > 0.2 ? Math.atan2(y, x) : null };
     },
     get aimTool() {
       return aim?.tool;

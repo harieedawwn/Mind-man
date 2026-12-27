@@ -1,65 +1,21 @@
 // Opens the built page on three screen shapes, presses real buttons, plays a recorded job, checks the drawing budget.
-// node test/smoke/run.js [phone-portrait|phone-landscape|desktop] [playAsPerson|watchReplay|devPage]
+// node test/smoke/run.js [phone-landscape|phone-small|desktop] [playAsPerson|watchReplay|devPage|shell|settingsWork|oldSave]
 // Needs dist/ (npm run build) and a Chrome; without one it is skipped, except in CI.
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync } from 'node:fs';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { decode } from '../../src/rules.js';
 import { jobAt, runJob } from '../bots/job.js';
-const SHAPES = {
-  'phone-portrait': { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true },
-  'phone-landscape': { viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true },
-  desktop: { viewport: { width: 1280, height: 720 } },
-};
+import { FLAGS, PAGE, SHAPES, frames, layoutProblems, open, shots, waitReady } from './page.js';
+import { oldSave, settingsWork, shell } from './shell.js';
 const BUDGET = { calls: 90, triangles: 120000, script: process.env.CI ? 4 : 8 }; // script: median ms per frame. CI judges; other machines are slower and uneven
-const PAGE = pathToFileURL(path.resolve('dist/index.html')).href;
-const FLAGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-const shots = process.env.SMOKE_SHOTS; // folder for pictures, optional
-const waitReady = (page) => page.waitForFunction(() => window.__mm && document.getElementById('load').hidden, null, { timeout: 60000 });
-
-async function open(browser, shape, query) {
-  const context = await browser.newContext(SHAPES[shape]);
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 400)));
-  await page.goto(PAGE + query);
-  await waitReady(page);
-  await page.evaluate(() => (window.__mm.hold = true)); // from here on the test moves time
-  return { page, context, errors };
-}
-const frames = (page, n, speed = 1) =>
-  page.evaluate(
-    ([count, fast]) => {
-      window.__mm.game.speed = fast;
-      for (let i = 0; i < count; i++) window.__mm.frame(1 / 60);
-    },
-    [n, speed],
-  );
-
-/** Everything that can be pressed is on the screen, big enough, and not under something else. */
-const layoutProblems = (page) =>
-  page.evaluate(() => {
-    const out = [];
-    const all = [...document.querySelectorAll('button')].filter(
-      (b) => b.offsetParent && b.getClientRects().length && !b.closest('.dev-body'),
-    );
-    const boxes = all.map((b) => ({ name: b.id || b.dataset.tool || b.textContent, r: b.getBoundingClientRect(), b }));
-    const touch = document.documentElement.dataset.touch === 'true';
-    for (const { name, r, b } of boxes) {
-      if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) out.push(`${name} is off the screen`);
-      if (touch && Math.min(r.width, r.height) < 36) out.push(`${name} is too small`);
-      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      if (!b.contains(top)) out.push(`${name} is covered by ${top?.id || top?.className}`);
-    }
-    return out;
-  });
-
 async function playAsPerson(browser, shape) {
   const { page, context, errors } = await open(browser, shape, '');
   const start = await page.evaluate(() => ({ ...window.__mm.game.g.p }));
+  if (shape === 'desktop') await page.keyboard.press('Enter');
+  else await page.tap('#play');
+  await frames(page, 2);
+  assert.deepEqual(await layoutProblems(page), []);
   if (shape === 'desktop') {
     await page.keyboard.down('KeyW');
     await frames(page, 40);
@@ -83,9 +39,14 @@ async function playAsPerson(browser, shape) {
     window.copied = '';
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => (window.copied = t) } });
   });
+  await page.click('#stop');
+  await page.click('#pause [data-open=settings]');
   await page.click('#report');
   const report = decode(await page.evaluate(() => window.copied));
   assert.ok(report.ticks > 40 && report.changes.length > 1, 'the bug report holds the game');
+  await page.click('#settings-close');
+  await page.click('#resume');
+  await frames(page, 100);
   if (shots) await page.screenshot({ path: `${shots}/${shape}-play.png` });
   await endings(page);
   assert.deepEqual(errors, []);
@@ -93,7 +54,10 @@ async function playAsPerson(browser, shape) {
 }
 /** Dying, looking back, trying again; then getting out and starting over. */
 async function endings(page) {
-  const title = () => page.evaluate(() => (document.getElementById('panel').hidden ? null : document.getElementById('title').textContent));
+  const title = () =>
+    page.evaluate(() =>
+      document.getElementById('panel').hidden ? null : document.getElementById('panel').textContent.trim().replace(/\\s+/g, ' '),
+    );
   await page.evaluate(() => Object.assign(window.__mm.game.g, { state: 'dead', cause: 'Test death' }));
   await frames(page, 70);
   assert.equal(await title(), 'Test death');
@@ -109,7 +73,7 @@ async function endings(page) {
     Object.assign(g.p, { x: exit.x + exit.w / 2, y: exit.y + exit.h / 2 });
   });
   await frames(page, 5);
-  assert.equal(await title(), 'Out with 500');
+  assert.match(await title(), /^5000:0\d0$/, 'bag, time and guards broken');
   await page.click('#main');
   await frames(page, 3);
   assert.deepEqual(await page.evaluate(() => [window.__mm.game.g.heat, window.__mm.game.g.bag]), [1, 0]);
@@ -117,7 +81,7 @@ async function endings(page) {
 
 /** A bot's job, watched on the page: it must end the same, inside the budget, with nothing compiled on the way. */
 async function watchReplay(browser, shape) {
-  const n = { 'phone-portrait': 1, 'phone-landscape': 12, desktop: 3 }[shape];
+  const n = { 'phone-small': 1, 'phone-landscape': 12, desktop: 3 }[shape];
   const { page, context, errors } = await open(browser, shape, `?dev&replay=${runJob(jobAt(n)).code}`);
   const seen = await page.evaluate(() => {
     const { game, view } = window.__mm;
@@ -204,7 +168,9 @@ const browser = await chromium.launch(local ? { executablePath: local, args: FLA
 });
 let failed = 0;
 for (const shape of wanted) {
-  for (const part of [playAsPerson, watchReplay, devPage].filter((f) => !process.argv[3] || f.name === process.argv[3])) {
+  for (const part of [playAsPerson, shell, settingsWork, oldSave, watchReplay, devPage].filter(
+    (f) => !process.argv[3] || f.name === process.argv[3],
+  )) {
     const t = performance.now();
     const answer = await part(browser, shape).then(
       (more) => `ok   ${shape} ${part.name} ${more || ''}`,

@@ -29,6 +29,7 @@ export const CEL = {
   // roles: red danger, gold loot, pale tools, blue pull
   danger: '#ff3b1f',
   dangerFill: 0.42,
+  dangerStrong: '#ff5a1f', // the setting "strong warnings"
   force: '#1f86a8',
   tool: '#ffffff',
   toolStone: '#b9c6cf',

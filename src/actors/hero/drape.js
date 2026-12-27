@@ -37,7 +37,7 @@ export function drape(a, m, dt) {
     balls.push({ r: 0.065, at: at(elbow).clone() }, { r: 0.065, at: at(hand).clone() });
   }
   balls.push({ r: 0.17, at: hips.p.clone() });
-  a.g.updateMatrixWorld(true);
+  a.bone.bag.updateWorldMatrix(true, false); // only what the cloth reads; the renderer does the rest
   const bag = a.bone.bag.matrixWorld;
   const matrix = bag.clone().multiply(new T.Matrix4().makeTranslation(-J.bag.x, -J.bag.y, -J.bag.z));
   const box = {

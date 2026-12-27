@@ -1,58 +1,57 @@
-// Short words over the picture: notes, the panel at the end of a run, a toast. And when a note is due.
-import { GUARDS } from '../core/registry.js';
-import { $, element } from './dom.js';
-let noteLeft = 0;
+// The few things said over the picture: how a run ended, a toast, and once per page the picture that explains the seals.
+import { $ } from './dom.js';
+import { ICONS, LESSON, svg } from './icons.js';
+const LESSON_TIME = 5; // seconds
 let toastTimer = 0;
 
-export function note(big, small = '', seconds = 3) {
-  const el = $('note');
-  el.replaceChildren(element('b', { textContent: big }), element('span', { textContent: small }));
-  el.hidden = false;
-  el.style.animation = 'none';
-  void el.offsetWidth; // starts the animation again
-  el.style.animation = '';
-  noteLeft = seconds;
-}
-export function hideNote() {
-  noteLeft = 0;
-  $('note').hidden = true;
-}
 export function toast(text) {
   $('toast').textContent = text;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ($('toast').hidden = true), 2600);
 }
-/** main and alt: [label, action]. */
-export function panel(title, sub, main, alt) {
-  $('title').textContent = title;
-  $('sub').textContent = sub;
-  [$('main').textContent, $('main').onclick] = main;
-  [$('alt').textContent, $('alt').onclick] = alt;
-  $('panel').hidden = false;
+function fill(button, [icon, label, action]) {
+  button.innerHTML = svg(ICONS[icon]);
+  button.setAttribute('aria-label', label);
+  button.onclick = action;
 }
-export const hidePanel = () => ($('panel').hidden = true);
+/** cause: how he died, in words. tally: [[icon, number, what it means]]. main and alt: [icon, label, action]. */
+export function panel({ cause = '', tally = [], main, alt }) {
+  $('cause').textContent = cause;
+  $('cause').hidden = !cause;
+  $('tally').innerHTML = tally
+    .map(([icon, n, label]) => `<span role="img" aria-label="${label}: ${n}">${svg(ICONS[icon])}${n}</span>`)
+    .join('');
+  $('tally').hidden = !tally.length;
+  fill($('main'), main);
+  fill($('alt'), alt);
+  $('panel').hidden = false;
+  document.body.classList.add('ended');
+}
+export function hidePanel() {
+  $('panel').hidden = true;
+  document.body.classList.remove('ended');
+}
 
-/** Says things once: the rule of the seals, the reliquary, the name of each new guard. */
+/** Shows the picture of the seals the first time a strongroom shuts behind him. */
 export function makeStory() {
-  const met = new Set();
-  let room = 0;
+  let shown = false;
+  let left = 0;
+  const hide = () => {
+    left = 0;
+    $('lesson').hidden = true;
+  };
   return {
-    start: (g) => (room = g.room),
+    hide,
     events(list) {
-      for (const e of list) {
-        if (e.k !== 'wake' || met.has(e.type)) continue;
-        met.add(e.type);
-        note(GUARDS[e.type].name, '', 2.6);
-      }
+      if (shown || !list.some((e) => e.k === 'shut')) return;
+      shown = true;
+      left = LESSON_TIME;
+      $('lesson').innerHTML = LESSON;
+      $('lesson').hidden = false;
     },
-    update(g, dt) {
-      if (noteLeft > 0 && (noteLeft -= dt) <= 0) hideNote();
-      if (g.room === room) return;
-      room = g.room;
-      if (room === 1 && !g.prize)
-        note('Only their blows can break the seals.', 'Stand so the strike goes through you and into the stone. Then move.', 6);
-      if (g.level.rooms[room]?.prize && !g.prize) note('The reliquary', 'Lift it and they wake.', 4);
+    update(dt) {
+      if (left > 0 && (left -= dt) <= 0) hide();
     },
   };
 }

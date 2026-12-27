@@ -7,7 +7,7 @@ cd "$(git rev-parse --show-toplevel)" || exit 2
 # name|command   (install.py fills these in; keep the whole run under about 2 minutes, leave slower suites to CI)
 STEPS=(
   "test|npm run -s test"
-  "page|npm run -s build && node tools/lint.mjs && node test/smoke/run.js phone-portrait watchReplay"
+  "page|npm run -s build && node tools/lint.mjs && node test/smoke/run.js phone-small watchReplay"
   "format|npx --no-install prettier --log-level warn --check src test build.mjs 'tools/*.mjs' || { echo 'run: npm run fmt'; false; }"
 )
 

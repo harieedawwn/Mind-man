@@ -1,45 +1,80 @@
-// Armour, Focus, bag, goal and the tool buttons. Reads the state, writes the page, decides nothing.
+// Armour, Focus, bag, goal and the tool buttons, in pictures only. Reads the state, writes the page when something changed.
 import { TOOLS } from '../core/registry.js';
 import { $, element } from './dom.js';
+import { ICONS, STICK, svg } from './icons.js';
+const ARMOUR = 3;
+const HINT = 9; // seconds
 const keyName = (code) => code.replace(/^Key/, '');
+const said = {}; // what the page shows now
 
+/** Writes only what is new: touching the page is slow even when nothing changes. */
+function tell(key, value, write) {
+  if (said[key] === value) return;
+  said[key] = value;
+  write(value);
+}
 /** One button per tool in the registry, before the Focus button. Call before makeInput. */
 export function buildTools() {
   for (const t of Object.values(TOOLS)) {
-    const b = element('button');
+    const b = element('button', { className: 'disc', innerHTML: svg(t.icon) });
     b.dataset.tool = t.id;
-    b.innerHTML = `<svg viewBox="0 0 24 24">${t.icon}</svg>`;
-    b.append(element('span', { textContent: t.name }), element('kbd', { textContent: keyName(t.key) }));
+    b.setAttribute('aria-label', t.name);
+    b.append(element('kbd', { textContent: keyName(t.key) }));
     $('tools').insertBefore(b, $('focus'));
   }
+  $('focus').innerHTML = `${svg(ICONS.focus)}<kbd>Space</kbd>`;
+  $('armor').innerHTML = svg(ICONS.armour).repeat(ARMOUR);
+  $('bag').innerHTML = `<span>${svg(ICONS.bag)}</span><span>${svg(ICONS.bag)}</span>`;
 }
-function goalText(g) {
-  const room = g.level.rooms[g.room];
-  const left = g.seals.filter((s) => s.room === g.room && s.hp > 0).length;
+/** What to do now, as pictures: the stones that still stand, the great chest, the way out. */
+function goal(g) {
   if (g.state !== 'play') return '';
-  if (room?.prize && !g.prize) return 'Take the reliquary';
-  if (left) return `${left} seal${left > 1 ? 's' : ''} left`;
-  return g.prize && g.room === 0 ? 'Leave by the gate' : '';
+  const here = g.seals.filter((s) => s.room === g.room);
+  if (g.strong[g.room] === 'shut') return here.map((s) => (s.hp > 0 ? 'seal' : 'broken')).join();
+  if (g.loot.some((c) => c.prize && g.level.roomAt(c.x, c.y) === g.room)) return 'chest';
+  return g.value > 0 && g.room === 0 ? 'gate' : '';
 }
-const HINT = {
-  touch: 'Left thumb moves. Hold a tool and drag to aim. Focus slows time.',
-  keys: 'WASD to move. Hold Q or E and aim with the mouse. Space slows time.',
-};
+const NAME = { seal: 'a stone to break', broken: 'a broken stone', chest: 'the great chest', gate: 'the way out' };
+function showGoal(list) {
+  const all = list ? list.split(',') : [];
+  $('goal').innerHTML = all.map((k) => `<b class="${k}">${svg(ICONS[k])}</b>`).join('');
+  $('goal').setAttribute('aria-label', all.map((k) => NAME[k]).join(', '));
+}
+/** All a building holds, for how full the bag looks. */
+const whole = new WeakMap();
+function worth(g) {
+  if (!whole.has(g.level)) whole.set(g.level, g.bag + g.loot.reduce((n, c) => n + c.v, 0));
+  return whole.get(g.level) || 1;
+}
+const KEYS = '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>';
+const buttons = {};
+
 export function drawHud(g, aimTool, touch) {
-  $('armor').dataset.n = Math.max(0, g.armor);
-  $('bag').textContent = g.bag;
-  $('bar').style.transform = `scaleX(${g.focus / 100})`;
-  $('focus').style.setProperty('--fill', g.focus / 100);
-  $('focus').classList.toggle('on', g.focusOn);
-  document.body.classList.toggle('slow', g.focusOn);
-  for (const b of document.querySelectorAll('[data-tool]')) {
-    const t = TOOLS[b.dataset.tool];
-    b.style.setProperty('--cd', g.cd[t.id] / t.cd);
-    b.classList.toggle('cool', g.cd[t.id] > 0);
-    b.classList.toggle('on', aimTool === t.id || !!t.active?.(g));
+  tell('armour', Math.max(0, g.armor), (n) => ($('armor').dataset.n = n));
+  tell('full', Math.round(Math.min(1, g.bag / worth(g)) * 50) / 50, (k) => $('bag').style.setProperty('--full', k && 0.12 + k * 0.88));
+  tell('bag', g.bag, (n) => {
+    $('bag').setAttribute('aria-label', `Bag: ${n}`);
+    if (n) $('bag').animate?.([{ transform: 'scale(1.35)' }, { transform: 'none' }], 260);
+  });
+  tell('focus', Math.round(g.focus) / 100, (k) => $('focus').style.setProperty('--fill', k));
+  tell('slow', g.focusOn, (on) => {
+    $('focus').classList.toggle('on', on);
+    document.body.classList.toggle('slow', on);
+  });
+  for (const t of Object.values(TOOLS)) {
+    const b = (buttons[t.id] ||= document.querySelector(`[data-tool=${t.id}]`));
+    const left = Math.ceil((g.cd[t.id] / t.cd) * 60) / 60;
+    tell(`${t.id} cools`, left, (k) => {
+      b.style.setProperty('--cd', k);
+      b.classList.toggle('cool', k > 0);
+    });
+    tell(`${t.id} on`, aimTool === t.id || !!t.active?.(g), (on) => b.classList.toggle('on', on));
   }
-  $('goal').textContent = goalText(g);
-  const starting = g.room === 0 && !g.prize && g.t < 14 && g.state === 'play';
-  $('hint').hidden = !starting;
-  if (starting) $('hint').textContent = touch ? HINT.touch : HINT.keys;
+  tell('goal', goal(g), showGoal);
+  const starting = g.room === 0 && !g.value && g.t < HINT && g.state === 'play';
+  tell('hint', starting && (touch ? 'touch' : 'keys'), (kind) => {
+    $('hint').hidden = !kind;
+    $('hint').dataset.kind = kind || '';
+    if (kind) $('hint').innerHTML = kind === 'touch' ? svg(STICK) : KEYS;
+  });
 }

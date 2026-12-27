@@ -31,7 +31,7 @@ export default {
   id: 'swap',
   name: 'Swap',
   key: 'KeyQ',
-  icon: '<path d="M4 8h13l-4-4M20 16H7l4 4"/>',
+  icon: '<path class="t" d="M2 2h11l2 6-1 3 17 18-13-3L6 15 1 11z"/><path class="d" d="M2.500 5.500H9v3H2.500z"/><path d="M18 4l9-4-1 3 4 5-1 6-4 3-11 9L1 30l14-17z"/><path class="d" d="M22 7h2.500v4.500H22zM26 7h2.500v4.500H26z"/>',
   cd: tune.cd,
   held: true,
   use(g, ang) {

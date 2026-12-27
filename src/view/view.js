@@ -10,7 +10,9 @@ import { makePeople } from './people.js';
 import { makeSetpieces } from './setpieces.js';
 import { makeEffects } from './effects/index.js';
 import { drawWarnings } from './warnings.js';
-import { setAspect } from './paint.js';
+import { setAspect, setFlash } from './paint.js';
+import { LEVELS, makeBlobs, makeCasting, makeThin } from './quality.js';
+import { Cloth } from '../actors/cloth.js';
 
 function makeRenderer() {
   const gl = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
@@ -23,17 +25,17 @@ function makeSun(scene) {
   const sun = new T.DirectionalLight(CEL.sun.colour, CEL.sun.power);
   const dir = new T.Vector3(...CEL.sun.dir).normalize();
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.bias = -0.002;
   sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 70 });
   scene.add(sun, sun.target);
-  return (x, z) => {
+  sun.follow = (x, z) => {
     const gx = Math.round(x); // whole metres, so shadow edges do not crawl
     const gz = Math.round(z);
     sun.target.position.set(gx, 0, gz);
     sun.position.set(gx + dir.x * 34, dir.y * 34, gz + dir.z * 34);
   };
+  return sun;
 }
 function runningDust(p, puff) {
   if (p.v <= 3.4) return;
@@ -42,12 +44,14 @@ function runningDust(p, puff) {
   puff(p.x - Math.cos(p.ang) * back, 0.12, p.y - Math.sin(p.ang) * back, 0.25 + k * 0.3, 0.3 * (1 - k));
 }
 
-export function makeView(level) {
+export function makeView(first) {
   const gl = makeRenderer();
   const scene = new T.Scene();
   scene.background = new T.Color(CEL.bg);
   scene.add(new T.HemisphereLight(...CEL.sky));
-  const sunAt = makeSun(scene);
+  const casting = makeCasting(scene);
+  const sun = makeSun(scene);
+  const comfort = { shake: 1, contrast: false, calm: false };
   const size = { w: 0, h: 0, exit: null }; // of the building
   let built = null;
   let world = null;
@@ -59,7 +63,30 @@ export function makeView(level) {
   const people = makePeople(scene, size, lightAt);
   const kit = { decal: decals.draw, rock: particles.rock, puff: particles.puff };
   const setpieces = makeSetpieces(scene, kit);
-  const effects = makeEffects(kit);
+  const thin = makeThin(kit);
+  const effects = makeEffects(thin);
+  const blobs = makeBlobs(scene);
+  let level = null; // of quality
+  const stats = { calls: 0, triangles: 0, programs: 0, size: [0, 0], shadow: 0 };
+  /** Stronger warnings: a dark edge beneath, a fuller colour on top. */
+  function warning(kind, x, y, ang, w, h, o) {
+    if (!comfort.contrast || o.c === CEL.tool) return decals.draw(kind, x, y, ang, w, h, o);
+    const [a, b] = o.size;
+    decals.draw(kind, x, y, ang, w + 0.5, h + 0.5, { ...o, size: [a + 0.3, b], p: 1, ph: 2, fill: 0.5, c: CEL.line });
+    decals.draw(kind, x, y, ang, w, h, { ...o, fill: 0.8, c: o.c === CEL.danger ? CEL.dangerStrong : o.c });
+  }
+  /** Low, Medium or High. Builds shaders: call it on the title, in the settings or while loading, then warm(). */
+  function quality(name) {
+    level = LEVELS[name];
+    sun.castShadow = level.shadow > 0;
+    sun.shadow.mapSize.setScalar(level.shadow || 1024);
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null;
+    casting(level);
+    thin.share = level.share;
+    stats.shadow = level.shadow;
+    Cloth.rounds = level.cloth;
+  }
   /** Puts up another building. Loading screen only. */
   function build(next) {
     if (world) {
@@ -78,7 +105,6 @@ export function makeView(level) {
   }
   let clock = 0;
   let last = null; // game time of the last frame
-  const stats = { calls: 0, triangles: 0, programs: 0, size: [0, 0] };
 
   function draw(S, dt, dead = 0, warm = false) {
     let passed = last === null ? 0 : S.t - last;
@@ -91,19 +117,21 @@ export function makeView(level) {
     clock += passed || (dead ? dt : 0);
     decals.begin(clock);
     particles.begin();
-    camera.update(S, dt, clock, { cut, dead, close: people.guest ? 0.24 : 0 });
+    camera.update(S, dt, clock, { cut, dead, close: people.guest ? 0.24 : view.close });
     const { target, half } = camera;
-    sunAt(target.x, target.z);
+    sun.follow(target.x, target.z);
     world.update(S, dt, clock, warm);
     const near = (o) => Math.abs(o.x - target.x) < half * 3 && world.shown(o.x, o.y);
     // on the screen, or so close to its edge that a shadow or a sword reaches in: nobody else needs a pose
     const [side, deep] = [half * camera.cam.aspect * 1.15 + 3, half * 1.35 + 4];
     const nearBody = (q) => Math.abs(q.x - target.x) < side && Math.abs(q.y - target.z) < deep && world.shown(q.x, q.y);
-    const heroDt = people.guest ? dt : passed || (dead || people.out(S) ? dt : 0);
-    if (people.guest) clock += dt - passed;
+    const posing = people.guest || view.close; // no game time passes, he does move
+    const heroDt = posing ? dt : passed || (dead || people.out(S) ? dt : 0);
+    if (posing) clock += dt - passed;
     const hero = people.draw(S, { dt: passed, heroDt, dead, clock, near: nearBody, puff: kit.puff });
     setpieces.draw(S, clock, near, hero);
-    drawWarnings(S, kit.decal);
+    blobs(S, !level.shadow, nearBody);
+    drawWarnings(S, warning);
     effects.draw(passed, S.t);
     if (!dead) runningDust(S.p, kit.puff);
     decals.end(warm);
@@ -111,8 +139,19 @@ export function makeView(level) {
     gl.render(scene, camera.cam);
     Object.assign(stats, { calls: gl.info.render.calls, triangles: gl.info.render.triangles, programs: gl.info.programs.length });
   }
-  build(level);
-  return {
+  quality('high');
+  build(first);
+  const view = {
+    /** The title: the camera comes near him. 0 = play. */
+    close: 0,
+    comfort,
+    quality,
+    /** shake 0 to 1, contrast: strong warnings, calm: no flashes. */
+    setComfort(changes) {
+      Object.assign(comfort, changes);
+      setFlash(comfort.calm ? 0.18 : 1);
+      people.calm = comfort.calm;
+    },
     el: gl.domElement,
     get level() {
       return built;
@@ -149,7 +188,7 @@ export function makeView(level) {
     events(list) {
       for (const e of list) {
         effects.start(e);
-        camera.kick(e);
+        camera.kick(e, comfort.shake);
       }
     },
     /** Forget running effects and cut the camera to the hero: a new run, a retry, a replay. */
@@ -158,4 +197,5 @@ export function makeView(level) {
     },
     draw,
   };
+  return view;
 }

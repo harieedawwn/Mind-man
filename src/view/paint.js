@@ -59,7 +59,7 @@ void main(){
 // surf = metal, roughness, glow. uProbe = amount and direction of the torch light where the body stands.
 const BODY_FS = `uniform vec3 uKey, uKeyC, uSky, uShade, uLampC;
 uniform vec4 uProbe;
-uniform float uFlash;
+uniform float uFlash, uCalm;
 varying vec3 vN, vC, vS;
 void main(){
   vec3 N = normalize(vN);
@@ -72,11 +72,14 @@ void main(){
   o = mix(o, vC * uKeyC * 1.35 + .07, shine * (.35 + vS.x));
   o = mix(o, o * (uLampC * 1.5 + .25), .4 * min(uProbe.x, 1.) * lit);
   o = mix(o, vC * 1.7, vS.z);
-  gl_FragColor = vec4(mix(o, vec3(1.), uFlash), 1.);
+  gl_FragColor = vec4(mix(o, vec3(1.), uFlash * uCalm), 1.);
   #include <colorspace_fragment>
 }`;
 const aspect = { value: 1 }; // height over width of the screen, so the contour is as thick sideways as upward
 export const setAspect = (a) => (aspect.value = 1 / a);
+
+const flash = { value: 1 }; // how much of a white flash is shown
+export const setFlash = (share) => (flash.value = share);
 
 const line = new T.ShaderMaterial({
   vertexShader: BODY_VS,
@@ -96,6 +99,7 @@ function body() {
     uLampC: { value: colour(CEL.lamp, lampPower) },
     uProbe: { value: new T.Vector4() },
     uFlash: { value: 0 },
+    uCalm: flash,
   };
   return new T.ShaderMaterial({ vertexShader: BODY_VS, fragmentShader: BODY_FS, vertexColors: true, side: T.DoubleSide, uniforms });
 }

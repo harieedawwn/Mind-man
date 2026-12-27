@@ -8,6 +8,10 @@
       name="description"
       content="A top-down heist game. A small thief without a weapon makes the guards hit the wrong thing, lifts the prize and gets out. Keyboard and mouse or touch."
     />
+    <meta name="theme-color" content="#0c0f13" />
+    <link rel="manifest" href="app.webmanifest" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <style>
       /*CSS*/
     </style>
@@ -17,40 +21,51 @@
     <div id="vig"></div>
     <div id="stick" hidden><i id="knob"></i></div>
     <header id="hud">
-      <div id="armor" data-n="3" aria-label="Armor"><i></i><i></i><i></i></div>
-      <div id="track" aria-label="Focus"><i id="bar"></i></div>
-      <strong id="bag">0</strong><span id="goal"></span>
+      <div id="armor" role="img" aria-label="Armor"></div>
+      <div id="bag" role="img" aria-label="Bag"></div>
+      <div id="goal" role="img"></div>
     </header>
-    <button id="report" aria-label="Copy bug report" title="Copy bug report">
-      <svg viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2.500 4L17 12H6" /></svg>
-    </button>
-    <button id="mute" aria-label="Mute" aria-pressed="false">
-      <svg viewBox="0 0 24 24">
-        <path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" />
-        <path class="wave" d="M15.500 9a4.500 4.500 0 010 6M18 6.500a8 8 0 010 11" />
-        <path class="cross" d="M16 9.500l5 5M21 9.500l-5 5" />
-      </svg>
-    </button>
-    <div id="note" hidden></div>
+    <nav id="corner">
+      <button data-full class="disc"></button>
+      <button id="stop" class="disc" aria-label="Pause"></button>
+    </nav>
+    <div id="minimap"></div>
+    <div
+      id="lesson"
+      role="img"
+      aria-label="Only their blows break the stones: stand so that the blow goes past you and into the stone"
+      hidden
+    ></div>
     <div id="hint" hidden></div>
-    <div id="toast" role="status" hidden></div>
-    <span id="perf"></span>
     <div id="tools">
-      <button id="focus">
-        <svg viewBox="0 0 24 24">
-          <path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z" />
-          <circle cx="12" cy="12" r="2.600" /></svg
-        ><span>Focus</span><kbd>Space</kbd>
-      </button>
+      <button id="focus" class="disc" aria-label="Focus: slows time"></button>
     </div>
     <section id="panel" hidden>
       <div>
-        <h1 id="title"></h1>
-        <p id="sub"></p>
+        <h1 id="cause"></h1>
+        <p id="tally"></p>
       </div>
-      <button id="alt"></button><button id="main"></button>
+      <button id="alt" class="disc"></button><button id="main" class="disc go"></button>
     </section>
-    <div id="load">Building the vault</div>
+    <div id="count" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+    <section id="title" hidden>
+      <nav class="corner">
+        <button data-full class="disc"></button>
+        <button data-open="settings" class="disc" aria-label="Settings"></button>
+      </nav>
+      <button id="play" class="disc go" aria-label="Play"></button>
+    </section>
+    <section id="pause" hidden>
+      <button id="over" class="disc" aria-label="Start over"></button>
+      <button id="mute" class="disc" aria-label="Mute" aria-pressed="false"></button>
+      <button id="resume" class="disc go" aria-label="Go on"></button>
+      <button data-open="settings" class="disc" aria-label="Settings"></button>
+      <button data-full class="disc"></button>
+    </section>
+    <section id="settings" hidden></section>
+    <div id="toast" role="status" hidden></div>
+    <div id="turn" role="img" aria-label="Turn your phone on its side" hidden></div>
+    <div id="load" role="img" aria-label="Loading"><i></i><i></i></div>
     <script>
       /*JS*/
     </script>

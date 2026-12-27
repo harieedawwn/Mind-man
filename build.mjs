@@ -38,4 +38,5 @@ for (const name of existsSync('lab') ? readdirSync('lab') : []) {
   if (existsSync(entry))
     writeFileSync(`dist/${entry}`, await bundle(entry, { format: 'esm', target: 'es2020', loader: { '.json': 'json' } }));
 }
+for (const f of ['app.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png']) cpSync(`assets/icon/${f}`, `dist/${f}`);
 console.log('dist/index.html', Math.round(html.length / 1024), 'KB');

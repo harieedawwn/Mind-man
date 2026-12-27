@@ -8,7 +8,7 @@ export default {
   id: 'anchor',
   name: 'Anchor',
   key: 'KeyR',
-  icon: '<path d="M12 3v18M7 7h10M12 21l-4-5M12 21l4-5"/>',
+  icon: '<path d="M2 3h4l11 5L6 13v17H2z"/><path class="t" d="M31 13c0 9-6 14-13 14v4l-9-7 9-7v4c4 0 7-3 7-8z"/><path d="M25 1l4 2 3 5-1 6H19l1-7z"/><path class="d" d="M21.500 7H24v4.500h-2.500zM26 7h2.500v4.500H26z"/>',
   cd: tune.cd,
   held: false,
   ready: (g) => !!g.anchor,

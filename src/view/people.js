@@ -61,6 +61,11 @@ export function makePeople(scene, level, lightAt) {
     }
     return a;
   }
+  /** Who is not drawn leaves the scene: three.js would still work out all his bones. */
+  function show(a, on) {
+    a.g.visible = on;
+    if (on !== !!a.g.parent) on ? scene.add(a.g) : scene.remove(a.g);
+  }
   function light(a, x, y) {
     lightAt(clamp(x, 0, level.w - 0.1), clamp(y, 0, level.h - 0.1), L);
     a.mat.uniforms.uProbe.value.set(Math.min(1.5, L[0]), L[1] * 1.4, L[2] * 1.4, L[3]);
@@ -71,12 +76,12 @@ export function makePeople(scene, level, lightAt) {
     light(a, p.x, p.y);
     a.mat.uniforms.uFlash.value = p.act === 'hurt' && p.actT < 0.07 ? 0.85 : 0;
     const blinking = p.inv > 0.25 && p.inv < 1.2 && p.act !== 'hurt' && !dead;
-    a.g.visible = !(blinking && Math.floor(clock * 7) % 2);
+    show(a, api.calm || !(blinking && Math.floor(clock * 7) % 2));
     return a;
   }
   function guard(q, dt, clock, puff) {
     const a = actor(q.id, q.type);
-    a.g.visible = true;
+    show(a, true);
     a.def.pose(a, q, dt);
     light(a, q.x, q.y);
     if (a.armour?.piece.g.visible) light(a.armour.piece, a.armour.piece.at.x, a.armour.piece.at.z);
@@ -85,10 +90,10 @@ export function makePeople(scene, level, lightAt) {
     if (dt) a.def.aura?.(q, clock, puff);
   }
   /** The motion bench. guest: { id, take or clip or state, ang, speed, at: seconds or null to run, layers, skeleton, radius } */
-  function show(p, dt, clock) {
-    for (const a of cast.values()) a.g.visible = false;
+  function bench(p, dt, clock) {
+    for (const a of cast.values()) show(a, false);
     const a = actor('guest', guest.id);
-    a.g.visible = true;
+    show(a, true);
     Object.assign(a.layers, guest.layers);
     const played = a.def.takes && (guest.take || guest.clip);
     if (played) {
@@ -124,10 +129,12 @@ export function makePeople(scene, level, lightAt) {
     circle.scale.setScalar(radius || 1);
     circle.position.set(a.g.position.x, 0.03, a.g.position.z);
   }
-  return {
+  const api = {
+    /** No blinking while he cannot be hurt. */
+    calm: false,
     ids: () => Object.keys(ACTORS),
     out: (S) => atExit(level, S),
-    /** What show() takes, or null for normal play. */
+    /** What bench() takes, or null for normal play. */
     set guest(v) {
       if (!v) for (const o of [cast.get('guest')?.g, bones, circle]) if (o) o.visible = false;
       guest = v;
@@ -143,7 +150,7 @@ export function makePeople(scene, level, lightAt) {
     /** near(q): worth drawing. Returns what the great chest hangs on. */
     draw(S, { dt, heroDt, dead, clock, near, puff }) {
       if (guest) {
-        show(S.p, heroDt, clock);
+        bench(S.p, heroDt, clock);
         return carrier(cast.get('hero'));
       }
       const a = hero(notice(S, dt), heroDt, dead, clock);
@@ -154,11 +161,15 @@ export function makePeople(scene, level, lightAt) {
         guard(q, dt, clock, puff);
       }
       for (const [key, o] of cast) {
-        if (!seen.has(key)) o.g.visible = o.met = false; // what happens to him meanwhile is not played later
+        if (!seen.has(key)) {
+          show(o, false);
+          o.met = false; // what happens to him meanwhile is not played later
+        }
         const piece = o.armour?.piece;
         if (piece?.off) piece.g.visible = near({ x: piece.at.x, y: piece.at.z });
       }
       return carrier(a);
     },
   };
+  return api;
 }
