@@ -1,3 +1,93 @@
 - Human animation clips: mesh2motion (https://github.com/scottpetrovic/mesh2motion-app), CC0 1.0. Packed by tools/bake-anim.py.
 - Fonts: Alegreya Sans, Barlow Condensed, Pixelify Sans, SIL OFL 1.1.
 - Characters, building, textures, effects and sounds are made for this project.
+
+## Sound directions (`lab/sound/`, audition only)
+Cut, layered and processed by `lab/sound/make.py`. Every recording below is CC0 1.0 (licence read on each page, 27 Dec 2026), taken as the high-quality preview from freesound.org. A, B, C: the direction that uses it.
+- Kenney, 50 RPG sound effects (https://opengameart.org/content/50-rpg-sound-effects), CC0 1.0: dropLeather, footstep00, footstep01, footstep02, footstep03, footstep04, footstep05, handleCoins, handleCoins2, metalLatch.
+- B · "Exhale_10115a.wav" by otherthings, https://freesound.org/s/65619/, CC0 1.0
+- C · "metalimpact_2.wav" by j1987, https://freesound.org/s/140719/, CC0 1.0
+- B · "stone on thin ice.wav" by mannhawks, https://freesound.org/s/141284/, CC0 1.0
+- C · "SRS_Foley_Horse_Galloping.wav" by StephenSaldanha, https://freesound.org/s/165532/, CC0 1.0
+- C · "Steel chain soft drop" by ani_music, https://freesound.org/s/167913/, CC0 1.0
+- C · "Hard steel chain plate drop" by ani_music, https://freesound.org/s/167917/, CC0 1.0
+- C · "Fence Rattle 1 Rear.wav" by Starvolt, https://freesound.org/s/189219/, CC0 1.0
+- C · "Sword Being Unsheathed" by taylorb_123, https://freesound.org/s/211072/, CC0 1.0
+- B · "Door Smash 3" by qubodup, https://freesound.org/s/218888/, CC0 1.0
+- B · "Door Smash 2" by qubodup, https://freesound.org/s/218889/, CC0 1.0
+- B · "Door Smash 1" by qubodup, https://freesound.org/s/218890/, CC0 1.0
+- B · "Ice Crack 1" by j_p_higgins, https://freesound.org/s/262635/, CC0 1.0
+- AB · "Opening Antique Trunk - Latches and Opening.wav" by OverlookHotelRecords, https://freesound.org/s/271378/, CC0 1.0
+- B · "inhale/exhale.wav" by superEGsonic, https://freesound.org/s/273979/, CC0 1.0
+- A · "Concrete Hit 2" by dslrguide, https://freesound.org/s/321478/, CC0 1.0
+- A · "Body fall 1.wav" by deleted_user_2104797, https://freesound.org/s/325270/, CC0 1.0
+- C · "Sword_Clash (7).wav" by JohnBuhr, https://freesound.org/s/326868/, CC0 1.0
+- B · "metal-gate-slam" by newagesoup, https://freesound.org/s/335976/, CC0 1.0
+- B · "Ice cracking" by timbreknight, https://freesound.org/s/342546/, CC0 1.0
+- A · "Male Gasp 1.wav" by jawbutch, https://freesound.org/s/344407/, CC0 1.0
+- BC · "Male Gasp 4.wav" by jawbutch, https://freesound.org/s/344415/, CC0 1.0
+- C · "shield guard" by nekoninja, https://freesound.org/s/370203/, CC0 1.0
+- C · "Iron Hits.wav" by Mrthenoronha, https://freesound.org/s/371353/, CC0 1.0
+- B · "Iron-Wood Slam" by Hakren, https://freesound.org/s/372877/, CC0 1.0
+- C · "cloth flap" by ssierra1202, https://freesound.org/s/391945/, CC0 1.0
+- C · "Sword Swishes with Cloth Movement" by deleted_user_6479820, https://freesound.org/s/394875/, CC0 1.0
+- C · "Unsheathing the sword" by ihitokage, https://freesound.org/s/395364/, CC0 1.0
+- B · "Door Open Close Heavy Wooden Hard Loud Creak Seal Theatre" by LampEight, https://freesound.org/s/402465/, CC0 1.0
+- B · "Body fall.wav" by DylanTheFish, https://freesound.org/s/417994/, CC0 1.0
+- A · "Brick Falling.mp3" by LittleRainySeasons, https://freesound.org/s/418861/, CC0 1.0
+- B · "The Knights Hall IR.wav" by johnnyguitar01, https://freesound.org/s/423712/, CC0 1.0
+- B · "G24-11-Single Body Fall on Wood.wav" by craigsmith, https://freesound.org/s/438311/, CC0 1.0
+- BC · "Large duffel bag drop" by vintage2005, https://freesound.org/s/438988/, CC0 1.0
+- B · "Wood Break.wav" by Deathscyp, https://freesound.org/s/443293/, CC0 1.0
+- C · "boots_leather_bend_creaking_squeeze.wav" by EricsSoundschmiede, https://freesound.org/s/454624/, CC0 1.0
+- B · "door wood old slow creaks open close or ship hull list2.flac" by kyles, https://freesound.org/s/455757/, CC0 1.0
+- A · "Sand slidding out of shovel slowly.wav" by XfiXy8, https://freesound.org/s/467301/, CC0 1.0
+- B · "Underwater Deep Impact" by Sheyvan, https://freesound.org/s/470084/, CC0 1.0
+- B · "Planks Clattering" by Fission9, https://freesound.org/s/478238/, CC0 1.0
+- A · "Tumbling Rocks" by Fission9, https://freesound.org/s/488660/, CC0 1.0
+- AC · "Foley_Clothes_Jacket_Whoosh_Sequence_Stereo.wav" by Nox_Sound, https://freesound.org/s/495390/, CC0 1.0
+- BC · "Metallic Groan" by hinchinbrook, https://freesound.org/s/496836/, CC0 1.0
+- AC · "Face Punch, Body Impact, 4x" by Kinoton, https://freesound.org/s/503277/, CC0 1.0
+- C · "Metallic / mechanical sound (Clings and Clangs)" by Breviceps, https://freesound.org/s/505669/, CC0 1.0
+- A · "Rock Smash" by NeoSpica, https://freesound.org/s/512243/, CC0 1.0
+- A · "Boulder Push" by IDLauncher, https://freesound.org/s/513236/, CC0 1.0
+- A · "Debris Step 1" by magnuswaker, https://freesound.org/s/522097/, CC0 1.0
+- A · "Concrete SMASH 2" by magnuswaker, https://freesound.org/s/522099/, CC0 1.0
+- C · "Debris Falling on Tank 1.wav" by Richard27, https://freesound.org/s/530209/, CC0 1.0
+- A · "Footsteps_Boots_Gritty_Ground_(Gravel).wav" by Nox_Sound, https://freesound.org/s/530589/, CC0 1.0
+- A · "stone door close.wav" by patchytherat, https://freesound.org/s/530987/, CC0 1.0
+- C · "Small Padlock Opening" by Rudmer_Rotteveel, https://freesound.org/s/536414/, CC0 1.0
+- C · "Hit Impact Sword 3" by CogFireStudios, https://freesound.org/s/547042/, CC0 1.0
+- A · "Tomb_door.wav" by MPTSound, https://freesound.org/s/552483/, CC0 1.0
+- C · "Coin Bag Pickup Drop.wav" by ralph.whitehead, https://freesound.org/s/565699/, CC0 1.0
+- C · "Coin Bag Jangling Shake.wav" by ralph.whitehead, https://freesound.org/s/565700/, CC0 1.0
+- A · "Bricks/Stones/Rocks/Gravel Falling" by iwanPlays, https://freesound.org/s/567249/, CC0 1.0
+- B · "Wooden Chest Lid latches Close_01.wav" by The_Frisbee_of_Peace, https://freesound.org/s/573650/, CC0 1.0
+- BC · "Wooden Chest Open.wav" by The_Frisbee_of_Peace, https://freesound.org/s/573654/, CC0 1.0
+- B · "Wood Fall 2.wav" by Manim8, https://freesound.org/s/577455/, CC0 1.0
+- C · "Metal drop Streetsign 1" by SamsterBirdies, https://freesound.org/s/581596/, CC0 1.0
+- A · "FX SaSc Heavy Impact Stone Glass Tiles Jump Walk Footstep.wav" by Profispiesser, https://freesound.org/s/583064/, CC0 1.0
+- B · "rock hitting icy lake" by ultraaxvii, https://freesound.org/s/591152/, CC0 1.0
+- AC · "Throwing Brick" by georgesavic, https://freesound.org/s/593473/, CC0 1.0
+- A · "Rockslide_1.wav" by NinjaSharkStudios, https://freesound.org/s/608957/, CC0 1.0
+- B · "snapped wood" by markdalderup, https://freesound.org/s/624150/, CC0 1.0
+- B · "ice_cracking_01.flac" by wwstudioswastaken, https://freesound.org/s/624163/, CC0 1.0
+- A · "rock slide.wav" by 21100495, https://freesound.org/s/655368/, CC0 1.0
+- C · "rope leathery creaking.wav" by vestibule-door, https://freesound.org/s/664929/, CC0 1.0
+- B · "S03-22 Two body falls on wood.wav" by craigsmith, https://freesound.org/s/675927/, CC0 1.0
+- A · "Big falling debris (crash)" by xkeril, https://freesound.org/s/703247/, CC0 1.0
+- A · "Fall debris (crash)" by xkeril, https://freesound.org/s/703248/, CC0 1.0
+- C · "IR empty entrance hall with doors and windows.flac" by arseniiv, https://freesound.org/s/707235/, CC0 1.0
+- B · "ICEImpt_ImpactBreak01_InMotionAudio_FREESampleSunday" by InMotionAudio, https://freesound.org/s/719169/, CC0 1.0
+- B · "ICEBrk_Break04_InMotionAudio_FREESampleSunday" by InMotionAudio, https://freesound.org/s/719973/, CC0 1.0
+- C · "Sword Impact" by velcronator, https://freesound.org/s/733887/, CC0 1.0
+- C · "GUNHndl_Revolver Removal from Leather Holster_HvD_OwSFX" by Hano_van_Dalen, https://freesound.org/s/767312/, CC0 1.0
+- B · "Work boots on wood floor" by Stefan021, https://freesound.org/s/798870/, CC0 1.0
+- B · "Creaking Floorboards 11" by qubodup, https://freesound.org/s/802593/, CC0 1.0
+- B · "Creaking Floorboards 13 Long Slow" by qubodup, https://freesound.org/s/802595/, CC0 1.0
+- B · "Bomb shelter door locking mechanism 2" by giddster, https://freesound.org/s/805644/, CC0 1.0
+- A · "Concrete Breaks Several Denoised" by loganzsound, https://freesound.org/s/843339/, CC0 1.0
+- C · "Loud Bang Crashing Metal Chunk Dropped in Metal Dumpster" by qubodup, https://freesound.org/s/859154/, CC0 1.0
+- B · "Tall dead tree splintering then falling to ground with crashing Impact" by ozymandias37, https://freesound.org/s/869103/, CC0 1.0
+- A · "IR Stone staircase with fireplace chimney in the middle DJI-M3 - L= Bottom R=Top railing mid height" by Sadiquecat, https://freesound.org/s/873476/, CC0 1.0
+- C · "Padlock and Key Handling" by loganzsound, https://freesound.org/s/874473/, CC0 1.0
