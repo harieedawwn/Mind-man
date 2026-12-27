@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-27T22:29Z
 Needs: none
 Touches: src/audio/**, assets/sfx/**, assets/CREDITS.md, lab/sound/**, test/unit/audio*
 Model: Opus 5.6 · low — direction and samples exist; wiring plus missing events, judged by one ear
