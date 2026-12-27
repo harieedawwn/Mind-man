@@ -3,7 +3,17 @@ import * as T from 'three';
 import { CEL } from './palette.js';
 import { clamp } from './curves.js';
 /** How hard an event shakes the picture. Keys: event, or event.type for one guard only. */
-const KICK = { hurt: 0.75, seal: 0.7, break: 0.55, crash: 0.55, 'strike.headsman': 0.32, 'strike.shade': 0.5, door: 0.25, prize: 0.3 };
+const KICK = {
+  hurt: 0.75,
+  seal: 0.7,
+  break: 0.55,
+  crash: 0.55,
+  'strike.headsman': 0.32,
+  'strike.shade': 0.5,
+  door: 0.12,
+  shut: 0.45,
+  prize: 0.3,
+};
 const FAR = 20; // a jump longer than this is cut, not followed
 
 export function makeCamera() {

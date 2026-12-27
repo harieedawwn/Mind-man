@@ -104,8 +104,9 @@ async function endings(page) {
   assert.deepEqual([await title(), await page.evaluate(() => window.__mm.game.g.state)], [null, 'play']);
   await page.evaluate(() => {
     const { g } = window.__mm.game;
-    Object.assign(g, { prize: true, bag: 500 });
-    Object.assign(g.p, { x: 4, y: 35.5 });
+    Object.assign(g, { prize: true, bag: 500, value: 500 });
+    const { exit } = g.level;
+    Object.assign(g.p, { x: exit.x + exit.w / 2, y: exit.y + exit.h / 2 });
   });
   await frames(page, 5);
   assert.equal(await title(), 'Out with 500');
@@ -152,13 +153,13 @@ async function devPage(browser, shape) {
   await page.click('.dev-open');
   await page.evaluate(() => document.querySelectorAll('.dev details').forEach((d) => (d.open = true)));
   if (shape === 'desktop') {
-    await page.click('.dev-body button:has-text("The first seal")');
+    await page.click('.dev-body button:has-text("The gate")');
     await page.keyboard.press('KeyE');
     await frames(page, 3);
     assert.equal(await page.evaluate(() => window.__mm.game.g.bars.length), 1, 'keys still play the game after a dev button');
   }
   const labels = await page.$$eval('.dev-body button', (all) => all.map((b) => b.textContent));
-  for (const want of ['The vault', 'The Ram', 'No damage', 'Bodies', 'crack', 'strike.ram', 'Copy bug report'])
+  for (const want of ['The gate', 'The Ram', 'No damage', 'Bodies', 'crack', 'strike.ram', 'Copy bug report'])
     assert.ok(labels.includes(want), `dev page lists ${want}`);
   const skip = /report|Play this code|Go to|Leave/;
   await page.evaluate((source) => {

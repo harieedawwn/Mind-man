@@ -1,6 +1,5 @@
 // Connects the parts: rules (game.js), picture (view/), page (ui/), sound (audio/). Owns the frame loop and nothing else.
 import { PLACES } from './rules.js';
-import { makeLevel } from './core/level.js';
 import { openSave } from './core/save.js';
 import { makeGame } from './game.js';
 import { makeView } from './view/view.js';
@@ -8,6 +7,7 @@ import { makeAudio } from './audio/player.js';
 import { $ } from './ui/dom.js';
 import { buildTools, drawHud } from './ui/hud.js';
 import { makeInput } from './ui/input.js';
+import { makeMinimap } from './ui/minimap.js';
 import { makeScreen } from './ui/screen.js';
 import { copyText, reportText } from './ui/report.js';
 import { hideNote, hidePanel, makeStory, panel } from './ui/words.js';
@@ -21,6 +21,7 @@ const game = makeGame({ place: PLACES[query.get('place')] ? query.get('place') :
 let view = null;
 let input = null;
 let screen = null;
+let minimap = null;
 let dev = null;
 let last = 0;
 let heat = 0;
@@ -45,7 +46,11 @@ function fresh(change) {
   hidePanel();
   hideNote();
   game.forget();
-  view.reset();
+  if (view.level === game.g.level) view.reset();
+  else {
+    view.build(game.g.level);
+    view.warm(game.picture());
+  }
   story.start(game.g);
 }
 const restart = (harder) => {
@@ -105,6 +110,7 @@ function frame(dt) {
   if (g.state !== 'play' && !ended && !game.tape && (g.state === 'out' || deadFor > 0.9)) end();
   story.update(g, dt);
   drawHud(g, input.aimTool, screen.touch);
+  minimap.draw(g);
   dev?.frame();
 }
 function loop(now) {
@@ -123,7 +129,8 @@ function setMute(on) {
 }
 const copyReport = () => copyText(reportText(game.g, game.code(), screen.fps), 'Bug report copied. Paste it in the chat.');
 function onKey(code) {
-  if (code === 'KeyM') setMute(!audio.muted);
+  if (code === 'KeyM') minimap.toggle();
+  if (code === 'KeyN') setMute(!audio.muted);
   if (code !== 'Enter' || game.g.state === 'play' || game.tape) return;
   if (!ended) end();
   $('main').click();
@@ -138,10 +145,11 @@ function start() {
   } catch (e) {
     problem = `This replay code cannot be read: ${e.message}`;
   }
-  view = makeView(makeLevel(PLACES[game.place]));
+  view = makeView(game.g.level);
   $('stage').append(view.el);
   screen = makeScreen(view.resize);
   buildTools();
+  minimap = makeMinimap();
   input = makeInput({
     toWorld: view.toWorld,
     hero: () => game.g.p,

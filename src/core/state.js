@@ -4,9 +4,11 @@ import { GUARDS, TOOLS } from './registry.js';
 import { makeLevel } from './level.js';
 import { PI } from './math.js';
 import { placeSafe } from './move.js';
+/** What he knows of a room: nothing, seen through its open door, been inside. */
+export const [UNSEEN, SEEN, ENTERED] = [0, 1, 2];
 
 export function newRun({ place, seed = 1, heat = 0 }) {
-  const level = makeLevel(place);
+  const level = makeLevel(place, seed);
   const g = {
     level,
     seed,
@@ -19,13 +21,19 @@ export function newRun({ place, seed = 1, heat = 0 }) {
     focus: TUNE.focusStart,
     armor: TUNE.armor,
     bag: 0,
+    value: 0, // what he carries is worth: the same as the bag now, Threat will read this one
+    seen: level.rooms.map(() => UNSEEN),
+    strong: level.rooms.map((r) => (r.strong ? 'waiting' : null)), // waiting, shut, clear; null = a common room
+    entry: null, // where he came into the room he is in
+    nextPatrol: 0,
     prize: false,
     stats: { breaks: 0, grazes: 0 },
     cheat: { god: false, focus: false, cooldown: false },
-    doors: level.doors.map((d) => ({ ...d, open: false, lift: 0 })),
+    doors: level.doors.map((d) => ({ ...d, open: false, lift: 0, met: false })),
     seals: level.rooms.flatMap((r, room) => r.seals.map(([x, y]) => ({ x, y, room, r: 0.6, hp: 1, age: 0, ang: 0 }))),
     loot: level.rooms.flatMap((r) => [
       ...(r.loot || []).map(([x, y, v]) => ({ x, y, v, r: 0.4, prize: false })),
+      ...(r.big || []).map(([x, y, v]) => ({ x, y, v, r: 0.4, prize: true })),
       ...(r.prize ? [{ x: r.prize[0], y: r.prize[1], v: 500, r: 0.4, prize: true }] : []),
     ]),
     guards: [],
@@ -39,6 +47,7 @@ export function newRun({ place, seed = 1, heat = 0 }) {
     p: { r: TUNE.radius, ang: 0, walk: 0 },
   };
   g.checkpoint = Math.max(0, g.room);
+  g.seen[g.checkpoint] = ENTERED;
   clearRoom(g);
   level.rooms.forEach((r, room) => r.guards.forEach(([type, x, y]) => addGuard(g, type, room, x, y)));
   resetHero(g, level.start[0], level.start[1], 0);
@@ -85,5 +94,6 @@ export function retry(g) {
   g.armor = TUNE.armor;
   g.focus = Math.max(g.focus, TUNE.focusStart);
   for (const q of g.guards) if (q.room === g.checkpoint) resetGuard(g, q);
-  resetHero(g, room.entry[0], room.entry[1], 1);
+  const [x, y] = g.entry || room.entry;
+  resetHero(g, x, y, 1);
 }

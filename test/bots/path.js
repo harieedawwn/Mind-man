@@ -1,7 +1,8 @@
 // Finds the way for bots: distance to a point over a half-metre grid, worked out once per point.
 import { clearOf } from '../../src/core/level.js';
 const N = 2;
-const fields = new Map();
+const fields = new Map(); // of the building asked about last
+let building = null;
 
 function freeCells(level) {
   const w = level.w * N;
@@ -15,12 +16,10 @@ function freeCells(level) {
   }
   return free;
 }
-const cells = new Map();
+let free = null;
 function build(level, x, y) {
   const w = level.w * N;
   const h = level.h * N;
-  if (!cells.has(level.id)) cells.set(level.id, freeCells(level));
-  const free = cells.get(level.id);
   const far = new Uint16Array(w * h).fill(65535);
   const queue = [Math.floor(y * N) * w + Math.floor(x * N)];
   far[queue[0]] = 0;
@@ -37,7 +36,12 @@ function build(level, x, y) {
 /** The next point to walk to from (px, py) on the way to (x, y). */
 export function toward(level, px, py, x, y) {
   if (Math.hypot(x - px, y - py) < 1.2) return [x, y];
-  const key = `${level.id}:${Math.floor(x * N)},${Math.floor(y * N)}`;
+  if (building !== level.id) {
+    building = level.id;
+    fields.clear();
+    free = freeCells(level);
+  }
+  const key = `${Math.floor(x * N)},${Math.floor(y * N)}`;
   if (!fields.has(key)) fields.set(key, build(level, x, y));
   const { far, w, h } = fields.get(key);
   const ci = Math.floor(px * N);

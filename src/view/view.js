@@ -5,7 +5,6 @@ import { bakeLight } from './bake.js';
 import { buildWorld } from './world.js';
 import { makeCamera } from './camera.js';
 import { makeDecals } from './decals.js';
-import { makeFlames } from './flames.js';
 import { makeParticles } from './particles.js';
 import { makePeople } from './people.js';
 import { makeSetpieces } from './setpieces.js';
@@ -49,16 +48,34 @@ export function makeView(level) {
   scene.background = new T.Color(CEL.bg);
   scene.add(new T.HemisphereLight(...CEL.sky));
   const sunAt = makeSun(scene);
-  const lightAt = bakeLight(level);
-  scene.add(buildWorld(level, lightAt));
-  const flames = makeFlames(scene, level.lamps);
+  const size = { w: 0, h: 0, exit: null }; // of the building
+  let built = null;
+  let world = null;
+  let light = null;
+  const lightAt = (x, y, out) => light(x, y, out);
   const decals = makeDecals(scene);
   const particles = makeParticles(scene);
   const camera = makeCamera();
-  const people = makePeople(scene, level, lightAt);
+  const people = makePeople(scene, size, lightAt);
   const kit = { decal: decals.draw, rock: particles.rock, puff: particles.puff };
   const setpieces = makeSetpieces(scene, kit);
   const effects = makeEffects(kit);
+  /** Puts up another building. Loading screen only. */
+  function build(next) {
+    if (world) {
+      scene.remove(world.group);
+      world.dispose();
+    }
+    size.w = next.w;
+    size.h = next.h;
+    size.exit = next.exit;
+    light = bakeLight(next);
+    world = buildWorld(next, lightAt);
+    scene.add(world.group);
+    setpieces.build(next);
+    built = next;
+    last = null;
+  }
   let clock = 0;
   let last = null; // game time of the last frame
   const stats = { calls: 0, triangles: 0, programs: 0, size: [0, 0] };
@@ -77,8 +94,9 @@ export function makeView(level) {
     camera.update(S, dt, clock, { cut, dead, close: people.guest ? 0.24 : 0 });
     const { target, half } = camera;
     sunAt(target.x, target.z);
-    const near = (o) => Math.abs(o.x - target.x) < half * 3;
-    const nearBody = (q) => Math.hypot(q.x - target.x, q.y - target.z) <= half * 2.6 + 4;
+    world.update(S, dt, clock, warm);
+    const near = (o) => Math.abs(o.x - target.x) < half * 3 && world.shown(o.x, o.y);
+    const nearBody = (q) => Math.hypot(q.x - target.x, q.y - target.z) <= half * 2.6 + 4 && world.shown(q.x, q.y);
     const heroDt = people.guest ? dt : passed || (dead || people.out(S) ? dt : 0);
     if (people.guest) clock += dt - passed;
     const hero = people.draw(S, { dt: passed, heroDt, dead, clock, near: nearBody, puff: kit.puff });
@@ -88,12 +106,16 @@ export function makeView(level) {
     if (!dead) runningDust(S.p, kit.puff);
     decals.end(warm);
     particles.end();
-    flames(clock);
     gl.render(scene, camera.cam);
     Object.assign(stats, { calls: gl.info.render.calls, triangles: gl.info.render.triangles, programs: gl.info.programs.length });
   }
+  build(level);
   return {
     el: gl.domElement,
+    get level() {
+      return built;
+    },
+    build,
     stats,
     people,
     effects,
@@ -112,12 +134,13 @@ export function makeView(level) {
       const all = {
         ...S,
         bars: [{ x1: x, y1: y, x2: x + 1, y2: y, life: 0.5, full: 5 }],
-        loot: [...S.loot, { x, y, prize: false }],
+        loot: [...S.loot, { x, y, prize: false }, { x, y, prize: true }],
         anchor: { x, y, life: 1 },
       };
       people.warm(S);
       last = null;
       draw(all, 0, 0, true);
+      draw(all, 0, 0, true); // the first picture has no shadows yet: their shaders come with the second
       last = null;
     },
     /** Things that happened in the rules since the last frame. */

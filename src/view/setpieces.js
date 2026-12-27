@@ -2,14 +2,23 @@
 import { CEL } from './palette.js';
 import { overshoot, scatter } from './curves.js';
 import * as pieces from './pieces.js';
+const MANY = 32; // doors or chests near him at once
+const DAYLIGHT = '#ffd58a';
 
 export function makeSetpieces(scene, kit) {
   const { decal, rock, puff } = kit;
-  const made = { seal: [], door: [], chest: [], bigChest: [], bar: [] };
+  let level = null;
+  const made = { seal: [], door: [], bigChest: [], bar: [] };
+  const gates = {
+    3: pieces.flock(scene, pieces.door({ axis: 'x', wide: 3 }), MANY),
+    4: pieces.flock(scene, pieces.door({ axis: 'x' }), MANY),
+  };
+  const chestsOf = pieces.flock(scene, pieces.chest(false), MANY);
   const spike = pieces.spike();
   const carried = pieces.chest(true);
   carried.scale.setScalar(0.4);
-  scene.add(spike);
+  const day = pieces.daylight();
+  scene.add(spike, day);
   const piece = (list, i, make) => {
     if (!list[i]) scene.add((list[i] = make()));
     list[i].visible = true;
@@ -34,30 +43,47 @@ export function makeSetpieces(scene, kit) {
       }
     });
   }
+  /** Common doors are drawn together; a strongroom's has a sign and is a piece of its own. */
   function doors(S, clock, near) {
+    gates[3].begin();
+    gates[4].begin();
     S.doors.forEach((d, i) => {
-      const o = piece(made.door, i, () => pieces.door(d.axis));
+      const { strong, auto } = level.doors[i];
       const down = d.lift < 0.12 ? d.lift * 0.4 : d.lift;
       const moving = d.lift > 0 && d.lift < 0.95;
-      o.visible = d.lift < 1 && near(d);
-      o.position.set(d.x + (moving ? Math.sin(clock * 60) * 0.015 : 0), -down * down * 2.7, d.y);
-      if (!moving) return;
+      const [ax, ay] = d.axis === 'x' ? [1, 0] : [0, 1];
+      const known = near({ x: d.x - ax, y: d.y - ay }) || near({ x: d.x + ax, y: d.y + ay }); // from either side
+      const at = [d.x + (moving ? Math.sin(clock * 60) * 0.015 : 0), -down * down * (strong ? 3.6 : 2.7), d.y];
+      if (strong) {
+        const o = piece(made.door, i, () => pieces.door({ axis: d.axis, wide: 3, strong }));
+        o.visible = d.lift < 1 && known;
+        o.position.set(...at);
+      } else if (d.lift < 1 && known) gates[auto ? 3 : 4].put(...at, d.axis === 'y' ? Math.PI / 2 : 0);
+      if (!moving || !known) return;
       for (let k = 0; k < 4; k++) {
         const along = k - 1.5;
         puff(d.x + (d.axis === 'y' ? along : 0), 0.15, d.y + (d.axis === 'x' ? along : 0), 0.6 + scatter(k) * 0.4, 0.45 * (1 - d.lift));
       }
     });
+    gates[3].end();
+    gates[4].end();
   }
-  function chests(S, clock) {
-    for (const o of [...made.chest, ...made.bigChest]) o.visible = false;
-    const n = { chest: 0, bigChest: 0 };
+  function chests(S, clock, near) {
+    for (const o of made.bigChest) o.visible = false;
+    chestsOf.begin();
+    let big = 0;
     for (const c of S.loot) {
-      const kind = c.prize ? 'bigChest' : 'chest';
-      const o = piece(made[kind], n[kind]++, () => pieces.chest(c.prize));
-      o.position.set(c.x, (c.prize ? 0.3 : 0.08) + Math.sin(clock * 1.5 + c.x) * 0.04, c.y);
-      o.rotation.y = 0.5 + Math.sin(clock * 0.6) * 0.15;
+      if (!near(c)) continue;
+      const up = (c.prize ? 0.3 : 0.08) + Math.sin(clock * 1.5 + c.x) * 0.04;
+      const turn = 0.5 + Math.sin(clock * 0.6) * 0.15;
+      if (c.prize) {
+        const o = piece(made.bigChest, big++, () => pieces.chest(true));
+        o.position.set(c.x, up, c.y);
+        o.rotation.y = turn;
+      } else chestsOf.put(c.x, up, c.y, turn);
       glow(c.x, c.y, c.prize ? 2 : 1.1, CEL.loot);
     }
+    chestsOf.end();
   }
   function barriers(S) {
     for (const o of made.bar) o.visible = false;
@@ -77,7 +103,25 @@ export function makeSetpieces(scene, kit) {
     spike.position.set(S.anchor.x, 0, S.anchor.y);
     decal('ring', S.anchor.x, S.anchor.y, 0, 2, 2, { size: [0.62], p: S.anchor.life, fill: 1, c: CEL.tool });
   }
+  /** The way out glows: faintly while he has nothing to carry out. */
+  function wayOut(S, near) {
+    const e = level.exit;
+    const at = { x: e.x + e.w / 2, y: e.y + e.h / 2 + 0.7 };
+    day.visible = e.w > e.h && near(at);
+    day.position.set(at.x, 0, e.y + 0.05);
+    if (e.h && near(at)) glow(at.x, at.y, 2.6, DAYLIGHT);
+  }
   return {
+    /** A new building: its doors are other doors. */
+    build(next) {
+      level = next;
+      for (const o of made.door.splice(0)) {
+        if (!o) continue;
+        scene.remove(o);
+        o.traverse((m) => m.geometry?.dispose());
+      }
+      for (const list of Object.values(made)) for (const o of list) if (o) o.visible = false;
+    },
     draw(S, clock, near, hero) {
       if (carried.parent !== hero.bone.spine_03) {
         hero.bone.spine_03.add(carried);
@@ -86,8 +130,9 @@ export function makeSetpieces(scene, kit) {
       }
       carried.visible = !!S.p.prize;
       seals(S, clock, near);
+      wayOut(S, near);
       doors(S, clock, near);
-      chests(S, clock);
+      chests(S, clock, near);
       barriers(S);
       anchor(S);
     },

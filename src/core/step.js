@@ -1,5 +1,5 @@
 // One tick of the game. Same state and same inputs give the same result, bit for bit.
-import { followRoom } from './rooms.js';
+import { followRoom, moveDoors, patrol, watchStrongrooms } from './rooms.js';
 import { tickGuard } from './attention.js';
 import { TUNE } from '../content/tuning.js';
 import { GUARDS, TOOLS } from './registry.js';
@@ -60,13 +60,15 @@ function advance(g, mx, my, ml, dt) {
   tickThings(g, dt);
   walk(g, mx, my, ml, dt);
   followRoom(g);
+  watchStrongrooms(g);
+  patrol(g);
   for (const id in GUARDS) GUARDS[id].watch?.(g, dt);
   for (const q of g.guards) tickGuard(g, q, dt);
   settle(g, g.p);
   pickUp(g);
   const { exit } = g.level;
   const p = g.p;
-  if (g.prize && p.x > exit.x && p.x < exit.x + exit.w && p.y > exit.y && p.y < exit.y + exit.h) {
+  if (g.value > 0 && p.x > exit.x && p.x < exit.x + exit.w && p.y > exit.y && p.y < exit.y + exit.h) {
     g.state = 'out';
     emit(g, 'out', p.x, p.y);
   }
@@ -76,7 +78,7 @@ function tickThings(g, dt) {
   for (const id in g.cd) g.cd[id] = g.cheat.cooldown ? 0 : Math.max(0, g.cd[id] - dt);
   for (const b of g.bars) b.life -= dt;
   g.bars = g.bars.filter((b) => b.life > 0);
-  for (const d of g.doors) if (d.open && d.lift < 1) d.lift = Math.min(1, d.lift + dt * 0.62);
+  moveDoors(g, dt);
   for (const s of g.seals) if (s.hp <= 0) s.age += dt;
   for (const id in TOOLS) TOOLS[id].tick?.(g, dt);
   const p = g.p;
@@ -106,10 +108,11 @@ function pickUp(g) {
   g.loot = g.loot.filter((c) => !got.includes(c));
   for (const c of got) {
     g.bag += c.v;
+    g.value += c.v;
     addFocus(g, TUNE.chest);
     emit(g, c.prize ? 'prize' : 'loot', c.x, c.y, { v: c.v });
     if (!c.prize) continue;
     g.prize = true;
-    checkDoor(g, g.level.prizeRoom);
+    if (g.level.prizeRoom >= 0) checkDoor(g, g.level.prizeRoom);
   }
 }

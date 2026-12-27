@@ -1,11 +1,12 @@
-// Things that stand in the building and never move: columns, braziers, banners, the dais, the gate. One merged mesh.
+// Things that stand in the building and never move: columns, braziers, banners, the dais, the gate. One merged mesh per part of the building.
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CEL } from './palette.js';
 
 /** Collects shapes; each is painted, and lit by the torch light at its foot. */
 function collector(lightAt) {
-  const parts = [];
+  const parts = new Map(); // part of the building -> shapes
+  let part = 0;
   const L = [0, 0, 0, 0];
   const add = (shape, x, y, z, paint, { turn = null, light = null } = {}) => {
     const geo = shape.index ? shape.toNonIndexed() : shape;
@@ -24,10 +25,13 @@ function collector(lightAt) {
     }
     geo.setAttribute('color', new T.BufferAttribute(color, 3));
     geo.setAttribute('bake', new T.BufferAttribute(bake, 1));
-    geo.deleteAttribute('uv');
-    parts.push(geo);
+    geo.setAttribute('uv', new T.BufferAttribute(new Float32Array(n.count * 2), 2)); // no stones on it
+    geo.setIndex([...Array(n.count).keys()]); // like the walls it is merged with
+    parts.set(part, [...(parts.get(part) || []), geo]);
   };
-  return { parts, add };
+  /** What follows stands in this part. */
+  const at = (zone) => (part = Math.max(0, zone));
+  return { parts, add, at };
 }
 const box = (a, b, c) => new T.BoxGeometry(a, b, c);
 const tube = (top, bottom, h, n) => new T.CylinderGeometry(top, bottom, h, n);
@@ -64,25 +68,49 @@ function banner(add, x, y, paint) {
   add(box(1.45, 0.07, 0.07), x, CEL.wallHigh - 0.18, y + 0.1, CEL.iron);
   add(new T.CircleGeometry(0.24, 6), x, CEL.wallHigh - 1.05, y + 0.17, CEL.sigil);
 }
-function banners(add, { isFloor, lamps }, room, k) {
+function banners(add, { isFloor, lamps, cold, exit }, room, k) {
   const n = Math.floor(room.w / 5);
   for (let i = 0; i < n; i++) {
     const x = room.x + ((i + 0.5) * room.w) / n;
-    const taken = lamps.some((l) => Math.abs(l.x - x) < 0.9 && Math.abs(l.y - room.y) < 1.5);
+    const taken = [...lamps, ...cold, { x: exit.x + exit.w / 2, y: exit.y }].some(
+      (l) => Math.abs(l.x - x) < 0.9 && Math.abs(l.y - room.y) < 1.5,
+    );
     const opening = [x - 1, x, x + 1].some((at) => isFloor(at, room.y - 1));
     if (!taken && !opening && isFloor(x - 1, room.y)) banner(add, x, room.y, CEL.banners[k % CEL.banners.length]);
   }
 }
-/** Returns one geometry, or null for a level with nothing in it. */
+/** The way out: a lit doorway in the north wall, or two pillars beside an opening in the west one. */
+function gate(add, e) {
+  if (e.h > e.w) {
+    for (const k of [0, 1]) add(box(0.7, 2.2, 0.5), e.x + 0.1, 1.1, e.y + k * e.h, CEL.stoneLight);
+    return;
+  }
+  const mid = e.x + e.w / 2;
+  for (const k of [-1, 1]) {
+    add(box(0.5, 2.9, 0.6), mid + k * (e.w / 2 + 0.1), 1.45, e.y + 0.1, CEL.stoneLight);
+    add(box(0.66, 0.24, 0.76), mid + k * (e.w / 2 + 0.1), 0.12, e.y + 0.1, CEL.stone);
+  }
+  add(box(e.w + 1, 0.5, 0.7), mid, 3.05, e.y + 0.1, CEL.stoneLight);
+  add(box(0.5, 0.62, 0.8), mid, 3.1, e.y + 0.12, CEL.gold, { light: 0.6 });
+}
+/** Returns part of the building -> geometry. */
 export function buildProps(level, lightAt, rnd) {
-  const { parts, add } = collector(lightAt);
-  for (const p of level.posts) column(add, p, rnd);
-  for (const p of level.lamps) brazier(add, p);
+  const { parts, add, at } = collector(lightAt);
+  for (const p of level.posts) {
+    at(level.zoneAt(p.x, p.y));
+    column(add, p, rnd);
+  }
+  for (const p of [...level.lamps, ...level.cold]) {
+    at(level.zoneAt(p.x, p.y));
+    brazier(add, p);
+  }
   level.rooms.forEach((room, k) => {
+    at(level.roomZone[k]);
     banners(add, level, room, k);
-    if (room.prize) add(tube(1.5, 1.6, 0.12, 8), room.prize[0], 0.06, room.prize[1], CEL.stoneDark);
+    for (const [x, y] of [...(room.big || []), ...(room.prize ? [room.prize] : [])])
+      add(tube(1.5, 1.6, 0.12, 8), x, 0.06, y, CEL.stoneDark);
   });
-  const e = level.exit;
-  if (e.h) for (const k of [0, 1]) add(box(0.7, 2.2, 0.5), e.x + 0.1, 1.1, e.y + k * e.h, CEL.stoneLight);
-  return parts.length ? mergeGeometries(parts) : null;
+  at(level.roomZone[0]);
+  if (level.exit.h) gate(add, level.exit);
+  return new Map([...parts].map(([zone, list]) => [zone, mergeGeometries(list)]));
 }

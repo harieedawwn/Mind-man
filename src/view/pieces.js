@@ -54,14 +54,51 @@ export function seal() {
   g.userData = { mark: mark.material, standing: [g.children[0], mark, contour(g, 0.98, 1.5, 0.98, 0.95)] };
   return g;
 }
-export function door(axis) {
-  const parts = [0.45, 1.2, 1.95].map((y) => [box(0.16, 0.14, 4), iron, 0, y, 0]);
-  for (let i = 0; i < 9; i++) {
-    parts.push([box(0.12, 2.3, 0.12), iron, 0, 1.15, -1.9 + i * 0.475]);
-    parts.push([new T.ConeGeometry(0.1, 0.28, 4), iron, 0, 2.4, -1.9 + i * 0.475]);
+/** A gate of bars that sinks into the floor. strong: heavy plates, and a sign with a chest on it that can be read from the camera. */
+export function door({ axis, wide = 4, strong = false }) {
+  if (strong) return vaultDoor(axis, wide);
+  const half = wide / 2 - 0.1;
+  const parts = [0.45, 1.2, 1.95].map((y) => [box(0.16, 0.14, wide), iron, 0, y, 0]);
+  const n = Math.round(wide * 2.25);
+  for (let i = 0; i < n; i++) {
+    const at = -half + (i * 2 * half) / (n - 1);
+    parts.push([box(0.12, 2.3, 0.12), iron, 0, 1.15, at]);
+    parts.push([new T.ConeGeometry(0.1, 0.28, 4), iron, 0, 2.4, at]);
   }
-  const g = group(parts);
-  if (axis === 'y') g.rotation.y = Math.PI / 2;
+  const bars = group(parts);
+  if (axis === 'y') bars.rotation.y = Math.PI / 2;
+  return bars;
+}
+function vaultDoor(axis, wide) {
+  const slab = group([
+    [box(0.5, 2.3, wide), iron, 0, 1.15, 0],
+    [box(0.6, 0.12, wide), gold, 0, 2.3, 0],
+  ]);
+  if (axis === 'y') slab.rotation.y = Math.PI / 2;
+  const g = new T.Group();
+  g.add(slab, sign());
+  return g;
+}
+/** A plate that leans back toward the camera: a gold chest on iron. */
+function sign() {
+  const g = group([
+    [box(1.5, 1.16, 0.12), gold, 0, 0, 0],
+    [box(1.32, 0.98, 0.14), iron, 0, 0, 0.02],
+    [box(0.86, 0.34, 0.12), gold, 0, -0.17, 0.08],
+    [
+      new T.CylinderGeometry(0.43, 0.43, 0.12, 12, 1, false, 0, Math.PI)
+        .rotateX(Math.PI / 2)
+        .rotateZ(Math.PI / 2)
+        .scale(1, 0.62, 1),
+      gold,
+      0,
+      0.05,
+      0.08,
+    ],
+    [box(0.16, 0.2, 0.14), iron, 0, 0, 0.1],
+  ]);
+  g.position.y = 2.75;
+  g.rotation.x = -0.75;
   return g;
 }
 export function chest(big) {
@@ -72,6 +109,42 @@ export function chest(big) {
   contour(g, 0.62 * k, 0.5 * k, 0.42 * k, 0.24 * k);
   return g;
 }
+/** Many of one piece in as few draws as one of it: put(x, y, z, turn) each frame between begin() and end(). */
+export function flock(scene, piece, most) {
+  const own = new T.Matrix4();
+  const spin = new T.Quaternion();
+  const one = new T.Vector3(1, 1, 1);
+  const up = new T.Vector3(0, 1, 0);
+  piece.updateMatrixWorld(true);
+  const meshes = [];
+  piece.traverse((o) => {
+    if (!o.isMesh) return;
+    const mesh = new T.InstancedMesh(o.geometry, o.material, most);
+    mesh.castShadow = o.castShadow;
+    mesh.frustumCulled = false; // its members are chosen by who is near
+    meshes.push([mesh, o.matrixWorld.clone()]);
+    scene.add(mesh);
+  });
+  let n = 0;
+  return {
+    begin: () => (n = 0),
+    put(x, y, z, turn) {
+      if (n === most) return;
+      own.compose(new T.Vector3(x, y, z), spin.setFromAxisAngle(up, turn), one);
+      for (const [mesh, inPiece] of meshes) mesh.setMatrixAt(n, new T.Matrix4().multiplyMatrices(own, inPiece));
+      n++;
+    },
+    end() {
+      for (const [mesh] of meshes) {
+        mesh.count = n;
+        mesh.visible = n > 0;
+        mesh.instanceMatrix.needsUpdate = true;
+      }
+    },
+  };
+}
+/** What shines through the way out. */
+export const daylight = () => new T.Mesh(new T.PlaneGeometry(2.8, 2.8).translate(0, 1.4, 0), new T.MeshBasicMaterial({ color: '#ffe3a3' }));
 export function barrier() {
   const slab = (_, i) => [
     box(0.56, 1.5 + scatter(i) * 0.5, 0.3),

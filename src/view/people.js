@@ -20,8 +20,10 @@ function makeNotice(level) {
   let most = 0;
   let busy = false;
   let since = 9;
+  let exit = null;
   return (S, dt) => {
     const now = S.loot.reduce((sum, c) => sum + (c.v || 0), 0);
+    if (exit !== level.exit) [exit, left, most] = [level.exit, null, 0]; // another building, other chests
     most = Math.max(most, now);
     const took = left !== null && now < left;
     left = now;

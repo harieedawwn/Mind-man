@@ -1,175 +1,157 @@
-// The building: one merged mesh for floors, one for walls, wall tops, contour edges and props. Built once per level.
+// The building: floors, walls, wall tops, contour edges, props and flames, one group per part that closed doors keep apart (level.zone).
+// A part he has not seen is not drawn; it lights up in REVEAL seconds when its door opens. Built once per level.
 import * as T from 'three';
-import { CEL } from './palette.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { seeded } from './curves.js';
 import { building } from './paint.js';
 import { buildProps } from './props.js';
-const N = 2; // floor quads per metre
+import { makeFlames } from './flames.js';
+import { Quads, floorCell, holeCell, wallCell } from './stonework.js';
+const REVEAL = 0.4;
+const MOST = 32; // parts a building may have: the length of the shader's list
+const OWN = 5.5; // metres his own light reaches in a blackout
+const BARE = 100; // added to the part of props: they share the wall's mesh, to draw less often, but not its stones
+const SKIN = 4; // cells of wall drawn around a floor
 
-class Quads {
-  constructor() {
-    this.data = { position: [], normal: [], color: [], uv: [], bake: [] };
-    this.index = [];
-  }
-  /** points, normal, uv and light per corner; shade: one number or one per corner */
-  add(points, normal, uv, shade, light) {
-    const o = this.data.bake.length;
-    points.forEach((p, k) => {
-      const c = Array.isArray(shade) ? shade[k] : shade;
-      this.data.position.push(...p);
-      this.data.normal.push(...normal);
-      this.data.uv.push(...uv[k]);
-      this.data.color.push(c, c, c);
-      this.data.bake.push(light[k]);
-    });
-    this.index.push(o, o + 1, o + 2, o, o + 2, o + 3);
-  }
-  geometry() {
-    const g = new T.BufferGeometry();
-    const sizes = { position: 3, normal: 3, color: 3, uv: 2, bake: 1 };
-    for (const k in sizes) g.setAttribute(k, new T.Float32BufferAttribute(this.data[k], sizes[k]));
-    g.setIndex(this.index);
-    return g;
-  }
-}
-const NONE = [0, 0, 0, 0];
-
-/** Walls stand tall only where they cannot hide the floor behind them. */
-function wallHeight({ isFloor }, x, y) {
-  for (let k = 1; k < 4; k++) if (isFloor(x, y - k)) return CEL.wallLow;
-  for (let k = 1; k < 5; k++) if (isFloor(x, y + k)) return CEL.wallHigh;
-  return CEL.wallLow;
-}
-/** Average of a value over the floor cells that meet at a corner. */
-function atCorner({ isFloor }, value, x, y) {
-  let sum = 0;
-  let n = 0;
-  for (const [a, b] of [
-    [-0.2, -0.2],
-    [0.2, -0.2],
-    [-0.2, 0.2],
-    [0.2, 0.2],
-  ]) {
-    if (!isFloor(x + a, y + b)) continue;
-    sum += value(x + a, y + b);
-    n++;
-  }
-  return n ? sum / n : 0;
-}
-function floorCell(level, quads, lit, open, x, y) {
-  const s = 1 / N;
-  for (let j = 0; j < N; j++) {
-    for (let i = 0; i < N; i++) {
-      const X = x + i * s;
-      const Y = y + j * s;
-      const P = [
-        [X, 0, Y + s],
-        [X + s, 0, Y + s],
-        [X + s, 0, Y],
-        [X, 0, Y],
-      ];
-      const uv = P.map((p) => [p[0] / 4, -p[2] / 4]);
-      quads.add(
-        P,
-        [0, 1, 0],
-        uv,
-        P.map((p) => atCorner(level, open, p[0], p[2])),
-        P.map((p) => atCorner(level, lit, p[0], p[2])),
+const shared = { uSeen: { value: new Float32Array(MOST) }, uOwn: { value: new T.Vector4() } };
+/** Adds to a building material: the reveal of each part, and in a blackout the light he carries. uOwn = x, z, reach, darkness. */
+function lit(kind) {
+  const m = building(kind);
+  const inner = m.onBeforeCompile;
+  m.onBeforeCompile = (s, gl) => {
+    inner(s, gl);
+    Object.assign(s.uniforms, shared);
+    s.vertexShader = s.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>\nattribute float part; varying float vBare; uniform float uSeen[${MOST}]; varying float vSeen; varying vec2 vAt;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>\nvBare = step(${BARE}., part); vSeen = uSeen[int(mod(part, ${BARE}.) + .5)]; vAt = position.xz;`,
       );
-    }
-  }
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec4 uOwn; varying float vBare; varying float vSeen; varying vec2 vAt;')
+      .replace('#include <map_fragment>', 'if (vBare > .5) diffuseColor.rgb = vec3(1.);\nelse {\n#include <map_fragment>\n}')
+      .replace(
+        '#include <opaque_fragment>',
+        `#include <opaque_fragment>
+        float own = floor(clamp(1. - length(vAt - uOwn.xy) / uOwn.z, 0., 1.) * 4. + .6) / 4.;
+        if (vBake < -.5) gl_FragColor.rgb = vColor.rgb; // PLAIN: a wall top or a line, no light on it
+        else gl_FragColor.rgb *= vSeen * mix(vec3(1.), mix(vec3(.05, .07, .11), vec3(1.35, 1.02, .7), own), uOwn.w);`,
+      );
+  };
+  return m;
 }
-function wallSide(level, walls, edges, lit, rnd, x, y, h, dx, dy) {
-  const faces = level.isFloor(x + dx, y + dy);
-  const h0 = faces ? 0 : wallHeight(level, x + dx, y + dy);
-  if (!faces && h0 >= h) return;
-  const a = dx ? [x + (dx > 0 ? 1 : 0), dx > 0 ? y + 1 : y] : [dy > 0 ? x : x + 1, y + (dy > 0 ? 1 : 0)];
-  const b = dx ? [a[0], dx > 0 ? y : y + 1] : [dy > 0 ? x + 1 : x, a[1]];
-  const levels = faces ? [h0, Math.min(1.1, h), h] : [h0, h];
-  const light = (p) => (faces ? lit(p[0] + dx * 0.4, p[2] + dy * 0.4) * (1.25 - p[1] * 0.3) : 0);
-  const shade = (p) => (faces ? 0.55 + 0.45 * Math.min(1, p[1] / 0.7) : 0.8) * (0.96 + rnd() * 0.06);
-  for (let k = 0; k < levels.length - 1; k++) {
-    const [lo, hi] = [levels[k], levels[k + 1]];
-    if (hi <= lo) continue;
-    const P = [
-      [a[0], lo, a[1]],
-      [b[0], lo, b[1]],
-      [b[0], hi, b[1]],
-      [a[0], hi, a[1]],
-    ];
-    walls.add(
-      P,
-      [dx, 0, dy],
-      P.map((p) => [(dx ? -p[2] * dx : p[0] * dy) / 3, p[1] / 3]),
-      P.map(shade),
-      P.map(light),
-    );
+let materials = null; // made once: the stone textures take a moment
+function paints() {
+  if (materials) return materials;
+  return (materials = { floor: lit('floor'), wall: lit('wall') });
+}
+const SHADOW = { floor: [false, true], wall: [true, true] };
+
+/** Which part a wall or hole belongs to: that of the nearest floor. -1 = too far from any. */
+function owners(level) {
+  const { w, h } = level;
+  const owner = Int16Array.from(level.zone);
+  let edge = [];
+  owner.forEach((z, k) => z >= 0 && edge.push(k));
+  for (let ring = 0; ring < SKIN; ring++) {
+    const next = [];
+    for (const k of edge) {
+      const x = k % w;
+      const y = (k / w) | 0;
+      for (let j = Math.max(0, y - 1); j <= Math.min(h - 1, y + 1); j++) {
+        for (let i = Math.max(0, x - 1); i <= Math.min(w - 1, x + 1); i++) {
+          const to = j * w + i;
+          if (owner[to] >= 0) continue;
+          owner[to] = owner[k];
+          next.push(to);
+        }
+      }
+    }
+    edge = next;
   }
-  const e = 0.09;
-  const t = h + 0.012;
-  const rim = [
-    [a[0], t, a[1]],
-    [b[0], t, b[1]],
-    [b[0] - dx * e, t, b[1] - dy * e],
-    [a[0] - dx * e, t, a[1] - dy * e],
-  ];
-  edges.add(
-    rim,
-    [0, 1, 0],
-    rim.map(() => [0, 0]),
-    1,
-    NONE,
-  );
+  return owner;
 }
 
 export function buildWorld(level, lightAt) {
+  if (level.zoneCount > MOST) throw new Error(`${level.zoneCount} parts, the shader knows ${MOST}`);
   const group = new T.Group();
-  const [floors, walls, tops, edges] = [new Quads(), new Quads(), new Quads(), new Quads()];
   const rnd = seeded(9);
   const L = [0, 0, 0, 0];
-  const lit = (x, y) => lightAt(x, y, L)[0];
-  const open = (x, y) => lightAt(x, y, L)[3];
+  const light = { lit: (x, y) => lightAt(x, y, L)[0], open: (x, y) => lightAt(x, y, L)[3] };
+  const owner = owners(level);
+  const parts = Array.from({ length: level.zoneCount }, () => ({
+    quads: { floor: new Quads(), wall: new Quads() },
+    group: new T.Group(),
+    seen: 0,
+  }));
   for (let y = 0; y < level.h; y++) {
     for (let x = 0; x < level.w; x++) {
-      if (level.isFloor(x, y)) {
-        floorCell(level, floors, lit, open, x, y);
-        continue;
-      }
-      const h = wallHeight(level, x, y);
-      for (const [dx, dy] of [
-        [0, 1],
-        [0, -1],
-        [1, 0],
-        [-1, 0],
-      ])
-        wallSide(level, walls, edges, lit, rnd, x, y, h, dx, dy);
-      const P = [
-        [x, h, y + 1],
-        [x + 1, h, y + 1],
-        [x + 1, h, y],
-        [x, h, y],
-      ];
-      tops.add(
-        P,
-        [0, 1, 0],
-        P.map((p) => [p[0] / 3, -p[2] / 3]),
-        1,
-        NONE,
-      );
+      const part = parts[owner[y * level.w + x]];
+      if (!part) continue;
+      if (level.isFloor(x, y)) floorCell(level, part.quads, light, x, y);
+      else if (level.isHole(x, y)) holeCell(level, part.quads, x, y);
+      else wallCell(level, part.quads, light, rnd, x, y);
     }
   }
-  const add = (geo, mat, cast, receive) => {
-    const o = new T.Mesh(geo, mat);
-    o.castShadow = cast;
-    o.receiveShadow = receive;
-    o.matrixAutoUpdate = false;
-    group.add(o);
-  };
-  add(floors.geometry(), building('floor'), false, true);
-  add(walls.geometry(), building('wall'), true, true);
-  add(tops.geometry(), building('top'), true, false);
-  add(edges.geometry(), new T.MeshBasicMaterial({ color: CEL.line }), false, false);
   const props = buildProps(level, lightAt, rnd);
-  if (props) add(props, building('prop'), true, true);
-  return group;
+  const clocks = [];
+  parts.forEach((part, i) => {
+    const add = (kind, geo) => {
+      const o = new T.Mesh(geo, paints()[kind]);
+      [o.castShadow, o.receiveShadow] = SHADOW[kind];
+      o.matrixAutoUpdate = false;
+      part.group.add(o);
+    };
+    const mark = (geo, value) =>
+      geo.setAttribute('part', new T.BufferAttribute(new Float32Array(geo.attributes.position.count).fill(value), 1));
+    if (part.quads.floor.index.length) add('floor', mark(part.quads.floor.geometry(), i));
+    const solid = [mark(part.quads.wall.geometry(), i)];
+    if (props.has(i)) solid.push(mark(props.get(i), i + BARE));
+    add('wall', mergeGeometries(solid));
+    const lamps = level.lamps.filter((p) => Math.max(0, level.zoneAt(p.x, p.y)) === i);
+    if (lamps.length) {
+      clocks.push(makeFlames(part.group, lamps));
+      const mesh = part.group.children.at(-1);
+      mesh.computeBoundingSphere();
+      mesh.boundingSphere.radius += 2; // the flame is drawn larger than its plane
+      mesh.frustumCulled = true;
+    }
+    group.add(part.group);
+  });
+  const dark = level.conditions.includes('blackout') ? 1 : 0;
+
+  return {
+    group,
+    dark,
+    /** Is this point in a part he has seen? */
+    shown(x, y) {
+      const part = parts[owner[Math.max(0, y | 0) * level.w + (x | 0)]];
+      return !!part && part.group.visible;
+    },
+    /** all: draw everything, for the loading screen. */
+    update(S, dt, clock, all = false) {
+      const see = (z) => z >= 0 && (parts[z].seen ||= 0.01);
+      see(level.zoneAt(S.p.x, S.p.y));
+      S.doors.forEach((d, i) => d.lift > 0 && level.doors[i].zones.forEach(see));
+      parts.forEach((part, i) => {
+        if (part.seen) part.seen = Math.min(1, part.seen + dt / REVEAL);
+        part.group.visible = all || part.seen > 0;
+        shared.uSeen.value[i] = part.seen;
+      });
+      shared.uOwn.value.set(S.p.x, S.p.y, OWN, dark);
+      for (const tick of clocks) tick(clock);
+    },
+    dispose() {
+      group.traverse((o) => {
+        o.geometry?.dispose();
+        if (o.isInstancedMesh) {
+          o.material.dispose();
+          o.dispose();
+        }
+      });
+    },
+  };
 }
