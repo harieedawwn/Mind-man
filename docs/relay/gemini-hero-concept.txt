@@ -1,0 +1,17 @@
+→ Gửi: Gemini acc 2 · tạo ảnh · đính kèm: cel-now.jpg
+
+You are the concept artist of a released-quality indie game. The attached screenshot is our game: top-down, cel shaded, hard two-tone light, one dark contour line, flat colours. Keep exactly that rendering style. No brush strokes, paper texture, halftone, clay or glossy 3D.
+
+IMAGE 1: hero concept sheet, plain mid-grey background, one character, no text.
+- A very short hooded thief, head and hood about one third of his height, about 60% as tall as a normal man.
+- Completely covered. Inside the hood there is only black and two tall white oval eyes. No face, mouth, mask or skin.
+- Cloak: deep teal-jade green. Lining: bright warm yellow-gold, seen where the cloak opens. Embroidered gold hem, a short layered mantle over the shoulders, one asymmetrical clasp. Rich detail in that one place, everything else plain.
+- A huge worn backpack, bigger than his torso, with straps, a bedroll and a few small tied chests. It is his silhouette.
+- Mood: quiet, serious, a little mysterious, clever. Not cute, not a toy, not a baby.
+- Take from games like Hollow Knight only the principle: a simple dark body, a clear head shape and two eyes that read when tiny. It must be an original character: no horned or white mask, no needle, no nail, no likeness to any existing character.
+Layout: front, side, back; the exact in-game camera angle from high above; a tiny version about 60 pixels tall; five eye expressions (neutral, narrowed, wide, tired, blink).
+
+Make three clearly different versions of the hood, clasp and backpack, as three separate images.
+
+After I pick one, IMAGE 2: the four guards beside the chosen hero on one line, same style, true to scale, dark iron, bronze and bone:
+1 the Headsman, tall, crested iron helm with a glowing slit, long dark robe with a dark red apron, a greatsword longer than himself; 2 the Ram, extremely wide, layered bronze plates, heavy curled ram horns; 3 the Lodestar, a floating robed priest with a blank mask and an iron ring behind his back; 4 the Shade, too thin and long-armed, torn cloak, white pointed mask, two hooked blades. Worn, heavy, dangerous, believable armour. Each recognisable from its outline alone.
