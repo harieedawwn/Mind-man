@@ -8,6 +8,8 @@ const KICK = {
   seal: 0.7,
   break: 0.55,
   crash: 0.55,
+  column: 0.25,
+  felled: 0.4,
   'strike.headsman': 0.32,
   'strike.shade': 0.5,
   door: 0.12,

@@ -29,6 +29,7 @@ function pose(q) {
     mood: q.mind?.mood ?? 'calm',
     look: q.mind?.look ?? q.ang,
     stance: stanceOf(q),
+    wounds: q.wounds || 0, // 2: his armour is broken
   };
   const act = def.disguise?.(q);
   if (act) return { ...own, ...act };
@@ -55,8 +56,9 @@ export function snapshot(g, aim = null) {
     room: g.room,
     focusOn: g.focusOn,
     exit: g.value > 0,
-    p: { x: p.x, y: p.y, ang: p.ang, v: dist(p.vx, p.vy), walk: p.walk, inv: p.inv, act: p.act, actT: p.actT, prize: g.prize },
+    p: { x: p.x, y: p.y, ang: p.ang, v: dist(p.vx, p.vy), walk: p.walk, inv: p.inv, act: p.act, actT: p.actT, prize: g.prize, bag: g.bag },
     guards: g.guards.map(pose),
+    columns: g.columns.map((c) => ({ x: c.x, y: c.y, hp: c.hp, age: c.age, ang: c.ang })),
     tele: warnings(g),
     seals: g.seals.map((s) => ({
       x: s.x,

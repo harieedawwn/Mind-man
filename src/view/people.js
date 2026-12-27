@@ -14,17 +14,15 @@ const STARE = 0.9; // seconds his eyes stay wide after someone goes for him
 const atExit = ({ exit }, { p, exit: open }) =>
   !!(open && exit?.w) && p.x > exit.x && p.x < exit.x + exit.w && p.y > exit.y && p.y < exit.y + exit.h;
 
-/** What the hero's body should know and the rules do not say: his load, what he just took, who is after him, the way out. */
+/** What the hero's body should know and the rules do not say: what he just took, who is after him, the way out. */
 function makeNotice(level) {
   let left = null; // value of the chests still standing
-  let most = 0;
   let busy = false;
   let since = 9;
   let exit = null;
   return (S, dt) => {
     const now = S.loot.reduce((sum, c) => sum + (c.v || 0), 0);
-    if (exit !== level.exit) [exit, left, most] = [level.exit, null, 0]; // another building, other chests
-    most = Math.max(most, now);
+    if (exit !== level.exit) [exit, left] = [level.exit, null]; // another building, other chests
     const took = left !== null && now < left;
     left = now;
     const attacked = S.guards.some((q) => q.room === S.room && ATTACKS.includes(q.st));
@@ -32,7 +30,7 @@ function makeNotice(level) {
     busy = attacked;
     const { p } = S;
     const alarm = S.aim?.length ? 'aim' : since < STARE ? 'seen' : attacked ? 'busy' : null;
-    return { ...p, bag: p.bag ?? most - now, took, alarm, relief: atExit(level, S) };
+    return { ...p, took, alarm, relief: atExit(level, S) };
   };
 }
 

@@ -81,7 +81,7 @@ export function breakGuard(g, q, ang, by = null) {
   g.stats.breaks++;
   addFocus(g, TUNE.broke);
   noise(g, 'break', q.x, q.y, q.id);
-  emit(g, 'break', q.x, q.y, { ang, type: q.type, id: q.id });
+  emit(g, 'break', q.x, q.y, { ang, type: q.type, id: q.id, wounds: q.wounds });
   friendDown(g, q);
   if (last) fell(g, q, ang);
 }
@@ -101,7 +101,7 @@ export function reach(g, x, y, a, max, w) {
   const s = sin(a);
   const [ex, ey] = [x + c * max, y + s * max];
   const inLane = (o, r) => segDist(o.x, o.y, x, y, ex, ey) < r;
-  const posts = g.level.posts.filter((o) => inLane(o, o.r + w * 0.15)); // only what can stop it is asked at every step
+  const posts = g.columns.filter((o) => o.hp > 0 && inLane(o, o.r + w * 0.15)); // only what can stop it is asked at every step
   const seals = g.seals.filter((o) => o.hp > 0 && inLane(o, o.r));
   for (let d = 0.6; d < max; d += 0.2) {
     const px = x + c * d;

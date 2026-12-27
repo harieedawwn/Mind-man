@@ -26,8 +26,8 @@ const cross = (a, b, c, d, x1, y1, x2, y2) =>
 
 /** Is there nothing solid between two points? Walls, columns, seals, closed doors and barriers hide; a hole does not, unless he wants to walk. */
 export function sight(g, x1, y1, x2, y2, onFoot = false) {
-  const { isFloor, isHole, posts } = g.level;
-  for (const o of posts) if (segDist(o.x, o.y, x1, y1, x2, y2) < o.r * 0.95) return false;
+  const { isFloor, isHole } = g.level;
+  for (const o of g.columns) if (o.hp > 0 && segDist(o.x, o.y, x1, y1, x2, y2) < o.r * 0.95) return false;
   for (const s of g.seals) if (s.hp > 0 && segDist(s.x, s.y, x1, y1, x2, y2) < s.r * 0.9) return false;
   for (const b of g.bars) if (cross(b.x1, b.y1, b.x2, b.y2, x1, y1, x2, y2)) return false;
   for (const d of g.doors) {

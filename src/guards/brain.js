@@ -17,6 +17,7 @@ const HEAT = 0.14; // each harder run shortens the waits by this much
 const RETHINK = 0.4;
 const STEP = 0.08; // seconds between two looks at the way
 const ABROAD = 12; // seconds away from his room before he gives up
+const JAM = 0.7; // seconds of pushing against a friend in a narrow place before he squeezes by
 const NO_WAY = 2; // seconds without a way home before he is put back, if nobody sees it
 
 /** approach() for the few rates used here, worked out once per length of slice. */
@@ -54,19 +55,29 @@ function body(g, q, wx, wy, dt) {
   const v = dist(m.vx, m.vy);
   q.v = v < 0.02 ? 0 : v * (Math.abs(angDiff(atan2(m.vy, m.vx), q.ang)) > 1.8 ? -1 : 1);
   q.walk += q.v * dt;
+  const [x, y] = [q.x, q.y];
   let dx = m.vx * dt;
   let dy = m.vy * dt;
   for (const o of g.guards) {
-    if (o === q || o.felled || isHidden(o) || isHidden(q)) continue;
+    if (o === q || o.felled || m.squeeze > 0 || isHidden(o) || isHidden(q)) continue;
     const ox = q.x + dx - o.x;
     const oy = q.y + dy - o.y;
     const d = dist(ox, oy);
     const min = o.r + q.r + 0.5;
     if (d >= min || d < 1e-4) continue;
-    dx += (ox / d) * (min - d) * 0.1;
-    dy += (oy / d) * (min - d) * 0.1;
+    const push = (min - d) * 0.1;
+    dx += (ox / d) * push;
+    dy += (oy / d) * push;
+    const head = (m.vx * ox + m.vy * oy) / (v * d || 1);
+    if (head > -0.7) continue;
+    dx += (oy / d) * v * dt * 0.7; // face to face: both pass on the same side
+    dy -= (ox / d) * v * dt * 0.7;
   }
   if (dx || dy) moveBody(g, q, dx, dy);
+  m.squeeze -= dt;
+  const gain = (q.x - x) * m.vx + (q.y - y) * m.vy; // metres in the wanted direction, times v
+  m.jam = v > 0.3 && gain < v * v * dt * 0.3 ? m.jam + dt : Math.max(0, m.jam - dt);
+  if (m.jam > JAM) Object.assign(m, { jam: 0, squeeze: 1.5 });
 }
 
 /** On his post he faces the middle of his room. */
@@ -89,6 +100,16 @@ function attend(g, q, def, dt, going) {
   const slow = m.goal === 'post' && !going ? 0.8 : 3.4;
   turn(q, going && !isSure(m) ? atan2(m.vy, m.vx) : m.look, m.beat === 'double' ? 1 : slow, dt);
 }
+/** A friend already stands where he wants to be. */
+function crowded(g, q) {
+  const m = q.mind;
+  for (const o of g.guards) {
+    if (o === q || o.felled || isHidden(o)) continue;
+    const near = o.r + q.r + 0.7;
+    if (dist(o.x - q.x, o.y - q.y) < near && dist(o.x - m.gx, o.y - m.gy) < near) return true;
+  }
+  return false;
+}
 /** Arrived: look about, then the next place. */
 function arrived(g, q, def, dt) {
   const m = q.mind;
@@ -101,7 +122,8 @@ function arrived(g, q, def, dt) {
 }
 function walk(g, q, def, dt) {
   const m = q.mind;
-  const d = dist(m.gx - q.x, m.gy - q.y);
+  let d = dist(m.gx - q.x, m.gy - q.y);
+  if (d < 4 && m.goal !== 'home' && crowded(g, q)) d = 0;
   if (d < 0.35) m.going = false;
   else if (d > 0.9) m.going = true;
   const still = !m.going || m.beatT > 0;

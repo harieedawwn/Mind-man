@@ -68,20 +68,20 @@ function pushOut(g, o, r) {
   for (const b of g.bars) if (pushOffBar(o, r, b)) hit = 'bar';
   for (const s of g.seals) if (s.hp > 0 && pushOffCircle(o, s, s.r + r)) hit = 'seal';
   for (const d of g.doors) if (pushOffDoor(o, r, d)) hit = 'door';
-  for (const c of g.level.posts) if (pushOffCircle(o, c, c.r + r)) hit = 'post';
+  for (const c of g.columns) if (c.hp > 0 && pushOffCircle(o, c, c.r + r)) hit = 'post';
   return pushOffWalls(g, o, r) || hit;
 }
 /** What a body at (x, y) would be inside of, or null. slack: overlap that does not count. */
 export function blockedBy(g, x, y, r, slack = SLACK) {
   const R = r - slack;
-  const { isFloor, posts } = g.level;
+  const { isFloor } = g.level;
   if (!isFloor(x, y)) return 'wall';
   for (let j = Math.floor(y - R); j <= Math.floor(y + R); j++) {
     for (let i = Math.floor(x - R); i <= Math.floor(x + R); i++) {
       if (!isFloor(i, j) && dist(x - clamp(x, i, i + 1), y - clamp(y, j, j + 1)) < R) return 'wall';
     }
   }
-  for (const c of posts) if (dist(c.x - x, c.y - y) < c.r + R) return 'post';
+  for (const c of g.columns) if (c.hp > 0 && dist(c.x - x, c.y - y) < c.r + R) return 'post';
   for (const s of g.seals) if (s.hp > 0 && dist(s.x - x, s.y - y) < s.r + R) return 'seal';
   for (const d of g.doors) {
     if (d.lift >= DOOR_OPEN) continue;

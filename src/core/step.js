@@ -80,6 +80,7 @@ function tickThings(g, dt) {
   g.bars = g.bars.filter((b) => b.life > 0);
   moveDoors(g, dt);
   for (const s of g.seals) if (s.hp <= 0) s.age += dt;
+  for (const c of g.columns) if (c.hp <= 0) c.age += dt;
   for (const id in TOOLS) TOOLS[id].tick?.(g, dt);
   const p = g.p;
   p.inv = Math.max(0, p.inv - dt);

@@ -43,6 +43,19 @@ export function makeSetpieces(scene, kit) {
       }
     });
   }
+  /** What is left of a smashed column: its drums in pieces, thrown the way he ran, low enough to walk over. */
+  function columns(S, near) {
+    S.columns.forEach((c, i) => {
+      if (c.hp > 0 || c.age < 0.55 || !near(c)) return;
+      for (let k = 0; k < 8; k++) {
+        const side = (scatter(k * 3 + i) - 0.5) * 1.7;
+        const far = scatter(k + i) * 2.1 - 0.3;
+        const size = 0.8 - 0.2 * (k % 3);
+        const [x, y] = [c.x + Math.cos(c.ang) * far - Math.sin(c.ang) * side, c.y + Math.sin(c.ang) * far + Math.cos(c.ang) * side];
+        rock(x, 0.05, y, size, size * 0.55, size * 0.8, k * 0.4, k % 2 ? CEL.stoneLight : '#c4c2b4');
+      }
+    });
+  }
   /** Common doors are drawn together; a strongroom's has a sign and is a piece of its own. */
   function doors(S, clock, near) {
     gates[3].begin();
@@ -130,6 +143,7 @@ export function makeSetpieces(scene, kit) {
       }
       carried.visible = !!S.p.prize;
       seals(S, clock, near);
+      columns(S, near);
       wayOut(S, near);
       doors(S, clock, near);
       chests(S, clock, near);

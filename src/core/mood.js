@@ -32,6 +32,7 @@ export const freshMind = (q) => ({
   goal: 'post',
   goalWhy: 'nothing to do',
   stance: 'stand',
+  short: false, // something shut stands between him and where he wants to be
   gx: q.x,
   gy: q.y,
   plan: 0,
@@ -51,6 +52,8 @@ export const freshMind = (q) => ({
   spots: [],
   left: 0,
   blocked: 0,
+  jam: 0,
+  squeeze: 0,
   abroad: 0,
   homeward: false,
   watched: 0,

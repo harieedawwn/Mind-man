@@ -1,6 +1,7 @@
 // Makes and resets the game state. Everything the rules remember is in this one plain object.
 import { TUNE } from '../content/tuning.js';
 import { GUARDS, TOOLS } from './registry.js';
+import { columnLimits, makeColumns } from './columns.js';
 import { makeLevel } from './level.js';
 import { PI } from './math.js';
 import { placeSafe } from './move.js';
@@ -31,6 +32,8 @@ export function newRun({ place, seed = 1, heat = 0 }) {
     cheat: { god: false, focus: false, cooldown: false },
     doors: level.doors.map((d) => ({ ...d, open: false, lift: 0, met: false })),
     seals: level.rooms.flatMap((r, room) => r.seals.map(([x, y]) => ({ x, y, room, r: 0.6, hp: 1, age: 0, ang: 0 }))),
+    columns: makeColumns(level),
+    spare: columnLimits(level, seed), // columns each room may still lose
     loot: level.rooms.flatMap((r) => [
       ...(r.loot || []).map(([x, y, v]) => ({ x, y, v, r: 0.4, prize: false })),
       ...(r.big || []).map(([x, y, v]) => ({ x, y, v, r: 0.4, prize: true })),

@@ -1,4 +1,4 @@
-// Things that stand in the building and never move: columns, braziers, banners, the dais, the gate. One merged mesh per part of the building.
+// Things that stand in the building: columns (those can fall, see spans), braziers, banners, the dais, the gate. One merged mesh per part of the building.
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CEL } from './palette.js';
@@ -31,7 +31,9 @@ function collector(lightAt) {
   };
   /** What follows stands in this part. */
   const at = (zone) => (part = Math.max(0, zone));
-  return { parts, add, at };
+  /** Where the next vertex will be: its part, and its number in that part. */
+  const mark = () => [part, (parts.get(part) || []).reduce((n, geo) => n + geo.attributes.position.count, 0)];
+  return { parts, add, at, mark };
 }
 const box = (a, b, c) => new T.BoxGeometry(a, b, c);
 const tube = (top, bottom, h, n) => new T.CylinderGeometry(top, bottom, h, n);
@@ -93,13 +95,15 @@ function gate(add, e) {
   add(box(e.w + 1, 0.5, 0.7), mid, 3.05, e.y + 0.1, CEL.stoneLight);
   add(box(0.5, 0.62, 0.8), mid, 3.1, e.y + 0.12, CEL.gold, { light: 0.6 });
 }
-/** Returns part of the building -> geometry. */
+/** Returns props: part of the building -> geometry, and spans: the vertices [part, from, to] of every column, in the order of level.posts. */
 export function buildProps(level, lightAt, rnd) {
-  const { parts, add, at } = collector(lightAt);
-  for (const p of level.posts) {
+  const { parts, add, at, mark } = collector(lightAt);
+  const spans = level.posts.map((p) => {
     at(level.zoneAt(p.x, p.y));
+    const from = mark();
     column(add, p, rnd);
-  }
+    return [...from, mark()[1]];
+  });
   for (const p of [...level.lamps, ...level.cold]) {
     at(level.zoneAt(p.x, p.y));
     brazier(add, p);
@@ -112,5 +116,5 @@ export function buildProps(level, lightAt, rnd) {
   });
   at(level.roomZone[0]);
   if (level.exit.h) gate(add, level.exit);
-  return new Map([...parts].map(([zone, list]) => [zone, mergeGeometries(list)]));
+  return { props: new Map([...parts].map(([zone, list]) => [zone, mergeGeometries(list)])), spans };
 }

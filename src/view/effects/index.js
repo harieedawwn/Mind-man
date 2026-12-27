@@ -2,6 +2,7 @@
 // Shape: { id, life (seconds), on: { event or event.type: (e) => fields to add }, draw(f, k, kit) }
 //   f = the event's fields plus age and seed; k = age / life; kit = { decal, rock, puff }
 // An event looks for "strike.headsman" first, then for "strike".
+import column from './column.js';
 import crack from './crack.js';
 import dust from './dust.js';
 import gold from './gold.js';
@@ -11,7 +12,7 @@ import rubble from './rubble.js';
 import slam from './slam.js';
 import warp from './warp.js';
 
-export const EFFECTS = [crack, slam, rubble, hit, dust, warp, gold, graze];
+export const EFFECTS = [crack, column, slam, rubble, hit, dust, warp, gold, graze];
 
 export function makeEffects(kit) {
   let live = [];

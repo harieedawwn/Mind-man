@@ -98,8 +98,8 @@ export function makeMinimap() {
       if (g.seen[i] && g.strong[i] && g.strong[i] !== 'clear') paper.strokeRect(r.x * SHEET, r.y * SHEET, r.w * SHEET, r.h * SHEET);
     });
     paper.fillStyle = INK;
-    for (const p of level.posts)
-      if (zones.has(level.zoneAt(p.x, p.y))) paper.fillRect((p.x - 0.5) * SHEET, (p.y - 0.5) * SHEET, SHEET, SHEET);
+    for (const p of g.columns)
+      if (p.hp > 0 && zones.has(level.zoneAt(p.x, p.y))) paper.fillRect((p.x - 0.5) * SHEET, (p.y - 0.5) * SHEET, SHEET, SHEET);
     g.doors.forEach((d, i) => {
       if (d.open || !level.doors[i].zones.some((z) => zones.has(z))) return;
       const [across, along] = d.strong ? [2, 4] : [1.3, 3];
@@ -138,7 +138,7 @@ export function makeMinimap() {
   }
 
   function draw(g) {
-    const key = `${g.level.zoneAt(g.p.x, g.p.y)}|${g.room}|${g.seen}|${g.strong}|${g.doors.map((d) => (d.open ? 1 : 0)).join('')}`;
+    const key = `${g.level.zoneAt(g.p.x, g.p.y)}|${g.room}|${g.seen}|${g.strong}|${g.doors.map((d) => (d.open ? 1 : 0)).join('')}|${g.spare}`;
     if (key !== drawn || level !== g.level) {
       level = g.level;
       redraw(g);

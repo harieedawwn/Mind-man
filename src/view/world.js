@@ -11,6 +11,7 @@ const REVEAL = 0.4;
 const MOST = 32; // parts a building may have: the length of the shader's list
 const OWN = 5.5; // metres his own light reaches in a blackout
 const BARE = 100; // added to the part of props: they share the wall's mesh, to draw less often, but not its stones
+const SLAB = 0.281; // height of the slab under a column
 const SKIN = 4; // cells of wall drawn around a floor
 
 const shared = { uSeen: { value: new Float32Array(MOST) }, uOwn: { value: new T.Vector4() } };
@@ -96,7 +97,8 @@ export function buildWorld(level, lightAt) {
       else wallCell(level, part.quads, light, rnd, x, y);
     }
   }
-  const props = buildProps(level, lightAt, rnd);
+  const { props, spans } = buildProps(level, lightAt, rnd);
+  const columns = spans.map(([part, from, to]) => ({ part, from, to, down: false, at: null, was: null }));
   const clocks = [];
   parts.forEach((part, i) => {
     const add = (kind, geo) => {
@@ -110,7 +112,15 @@ export function buildWorld(level, lightAt) {
     if (part.quads.floor.index.length) add('floor', mark(part.quads.floor.geometry(), i));
     const solid = [mark(part.quads.wall.geometry(), i)];
     if (props.has(i)) solid.push(mark(props.get(i), i + BARE));
-    add('wall', mergeGeometries(solid));
+    const wall = mergeGeometries(solid);
+    const before = solid[0].attributes.position.count;
+    for (const c of columns.filter((o) => o.part === i)) {
+      c.at = wall.attributes.position;
+      c.from = (c.from + before) * 3;
+      c.to = (c.to + before) * 3;
+      c.was = c.at.array.slice(c.from, c.to);
+    }
+    add('wall', wall);
     const lamps = level.lamps.filter((p) => Math.max(0, level.zoneAt(p.x, p.y)) === i);
     if (lamps.length) {
       clocks.push(makeFlames(part.group, lamps));
@@ -121,6 +131,13 @@ export function buildWorld(level, lightAt) {
     }
     group.add(part.group);
   });
+  /** A fallen column is pressed into the floor where it stood: a low slab is all that is left of it in the building's mesh. */
+  function press(c, down) {
+    c.down = down;
+    for (let k = 0; k < c.was.length; k += 3) c.at.array[c.from + k + 1] = !down ? c.was[k + 1] : c.was[k + 1] > SLAB ? -1 : c.was[k + 1] * 0.2;
+    c.at.addUpdateRange(c.from, c.to - c.from);
+    c.at.needsUpdate = true;
+  }
   const dark = level.conditions.includes('blackout') ? 1 : 0;
 
   return {
@@ -142,6 +159,7 @@ export function buildWorld(level, lightAt) {
         shared.uSeen.value[i] = part.seen;
       });
       shared.uOwn.value.set(S.p.x, S.p.y, OWN, dark);
+      S.columns.forEach((c, i) => c.hp > 0 === columns[i].down && press(columns[i], c.hp <= 0));
       for (const tick of clocks) tick(clock);
     },
     dispose() {

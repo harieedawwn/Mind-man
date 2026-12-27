@@ -4,7 +4,7 @@ import { blockedBy } from '../core/move.js';
 import { mayAttack } from '../core/director.js';
 import { gesture, lose, temper } from '../core/mood.js';
 import { isSure, sight } from '../core/senses.js';
-import { exitsOf, isShut } from './nav.js';
+import { exitsOf, isShut, withinReach } from './nav.js';
 const LOST = 1.2; // seconds without seeing him before a guard walks to the last place
 const HOLD = 5; // a guard with another part than "press" keeps to it this long without seeing him
 const THERE = 1.4;
@@ -130,7 +130,7 @@ function corner(c) {
 function spots(g, q) {
   const m = q.mind;
   const list = [[m.ax, m.ay]];
-  const near = g.level.posts.filter((p) => dist(p.x - m.ax, p.y - m.ay) < 9);
+  const near = g.columns.filter((p) => p.hp > 0 && dist(p.x - m.ax, p.y - m.ay) < 9);
   near.sort((a, b) => dist(a.x - m.ax, a.y - m.ay) - dist(b.x - m.ax, b.y - m.ay));
   for (const p of near.slice(0, 3)) {
     const a = atan2(p.y - q.y, p.x - q.x);
@@ -200,7 +200,7 @@ dares.open = ({ g, q, m }) => m.ready <= 0 && mayAttack(g, q);
 export function choose(g, q, def) {
   const m = q.mind;
   const c = { g, q, m, def, hunting: isSure(m) };
-  const arrived = dist(m.ax - q.x, m.ay - q.y) < THERE || m.blocked > 1;
+  const arrived = dist(m.ax - q.x, m.ay - q.y) < THERE || m.blocked > 1 || (m.short && dist(m.gx - q.x, m.gy - q.y) < 1);
   if (c.hunting && m.unseen > LOST && ((m.goal === 'chase' && arrived) || m.unseen > temper(q).patience + 4)) {
     lose(g, q);
     c.hunting = false;
@@ -214,9 +214,10 @@ export function choose(g, q, def) {
   }
   const fresh = best.id !== m.goal;
   if (fresh) Object.assign(m, { leg: 0, scan: 0, blocked: 0 });
-  const [gx, gy, goalWhy] = best.place(c);
+  const [wx, wy, goalWhy] = best.place(c);
+  const [gx, gy] = best.id === 'home' || best.id === 'post' ? [wx, wy] : withinReach(g, q, wx, wy);
   if (m.goal === 'bluff' && fresh) gesture(q, 'stamp', 0.5);
-  Object.assign(m, { goal: best.id, goalWhy, gx, gy, haste: best.haste ?? 1 });
+  Object.assign(m, { goal: best.id, goalWhy, gx, gy, short: gx !== wx || gy !== wy, haste: best.haste ?? 1 });
   const pace = dist(gx - q.x, gy - q.y) > 0.9;
   m.stance = best.id === 'post' && pace ? 'walk' : best.id === 'part' && !pace && m.role === 'lurk' ? 'still' : best.stance;
   return best.id === 'strike';

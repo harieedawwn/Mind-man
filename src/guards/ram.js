@@ -4,6 +4,7 @@ import { emit } from '../core/events.js';
 import { TUNE } from '../content/tuning.js';
 import { breakGuard, breakSeal, graze, hurt, isHidden, reach } from '../core/combat.js';
 import { struck } from '../core/director.js';
+import { breakColumn } from '../core/columns.js';
 import { gesture, judge } from '../core/mood.js';
 import { moveBody } from '../core/move.js';
 import { noise } from '../core/senses.js';
@@ -108,6 +109,7 @@ export default brain({
       return crash(g, q);
     }
     if (hit === 'post' || hit === 'bar') q.mind.fooled = 'stone';
+    if (hit === 'post') breakColumn(g, q.x, q.y, q.r, q.ang);
     if (hit || q.time <= 0) crash(g, q);
   },
   warn: (q, ph) => (ph < 2 ? { k: 'lane', x: q.x, y: q.y, ang: q.ang, len: q.reach, w: tune.width } : null),

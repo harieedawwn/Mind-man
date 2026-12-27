@@ -3,11 +3,23 @@ import { GUARDS, blockedBy } from '../../src/rules.js';
 import { TUNE } from '../../src/content/tuning.js';
 const SLACK = 0.05;
 const STUCK = 4.2;
+const FAR = 1.2; // a goal closer than this is as good as reached
+const HELD = 4; // seconds on the way without getting anywhere
 const where = (o) => `${o.type || 'hero'} at ${o.x.toFixed(2)}, ${o.y.toFixed(2)}`;
+
+/** He is on his way somewhere, by his own will, with nothing that would excuse standing still. */
+const walking = (g, q) =>
+  q.mind?.going &&
+  q.st === 'idle' &&
+  !q.felled &&
+  !(q.broken > 0 || q.crash > 0 || q.mind.beatT > 0) &&
+  !(q.mind.mood === 'calm' && q.room !== g.room) &&
+  Math.hypot(q.mind.gx - q.x, q.mind.gy - q.y) > FAR;
 
 export function watch() {
   let lastBlow = -Infinity;
   const since = new Map();
+  const feet = new Map(); // guard -> where and when he last got anywhere
   let deaths = 0;
   function check(g) {
     for (const e of g.ev) {
@@ -25,6 +37,9 @@ export function watch() {
     if (g.state === 'dead' && !g.cause) return 'death without a cause';
     if (g.state === 'dead') deaths++;
     for (const q of g.guards) {
+      const at = feet.get(q.id);
+      if (!at || !walking(g, q) || Math.hypot(q.x - at.x, q.y - at.y) > 0.5) feet.set(q.id, { x: q.x, y: q.y, t: g.t });
+      else if (g.t - at.t > HELD) return `blocked for ${HELD}s on the way to ${q.mind.goal}: ${where(q)}`;
       const now = q.room !== g.room ? 'away' : q.broken > 0 ? 'broken' : q.crash > 0 ? 'crash' : q.st;
       const was = since.get(q.id);
       if (!was || was.now !== now || was.hold !== q.time > was.time)

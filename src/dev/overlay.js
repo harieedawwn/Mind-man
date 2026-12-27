@@ -45,7 +45,7 @@ export function makeOverlay({ game, view }) {
     bodies(g) {
       circle(g.p.x, g.p.y, g.p.r, COLOUR.hero);
       for (const q of g.guards) circle(q.x, q.y, q.r, COLOUR.guard);
-      for (const p of g.level.posts) circle(p.x, p.y, p.r, COLOUR.solid);
+      for (const p of g.columns) if (p.hp > 0) circle(p.x, p.y, p.r, COLOUR.solid);
       for (const s of g.seals) if (s.hp > 0) circle(s.x, s.y, s.r, COLOUR.solid);
       for (const b of g.bars)
         path(
