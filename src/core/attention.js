@@ -35,6 +35,9 @@ function prepare(g, q) {
   }
 }
 
+/** Is there a noise in the air that could reach him? */
+const loud = (g, q) => g.wits.noises.some((n) => dist(n.x - q.x, n.y - q.y) < n.loud);
+
 export function tickGuard(g, q, dt) {
   room(g, dt);
   if (q.felled) {
@@ -49,7 +52,15 @@ export function tickGuard(g, q, dt) {
   const at = g.level.roomAt(q.x, q.y);
   if (at >= 0) q.room = at;
   const d = dist(g.p.x - q.x, g.p.y - q.y);
-  if (q.mind.mood === 'calm' && q.st === 'idle' && q.room !== g.room && d > FAR && dist(q.hx - q.x, q.hy - q.y) < 4) {
+  if (
+    q.mind.mood === 'calm' &&
+    !q.mind.due &&
+    q.st === 'idle' &&
+    q.room !== g.room &&
+    d > FAR &&
+    dist(q.hx - q.x, q.hy - q.y) < 4 &&
+    !loud(g, q)
+  ) {
     q.v = 0;
     return;
   }
