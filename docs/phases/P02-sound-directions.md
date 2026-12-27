@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-27T14:55Z
 Needs: none
 Touches: lab/sound/**, assets/CREDITS.md
 Model: Opus 5.6 · medium — pure taste, and the user will talk with this session
