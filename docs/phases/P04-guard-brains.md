@@ -43,7 +43,9 @@ Guards now sense, believe, feel and want; files are listed at the top of guards.
 
 **Checked**: 38 scenes and unit checks for guards and tools, 1000 bot jobs without failure (replays compared in every eighth), eight guards 0.10 ms per tick here, limit 0.5 as a test that also runs on CI. A one-off measurement of blocked feet: none in 176 minutes. The Ram scene that was marked broken is an ordinary scene now.
 
-**Cost on the page**: in the smoke replay (six ticks per frame) the rules take 0.6 ms per frame against 0.2 before, after making `reach`, sight and path finding cheaper. The whole frame measured 3.3 to 4.8 ms here with P03 merged, `main` without P04 2.4 to 3.9, and the limit is 4: on this machine the check passes or fails by luck. What is left is drawing, so it is work for P06 (speed); the limit was not touched.
+**After merging P05** (new buildings): guards who trade rooms at the change of patrol call the new room home, and they see over holes without walking into them; both had a failing test first. 1000 bot jobs over seeds, 0 failed, run in parts (0-399, 400-699, 700-999).
+
+**Cost**: 0.04 to 0.11 ms per tick for a whole building with 10 to 19 guards. The map for finding ways takes 5 to 12 ms, once per building. The smoke limit of 4 ms per frame (six ticks per frame) sits right at what this cloud machine can do: phone-portrait measured 3.3 to 4.8 ms here, and `check.sh` was red on that line alone when P04 was pushed. CI is faster: it measured `main` before P04 at 1.6 ms. Most of the frame is drawing (P06). The limit was not touched.
 
 **Chosen or assumed**
 - `wake` is sent when a guard is first sure of the hero, as events.js says, no longer on entering a room. Guards stand on their posts instead of kneeling; only the prize room sleeps.

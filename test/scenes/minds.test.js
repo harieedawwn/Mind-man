@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { scene } from './scene.js';
 import { hashState, newRun, step, GUARDS, IDLE, PLACES } from '../../src/rules.js';
 import { breakGuard } from '../../src/core/combat.js';
-import { exitsOf } from '../../src/guards/nav.js';
+import { placeSafe } from '../../src/core/move.js';
+import { sight } from '../../src/core/senses.js';
+import { exitsOf, toward } from '../../src/guards/nav.js';
 const far = (a, x, y) => Math.hypot(a.x - x, a.y - y);
 const sure = (s) => ['hunting', 'furious', 'shaken'].includes(s.q.mind.mood);
 const events = (s, k, id) => s.events.filter((e) => e.k === k && (id === undefined || e.id === id));
@@ -230,4 +232,37 @@ test('eight guards think in under half a millisecond per tick', () => {
   const mean = ms.slice(300).reduce((a, b) => a + b, 0) / (ms.length - 300);
   assert.ok(mean < 0.5, `${mean.toFixed(3)} ms`);
   console.log(`eight guards: ${mean.toFixed(3)} ms per tick`);
+});
+/** A place where the floor goes on behind one to four cells of hole. */
+function overHole(level) {
+  for (let y = 1; y < level.h; y++)
+    for (let x = 1; x < level.w - 6; x++) {
+      if (!level.isFloor(x, y) || !level.isHole(x + 1, y)) continue;
+      let to = x + 1;
+      while (level.isHole(to, y)) to++;
+      if (level.isFloor(to, y)) return [x + 0.5, y + 0.5, to + 0.5, y + 0.5];
+    }
+  return null;
+}
+test('a guard sees over a hole but does not walk into it', () => {
+  for (let seed = 1; seed < 60; seed++) {
+    const g = newRun({ place: PLACES.vault, seed });
+    const line = overHole(g.level);
+    if (!line) continue;
+    const [x1, y1, x2, y2] = line;
+    assert.ok(sight(g, x1, y1, x2, y2), 'seen');
+    const way = toward(g, { x: x1, y: y1, r: 0.5 }, x2, y2);
+    assert.ok(!way || Math.hypot(way[0] - x2, way[1] - y2) > 0.1, 'walks round');
+    return;
+  }
+  assert.fail('no building with a hole');
+});
+test('guards who trade rooms at the change of patrol call the new room home', () => {
+  const g = newRun({ place: PLACES.bench });
+  step(g, { ...IDLE, acts: [['spawn', 'headsman', 1300, 600]] });
+  const [q] = g.guards;
+  Object.assign(q, { st: 'sleep', room: 1, hx: 37, hy: 6 }); // what core/rooms.js does
+  placeSafe(g, q, 37, 6);
+  for (let n = 0; n < 60; n++) step(g, IDLE);
+  assert.deepEqual([q.home, q.room], [1, 1]);
 });

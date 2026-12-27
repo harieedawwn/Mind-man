@@ -19,8 +19,18 @@ const STEP = 0.08; // seconds between two looks at the way
 const ABROAD = 12; // seconds away from his room before he gives up
 const NO_WAY = 2; // seconds without a way home before he is put back, if nobody sees it
 
+/** approach() for the few rates used here, worked out once per length of slice. */
+const eased = new Map();
+let easedFor = 0;
+function ease(rate, dt) {
+  if (dt !== easedFor) eased.clear();
+  easedFor = dt;
+  let k = eased.get(rate);
+  if (k === undefined) eased.set(rate, (k = approach(rate, dt)));
+  return k;
+}
 export const turn = (q, a, rate, dt) => {
-  q.ang += angDiff(a, q.ang) * approach(rate, dt);
+  q.ang += angDiff(a, q.ang) * ease(rate, dt);
 };
 /** Toward the hero as far as he knows. */
 export const toHero = (g, q) => atan2(q.mind.ay - q.y, q.mind.ax - q.x);
@@ -37,7 +47,7 @@ function enter(g, q, tune, st, quick = 1) {
 /** Walks with weight: speed builds up, friends keep a distance. (wx, wy) is the wanted speed. */
 function body(g, q, wx, wy, dt) {
   const m = q.mind;
-  const k = approach(5, dt);
+  const k = ease(5, dt);
   m.vx += (wx - m.vx) * k;
   m.vy += (wy - m.vy) * k;
   if (!wx && !wy && Math.abs(m.vx) + Math.abs(m.vy) < 0.03) m.vx = m.vy = 0;
@@ -75,7 +85,7 @@ function attend(g, q, def, dt, going) {
   else if (m.goal === 'search') to = going ? atan2(m.vy, m.vx) : base + sin(m.scan * 2.2) * 1.3;
   else if (m.goal === 'post' && !going) to = middle(g, q) + sin(m.scan * def.temper.glance) * (m.leg % 2 ? 1.2 : -1.2);
   m.scan += dt;
-  m.look += angDiff(to, m.look) * approach(m.beat ? 16 : 9, dt);
+  m.look += angDiff(to, m.look) * ease(m.beat ? 16 : 9, dt);
   const slow = m.goal === 'post' && !going ? 0.8 : 3.4;
   turn(q, going && !isSure(m) ? atan2(m.vy, m.vx) : m.look, m.beat === 'double' ? 1 : slow, dt);
 }

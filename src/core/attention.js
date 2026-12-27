@@ -27,6 +27,8 @@ function prepare(g, q) {
   q.wounds ??= 0;
   q.open ??= 0;
   if (q.felled || isAwake(q)) return;
+  const at = g.level.roomAt(q.hx, q.hy);
+  if (at >= 0) q.home = at; // a change of patrol gave him another post
   q.room = q.home;
   q.mind = freshMind(q);
   if (!g.level.rooms[q.home].prize || g.prize) {
@@ -49,8 +51,6 @@ export function tickGuard(g, q, dt) {
   }
   q.open = Math.max(0, q.open - dt);
   if (!isAwake(q)) return;
-  const at = g.level.roomAt(q.x, q.y);
-  if (at >= 0) q.room = at;
   const d = dist(g.p.x - q.x, g.p.y - q.y);
   if (
     q.mind.mood === 'calm' &&
@@ -64,6 +64,8 @@ export function tickGuard(g, q, dt) {
     q.v = 0;
     return;
   }
+  const at = g.level.roomAt(q.x, q.y);
+  if (at >= 0) q.room = at;
   moods(g, q, dt);
   const dazed = q.broken > 0 || q.crash > 0;
   if (!dazed) {

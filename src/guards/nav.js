@@ -7,6 +7,7 @@ const N = 2; // cells per metre
 const WIDE = 0.78; // half the width of a path
 const FIELDS = 48;
 const NONE = 65535;
+const LONG = 120; // cells: nobody walks further than this
 const DOOR_OPEN = 0.7;
 const maps = new WeakMap(); // level -> { free, fields, exits }. Only remembers what could be worked out again.
 
@@ -16,7 +17,14 @@ function mapOf(level) {
   const w = level.w * N;
   const h = level.h * N;
   const free = new Uint8Array(w * h);
-  for (let k = 0; k < free.length; k++) if (clearOf(level, ((k % w) + 0.5) / N, (Math.floor(k / w) + 0.5) / N, WIDE)) free[k] = 1;
+  const walls = { isFloor: level.isFloor, posts: [] };
+  for (let k = 0; k < free.length; k++) if (clearOf(walls, ((k % w) + 0.5) / N, (Math.floor(k / w) + 0.5) / N, WIDE)) free[k] = 1;
+  for (const p of level.posts) {
+    const r = p.r + WIDE;
+    for (let j = Math.floor((p.y - r) * N); j <= (p.y + r) * N; j++)
+      for (let i = Math.floor((p.x - r) * N); i <= (p.x + r) * N; i++)
+        if (dist((i + 0.5) / N - p.x, (j + 0.5) / N - p.y) < r) free[j * w + i] = 0;
+  }
   m = { w, h, free, fields: new Map(), exits: [] };
   maps.set(level, m);
   return m;
@@ -47,6 +55,7 @@ function field(g, m, goal) {
   far[goal] = 0;
   for (let n = 0; n < end; n++) {
     const at = queue[n];
+    if (far[at] >= LONG) break;
     for (const by of [1, -1, m.w, -m.w]) {
       const to = at + by;
       if (!free[to] || far[to] !== NONE) continue; // the border of a map is never free, so no row wraps
@@ -81,7 +90,7 @@ function straight(g, x1, y1, x2, y2, r) {
   const d = dist(x2 - x1, y2 - y1) || 1;
   const nx = (-(y2 - y1) / d) * r;
   const ny = ((x2 - x1) / d) * r;
-  return sight(g, x1 + nx, y1 + ny, x2 + nx, y2 + ny) && sight(g, x1 - nx, y1 - ny, x2 - nx, y2 - ny);
+  return sight(g, x1 + nx, y1 + ny, x2 + nx, y2 + ny, true) && sight(g, x1 - nx, y1 - ny, x2 - nx, y2 - ny, true);
 }
 /** The next point to walk to on the way to (x, y), or null if there is no way. */
 export function toward(g, q, x, y) {
