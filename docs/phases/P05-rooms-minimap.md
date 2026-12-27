@@ -1,4 +1,4 @@
-Status: CLAIMED 2026-12-27T15:45Z
+Status: DONE
 Needs: none
 Touches: src/content/rooms/**, src/core/level.js, src/core/rooms.js, src/core/step.js, src/core/state.js, src/view/world.js, src/view/bake.js, src/view/props.js, src/view/setpieces.js, src/view/pieces.js, src/view/camera.js, src/ui/minimap.js, test/unit/level*, test/scenes/rooms*, test/bots/**
 Model: Opus 5.6 · medium — crosses rules, building and light; the shape of every job
@@ -22,13 +22,36 @@ Each job is a different, sensible building in the manner of Enter the Gungeon: r
 - Building a job during loading takes under 1.5 s on a phone processor (CI slowed 4 times); torch light stays baked.
 
 ## Done when
-- [ ] 2000 seeds: connected, every seal reachable by an attack, spots for chests reachable, no guard on a door, a way out always
-- [ ] 1000 bot jobs over seeds finish; time per job and per room printed
-- [ ] scenes: strongroom shuts and opens; swap, anchor and barrier used on a door line; leaving and coming back
-- [ ] contact sheet: six jobs as maps, the minimap at true size on a phone screen, three rooms in game; `critic` pass
-- [ ] drawing budget kept in the largest job
+- [x] 2000 seeds: connected, every seal reachable by an attack, spots for chests reachable, no guard on a door, a way out always
+- [x] 1000 bot jobs over seeds finish; time per job and per room printed
+- [x] scenes: strongroom shuts and opens; swap, anchor and barrier used on a door line; leaving and coming back
+- [x] contact sheet: six jobs as maps, the minimap at true size on a phone screen, three rooms in game; `critic` pass
+- [x] drawing budget kept in the largest job
 
 ## Not now
 - the Office and the Forge, the Big Job, Threat, unboxing, balance beyond playable
 
 ## Log
+**Changed.** 18 room files in `content/rooms/vault/` (gate, 13 common, 4 strong; all five families), mirrored for variety. `core/blueprint.js` draws the building from a seed, `core/template.js` reads the drawings, `core/level.js` answers questions about it, `core/rooms.js` has doors, strongrooms, patrol. `level.zone` = floor that closed doors keep apart; view and minimap reveal by it. Pits are a new cell: not floor for the rules, drawn as a hole.
+Models: Enter the Gungeon and The Binding of Isaac (corner map, rooms revealed by the door); Monaco and Darkwood (own small light in the dark).
+
+**Checked.** 2000 seeds without a fault (`test/unit/level.test.js`). 1000 bot jobs, 0 failed: median job 60 s rusher, 171 s greedy, 37 s coward; common room 7.2 s and 0.1 blows, strongroom 27 s and 0.8 blows (`node test/bots/run.js 1000 0 --table`). 13 scenes in `test/scenes/rooms.test.js`. Largest building of 3000 seeds (2359): 84 draw calls, 82k triangles, no shader compiled in play. Building it at 4 times slowed: about 0.8 s. Pictures: `P05-rooms.jpg`. Critic: 6 defects, all changed in one round.
+
+**Assumed.**
+- He may leave as soon as he carries anything (`g.value > 0`), not only the great chest.
+- Common doors stay open once opened. Strongrooms are dead ends, so nobody has to enter one.
+- A strongroom also opens when nobody who can break its seals is left; if a tool takes him out, its door opens for him again.
+- Blackout: chests worth half as much again. Patrol change: dark corridors, guards of two rooms out of sight trade places every 35 s. 40 of 100 jobs carry one or both.
+- The first building stays as fixed job, seed 0: tests stand on its metres. It still has the old locked doors; replace it when fixed jobs are designed.
+
+**Outside Touches** (user said yes): `main.js`, `view/view.js`, `view/people.js`, `test/smoke/run.js`. Mute moved from M to N. New files in core and `view/stonework.js`.
+
+**Not tried.** A real phone. The hero and guards are not darkened in a blackout, only the building. Bots clear common rooms in 7 s against the 15 to 30 s target: they know the map; P08 decides.
+Gotcha: a level is shared by everything that asks for the same seed, never change it. Playwright screenshots of a held page can come out black: redraw in a rAF loop first.
+
+### Friction
+- Longest: draw calls. One mesh set per room gave 112; walls, tops, lines and props now share a mesh (80).
+- `Touches` missed the wiring a new building per job needs (`main.js` built the view once). Had to ask; the new wiring rule solves it.
+- Reading guards, view and tests at the start was large; one file listing who calls `makeLevel` and `g.level` would have saved part of it.
+- `test/unit/replay.test.js` stands on exact metres of the old building, which is why seed 0 exists.
+- Share: reading 25%, building 45%, testing and pictures 30%.
