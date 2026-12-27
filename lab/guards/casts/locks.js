@@ -1,0 +1,171 @@
+// Cast A. What shut the treasure in has stood up and walks: a door, a padlock, a ring of keys, a key. Face: one lit keyhole.
+import * as T from 'three';
+import { Forge } from '../../../src/actors/forge.js';
+import { CORE, S, SIDE, TAU, arms, box, held, hoop, legs, mark, plate, rod, solid, tipped, tube, v } from '../kit.js';
+const [X, Y] = [v(1, 0, 0), v(0, 1, 0)];
+const C = { iron: '#3f4450', light: '#737b88', dark: '#23262e', oak: '#3a2c29', oak2: '#4a3833', bronze: '#8a6238', bronze2: '#5f4329' };
+const iron = { s: S.iron };
+/** Outline of a keyhole, r = radius of its round part. */
+export const keyhole = (r) => [
+  ...Array.from({ length: 9 }, (_, i) => {
+    const a = -0.95 + (i / 8) * (Math.PI + 1.9);
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  }),
+  [-r * 0.95, -r * 3.1],
+  [r * 0.95, -r * 3.1],
+];
+
+function door() {
+  const f = new Forge();
+  legs(f, [0.085, 0.07, 0.065], C.dark, { foot: 0.075, boot: C.iron });
+  arms(f, [0.075, 0.055, 0.05, 0.08], C.iron, { hand: C.light, s: S.iron });
+  tipped(f, 0.3, 1.1, () => {
+    // one leaf of an arched pair: high on the hinge side, low where it met the other
+    const top = [[0.34, 1.62], [0.27, 1.86], [0.12, 2.08], [-0.1, 2.26], [-0.36, 2.36]]; // prettier-ignore
+    plate(f, [[-0.36, 0.3], [0.34, 0.3], ...top], X, Y, v(0, 0, -0.03), 0.17, C.oak, CORE, { edge: C.light, bevel: 0.03, hub: [0, 1.2], ...iron }); // prettier-ignore
+    for (const [x, up] of [[-0.24, 2.24], [0.02, 2.08], [0.22, 1.84]]) // prettier-ignore
+      solid(f, [box(0.36, 0.09, 0.115, { x, z: -0.03, cut: 0.012 }), box(up, 0.09, 0.115, { x, z: -0.03, cut: 0.012, tilt: [0, -0.7] })], x ? C.oak2 : C.oak, CORE); // prettier-ignore
+    for (const y of [0.62, 1.95]) {
+      const long = y > 1 ? 0.14 : 0.3;
+      solid(f, [box(y - 0.06, (0.52 + long) / 2, 0.14, { x: (long - 0.52) / 2, z: -0.03, cut: 0.02 }), box(y + 0.06, (0.52 + long) / 2, 0.14, { x: (long - 0.52) / 2, z: -0.03, cut: 0.02 })], C.iron, CORE, iron); // prettier-ignore
+      tube(f, [v(-0.52, y - 0.17, -0.03), v(-0.52, y + 0.17, -0.03)], [0.075, 0.075], C.light, CORE, iron);
+    }
+    // the lock case stands out like a brow and looks up at the camera
+    const up = v(0, 0.86, -0.5).normalize();
+    solid(f, [box(1.16, 0.21, 0.02, { x: 0.02, z: 0.08, cut: 0.01 }), box(1.3, 0.23, 0.11, { x: 0.02, z: 0.14, cut: 0.03 }), box(1.76, 0.17, 0.02, { x: 0.02, z: 0.08, cut: 0.01 })], C.dark, CORE, iron); // prettier-ignore
+    mark(f, keyhole(0.092), X, up, v(0.02, 1.58, 0.185), CORE);
+  });
+  // his sword is the bar that held the door
+  rod(f, '_r', -0.4, 0.2, 0.026, C.dark);
+  held(f, '_r', [[-0.085, 0.16], [0.085, 0.16], [0.085, 1.5], [-0.085, 1.68]], 0.06, C.light, { edge: C.iron, ...iron }); // prettier-ignore
+  held(
+    f,
+    '_r',
+    [
+      [-0.15, 0.1],
+      [0.15, 0.1],
+      [0.15, 0.22],
+      [-0.15, 0.22],
+    ],
+    0.11,
+    C.iron,
+    iron,
+  );
+  return f.build();
+}
+function padlock() {
+  const f = new Forge();
+  legs(f, [0.13, 0.11, 0.1], C.dark, { foot: 0.115, boot: C.iron });
+  arms(f, [0.12, 0.1, 0.1, 0.16], C.dark, { hand: C.iron, s: S.iron });
+  // laminated: thick plates riveted into one block
+  const slab = (y, h, w, d, c) => solid(f, [box(y, w - 0.02, d - 0.02, { cut: 0.13 }), box(y + 0.02, w, d, { cut: 0.13 }), box(y + h - 0.02, w, d, { cut: 0.13 }), box(y + h, w - 0.02, d - 0.02, { cut: 0.13 })], c, CORE, iron); // prettier-ignore
+  [[0.5, 0.46, 0.27], [0.69, 0.54, 0.32], [0.88, 0.57, 0.34], [1.07, 0.58, 0.34], [1.26, 0.57, 0.33]].forEach(([y, w, d], i) => slab(y, 0.175, w, d, i % 2 ? C.bronze2 : C.bronze)); // prettier-ignore
+  // sloping brow with the keyhole, where the camera sees it
+  solid(f, [box(1.45, 0.52, 0.29, { cut: 0.12 }), box(1.64, 0.36, 0.13, { z: -0.12, cut: 0.06 })], C.iron, CORE, iron);
+  const up = v(0, 0.19, -0.26).normalize();
+  mark(f, keyhole(0.085), X, up, v(0, 1.59, 0.1), CORE);
+  // the shackle rises over him like hunched shoulders and comes down first when he charges. It is open: one leg is out of the block
+  const at = v(0, 1.56, -0.12);
+  const over = v(0, 0.86, -0.5).normalize();
+  const low = (x, d) =>
+    at
+      .clone()
+      .add(v(x, 0, 0))
+      .addScaledVector(over, d);
+  hoop(f, at, 0.4, 0.09, X, over, C.light, CORE, { from: 0, to: Math.PI, squash: 1.3, n: 14, m: 6, ...iron });
+  tube(f, [low(-0.4, 0.02), low(-0.4, -0.25)], [0.09, 0.09], C.light, CORE, iron);
+  tube(f, [low(0.4, 0.02), low(0.4, 0.0)], [0.09, 0.075], C.light, CORE, iron);
+  return f.build();
+}
+/** One key on the ring, hanging down and a little outward. The ring lies in x and y; down is -z. */
+function keyOn(f, a, R, long, c, k) {
+  const side = v(-Math.sin(a), Math.cos(a), 0).multiplyScalar(k);
+  const d = v(Math.cos(a) * 0.75, Math.sin(a) * 0.75, -0.66).normalize();
+  const from = v(Math.cos(a) * R, Math.sin(a) * R, 0);
+  const at = (r) => from.clone().addScaledVector(d, r);
+  hoop(f, at(0.17), 0.15, 0.05, d, side, c, 'root', { n: 9, m: 4, ...iron });
+  tube(f, [at(0.3), at(long)], [0.055, 0.05], c, 'root', { n: 5, ...iron });
+  const bit = (r, w) => plate(f, [[0, r], [w, r], [w, r + 0.11], [0, r + 0.11]], side, d, from, 0.065, c, 'root', { bevel: 0.01, ...iron }); // prettier-ignore
+  bit(long - 0.13, 0.25);
+  bit(long - 0.31, 0.18);
+}
+/** He hangs through the ring at his waist; three great keys, bunched on one side. */
+function ringOfKeys() {
+  const f = new Forge();
+  hoop(f, v(0, 0, 0), 0.66, 0.075, X, Y, C.light, 'root', { n: 22, ...iron });
+  keyOn(f, -0.5, 0.66, 0.85, C.bronze, 1);
+  keyOn(f, 0.1, 0.66, 0.68, C.light, -1);
+  keyOn(f, 0.75, 0.66, 0.95, C.light, 1);
+  return f.build();
+}
+function plateBody() {
+  const f = new Forge();
+  arms(f, [0.055, 0.04, 0.045, 0.06], C.iron, { hand: C.light, s: S.iron });
+  tipped(f, 0.3, 1.45, () => {
+    // the plate round a keyhole, folded into a body that ends in a point
+    const row = (y, w, d) => [[w, -d * 0.4], [w * 0.55, d], [-w * 0.55, d], [-w, -d * 0.4], [-w * 0.5, -d], [w * 0.5, -d]].map(([x, z]) => v(x, y, z - 0.02)); // prettier-ignore
+    const rows = [row(-0.25, 0.012, 0.012), row(0.3, 0.11, 0.09), row(0.62, 0.21, 0.13), row(0.8, 0.15, 0.12), row(1.2, 0.2, 0.14), row(1.42, 0.3, 0.16), row(1.62, 0.22, 0.15), row(1.95, 0.14, 0.12), row(2.12, 0.02, 0.02)]; // prettier-ignore
+    solid(f, rows, (j) => (j === 2 || j === 4 ? C.bronze2 : C.bronze), ['pelvis', CORE, 'spine_03'], iron);
+    mark(f, keyhole(0.082), X, v(0, 0.95, -0.1).normalize(), v(0, 1.72, 0.145), 'spine_03');
+  });
+  return f.build();
+}
+function key() {
+  const f = new Forge();
+  legs(f, [0.05, 0.036, 0.034], C.dark, { foot: 0.045, boot: C.iron });
+  arms(f, [0.045, 0.034, 0.032, 0.05], C.dark, { hand: C.iron, s: S.iron });
+  const spine = [v(0, 0.42, -0.02), v(0, 1.0, -0.03), v(0, 1.45, -0.04), v(0, 1.62, -0.03)];
+  tube(f, spine, [0.05, 0.075, 0.085, 0.06], C.iron, ['pelvis', CORE, 'spine_03'], { n: 8, ...iron });
+  for (const [y, r] of [[1.5, 0.14], [1.4, 0.11], [1.0, 0.1]]) tube(f, [v(0, y - 0.03, -0.035), v(0, y + 0.03, -0.035)], [r, r], C.light, y < 1.1 ? 'spine_01' : 'spine_03', { n: 8, ...iron }); // prettier-ignore
+  // the teeth of the key stand out on one side like a torn coat
+  for (const [y, h, w] of [
+    [0.42, 0.13, 0.34],
+    [0.6, 0.11, 0.22],
+    [0.76, 0.14, 0.3],
+  ])
+    // prettier-ignore
+    plate(f, [[0.02, y], [w, y], [w, y + h], [0.02, y + h]], X, Y, v(0, 0, -0.02), 0.07, C.light, 'pelvis', { edge: C.iron, ...iron });
+  // the bow leans back, so that from above it is an open eye
+  const up = v(0, 0.72, -0.69).normalize();
+  const at = v(0, 1.8, -0.12);
+  hoop(f, at, 0.215, 0.055, X, up, C.light, 'head', { n: 12, m: 5, squash: 1.15, ...iron });
+  mark(f, keyhole(0.085), X, up, at.clone().addScaledVector(up, 0.08), 'head');
+  plate(f, Array.from({ length: 10 }, (_, i) => [Math.cos((i / 10) * TAU) * 0.18, Math.sin((i / 10) * TAU) * 0.21]), X, up, at.clone().add(v(0, -0.02, -0.02)), 0.02, '#000', 'head', { bevel: 0.002, s: S.glow, bare: true }); // prettier-ignore
+  for (const [q] of SIDE) {
+    rod(f, q, -0.1, 0.36, 0.022, C.light, { n: 5, ...iron });
+    held(f, q, [[-0.03, 0.3], [0.05, 0.3], [0.07, 0.56], [0.27, 0.66], [0.3, 0.78], [-0.01, 0.7]], 0.03, C.light, { hub: [0.05, 0.62], s: S.iron, bevel: 0.012 }); // prettier-ignore
+  }
+  return f.build();
+}
+/** A loose thing with the paint and contour of its wearer. */
+export const withPaint = (make) => {
+  let geo = null;
+  return (actor, line) => {
+    geo ||= make();
+    const o = new T.Group();
+    const skin = new T.Mesh(geo, actor.mat);
+    skin.castShadow = true;
+    const edge = new T.Mesh(geo.userData.contour || geo, line);
+    edge.userData.line = true;
+    o.add(skin, edge);
+    return o;
+  };
+};
+export default {
+  id: 'locks',
+  letter: 'A',
+  name: 'Ổ khoá',
+  idea: 'Thứ từng khoá kho báu nay tự đứng dậy đi canh: cánh cửa, ổ khoá, chùm chìa, chiếc chìa. Mặt là một lỗ khoá sáng đèn.',
+  later: 'Văn phòng: cửa quay, két sắt, thẻ từ. Lò rèn: cửa lò, kìm, xích.',
+  guards: {
+    headsman: { name: 'Cánh cửa', about: 'Nửa cánh cửa vòm, vung chính thanh chốt của mình.', shape: door },
+    ram: { name: 'Ổ khoá', about: 'Khối thép ép lớp, húc bằng càng khoá đã bật.', shape: padlock },
+    lodestar: {
+      name: 'Chùm chìa',
+      about: 'Tấm ốp khoá lơ lửng, treo mình qua vòng chìa khổng lồ.',
+      shape: plateBody,
+      decor: withPaint(ringOfKeys),
+    },
+    shade: { name: 'Chiếc chìa', about: 'Gầy như thân chìa, răng chìa chìa ra một bên, tay là móc phá khoá.', shape: key },
+  },
+};
