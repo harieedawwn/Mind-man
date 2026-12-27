@@ -9,6 +9,6 @@ Meanwhile: strongrooms are listed right after the gate, so the note still appear
 Why: he goes over by a body length in the way he faces; close to a wall part of him ends up inside it.
 Meanwhile: he falls the way he faces.
 
-**P09 → sound (P07): two new moments.** Event `column` (a column falls: heavy stone, 0.5 s after it three drums land) and `break` with `wounds: 2` (metal gives way and rings on the floor).
-Why: both are silent now.
-Meanwhile: only picture and shake.
+**P09 → sound: two new moments.** Event `column` (a shaft snaps, 0.3 to 0.5 s later three drums land) and `break` with `wounds: 2` (metal gives way, a part rings on the floor).
+Why: a column sounds like a seal now, and broken armour like any borrowed blow.
+Meanwhile: one line in `audio/cues.js` lends the column the seal's sound.

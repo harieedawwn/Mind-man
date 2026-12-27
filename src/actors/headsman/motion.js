@@ -22,7 +22,7 @@ const poses = {
   // low, square, the sword levelled at you like a finger
   hunting: {
     hz: 2.6, y: -0.13, lean: 0.24, nod: 0.06, wide: 0.1, stagger: 0.16, breath: [0.3, 0.8],
-    r: [-0.17, 1.04, 0.38], l: [0.02, 1.0, 0.34], blade: [0.03, 0.06, 1],
+    r: [-0.24, 1.06, 0.42], l: [-0.02, 1.02, 0.46], blade: [0.03, 0.06, 1],
   }, // prettier-ignore
   // cuts the air to the left and to the right, the free hand a claw, the head down between the shoulders
   furious: {

@@ -26,6 +26,7 @@ const EVENT_CUES = {
   crash: { sound: 'crash', rank: 7, ends: 'strike', duck: [0.6, 0.3] },
   break: { sound: 'break', rank: 5, stops: ['windup', 'commit', 'strike'], climb: 'trick' },
   seal: { sound: 'seal', rank: 5, climb: 'trick' },
+  column: { sound: 'seal', rank: 6, delay: 0.12 }, // stone breaks: the seal's sound until it has its own
   door: { sound: 'door', rank: 2, delay: 0.25 },
   loot: { rank: 3, climb: 'chest' },
   prize: { sound: 'prize', rank: 6 },
