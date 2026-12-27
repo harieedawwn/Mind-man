@@ -1,6 +1,7 @@
 # What the work taught us
 The manager fills this from the Friction part of each Log and changes the workflow accordingly. Newest first. Keep it under 40 lines; drop what is settled.
 
+- Wave 2: P05 stopped to ask because its `Touches` left out the files that connect it to the game. The manager's mistake. Rules now: wiring is always allowed, no questions during a phase, commands have a time limit.
 - Wave 1 (P01, P02): both went well at medium effort. Half of P01 was untangling dense code: paid once, do not go back. Capturing the old behaviour before a rewrite made the new one right first time: repeat that.
 - "Keep behaviour" made a worker keep a real bug (the Ram). Rule now in AGENTS.md.
 - Verdicts by the user cannot be a "Done when" item. They go into the manager's round.
