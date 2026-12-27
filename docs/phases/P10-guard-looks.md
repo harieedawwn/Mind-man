@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-27T23:43Z
 Needs: none
 Touches: lab/guards/**
 Model: Opus 5.6 · medium — first look of the whole enemy cast; the last two attempts were rejected
