@@ -55,3 +55,6 @@ Gotcha: a level is shared by everything that asks for the same seed, never chang
 - Reading guards, view and tests at the start was large; one file listing who calls `makeLevel` and `g.level` would have saved part of it.
 - `test/unit/replay.test.js` stands on exact metres of the old building, which is why seed 0 exists.
 - Share: reading 25%, building 45%, testing and pictures 30%.
+
+### Report
+Đã làm: toà nhà dựng theo seed (7–11 phòng, 18 file phòng), phòng tối tới khi cửa mở, phòng kho sập cửa, minimap, mất điện và đổi ca gác. Đã kiểm tra: 2000 seed, 1000 ván bot, 13 cảnh, ngân sách vẽ, smoke ba cỡ màn hình. Chưa thử: điện thoại thật; nhân vật chưa tối theo khi mất điện. Tiếp theo: P06, song song với P07.
