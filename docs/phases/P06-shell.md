@@ -23,9 +23,9 @@ On a phone: tap the icon, tap the picture, and you are in a full landscape game 
 - Leave `#minimap` as an empty element, top right, for P05.
 
 ## Done when
-- [ ] smoke test: first tap asks for fullscreen and landscape; upright phone shows the turn picture; each setting changes what it says, checked by effect and not by its switch
+- [ ] smoke test: first tap asks for fullscreen and landscape; upright phone shows the turn picture, the game stands still and touches do nothing, also when turned mid-job with a finger down; the fullscreen button enters, leaves and shows its state; each setting changes what it says, checked by effect and not by its switch
 - [ ] icon sheet at 24, 32 and 64 px; the critic names every tool's act without help; one fix round
-- [ ] no visible text on the play screen of a phone, checked by the smoke test
+- [ ] no visible text on the play screen of a phone, tool buttons and goal included, checked by the smoke test
 - [ ] frame-time table for Low, Medium, High at 1, 4 and 6 times slowed processor, before and after
 - [ ] Actions builds a signed APK, attached to a fixed release link; it starts in the emulator on CI or is unpacked and checked; what was not tried on a device is said
 - [ ] an old save from version 1 opens
