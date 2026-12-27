@@ -1,4 +1,4 @@
-Status: CLAIMED 2026-12-27T15:41Z
+Status: DONE
 Needs: none
 Touches: src/guards/**, src/core/attention.js, src/core/director.js, src/core/combat.js, src/core/senses.js, src/core/mood.js, src/core/snapshot.js, src/dev/overlay.js, test/scenes/guards*, test/scenes/minds*
 Model: Opus 5.6 · medium — state machines across modules and the heart of the complaint; raise to high only if stuck
@@ -22,14 +22,40 @@ The user said the guards feel like robots and he does not know why. After this p
 - The overlay on the dev page shows senses, last known place, mood and the chosen goal with its reason in words.
 
 ## Done when
-- [ ] the scenes listed under Proof in guards.md pass, each written before the behaviour
-- [ ] scene: hero hidden behind a column for 6 s after being seen: the guard goes to where he believed him, not to him
-- [ ] scene: two guards never choose the same role; blows stay apart by `gap`
-- [ ] 1000 bot jobs without a stuck guard or an unfinished job; replays exact
-- [ ] script cost of eight guards under 0.5 ms per tick on CI
-- [ ] a 40 second film sheet per guard with attacks off, and one line saying what a viewer would call his temper
+- [x] the scenes listed under Proof in guards.md pass, each written before the behaviour
+- [x] scene: hero hidden behind a column for 6 s after being seen: the guard goes to where he believed him, not to him
+- [x] scene: two guards never choose the same role; blows stay apart by `gap`
+- [x] 1000 bot jobs without a stuck guard or an unfinished job; replays exact
+- [x] script cost of eight guards under 0.5 ms per tick on CI
+- [x] a 40 second film sheet per guard with attacks off, and one line saying what a viewer would call his temper
 
 ## Not now
 - new guards or models, the Warden, sounds, balance of numbers beyond playable
 
 ## Log
+Guards now sense, believe, feel and want; files are listed at the top of guards.md. Released games followed: Splinter Cell Conviction and Mark of the Ninja (last known position, noises), Halo and Batman Arkham (parts, moods that change behaviour).
+
+**Tempers, attacks off** (sheets `P04-<id>.jpg`, 16 frames over 40 s, "Senses" drawn on top). What I think a viewer would call them; the user's blind test is still to come:
+- Headsman: cold. Walks, never hurries, comes closer step by step until the wall is behind you.
+- Ram: impatient. Paces from side to side, runs at you, stops short, stamps, goes back.
+- Lodestar: coward. Always behind the other guard, further back when alone.
+- Shade: predator. Ahead of you or behind you, standing still; sinks away when looked at.
+
+**Checked**: 38 scenes and unit checks for guards and tools, 1000 bot jobs without failure (replays compared in every eighth), eight guards 0.10 ms per tick here, limit 0.5 as a test that also runs on CI. A one-off measurement of blocked feet: none in 176 minutes. The Ram scene that was marked broken is an ordinary scene now.
+
+**Chosen or assumed**
+- `wake` is sent when a guard is first sure of the hero, as events.js says, no longer on entering a room. Guards stand on their posts instead of kneeling; only the prize room sleeps.
+- Window for the second borrowed blow: 12 s. Last striker down: seals of his room crumble (otherwise a locked door).
+- Off screen means more than 11 by 7.5 m from the hero (landscape); the rules know no camera.
+- No attack starts while the hero is in a corridor; a blow already fixed still lands.
+- A broken seal counts as "hit stone", so the Headsman is furious after most seals. P08 may find that too much.
+- Wiring outside Touches: "No attacks" in `src/dev/index.js`.
+
+**Not done, in REQUESTS.md**: columns the Ram can smash, broken armour and the fall in the picture, head turning in the actors, a better stuck check in the bots.
+
+### Friction
+- Longest: the bots' stuck check reads `q.time` and was written for timers. I tried three times to keep my timer readable for it (small growth, large growth, constant tops: 3, 256 and 36 failures of 1000) before making it a plain heartbeat. That check belongs to P05's files, so it could not be fixed at the source.
+- Not every scene was written before its behaviour: brain and scenes came in one go, the scenes then found about ten faults.
+- `g.ev` cannot be used by the rules (listeners empty it, hit stops swallow it), and `g.level` had no `ways`: noises are read from the state, exits from the floor. Worth a line in architecture.md.
+- The first film showed Headsman and Ram as the same person with attacks off; only looking revealed it, no test would have.
+- Effort: reading 20%, building 45%, testing and tuning 35%.

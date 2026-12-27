@@ -1,11 +1,15 @@
-# Guards: why they feel like robots, and the fix
-Today each guard is a timer: idle, wind up, hit, rest, repeat. It ignores what happened, looks at nothing, wants nothing. More attacks would not help. The model below is taken from how Halo and later action games solved it (sources in notes.md).
+# Guards: minds, not timers
+A guard notices, doubts, believes, wants, and can be fooled. The model is taken from how Halo and later action games solved it (sources in notes.md).
+
+Where it lives: `core/senses.js` (sight, noises, belief), `core/mood.js` (causes, reaction delay, tricks), `core/director.js` (parts, spacing, rest after three blows), `core/attention.js` (order of thinking), `guards/intent.js` (goals with scores and reasons), `guards/nav.js` (ways and exits), `guards/brain.js` (body and blow). One file per guard holds his attack and his `temper` table. His memory is `q.mind`; what they share is `g.wits`.
+
+Numbers of the first version: cone 54 degrees each way and 15 m when calm, 86 degrees and 20 m when hunting; steps carry 5 m, tools 7, chests 11, crashes 14, and 70% of that behind a wall; a trick is remembered 6 s; 12 s out of his room and he goes home, 24 s while he still sees you.
 
 ## Five layers, in this order, each small and testable alone
 1. **Senses.** Sees in a cone blocked by walls, hears steps, tools, chests and crashes. Knows only what it sensed: a last known position, not yours. So it can be fooled, and it looks where it believes you are.
 2. **Mood.** calm → curious → hunting → furious or shaken → calm. Moods change for a cause you can name: found you, lost you, tricked (hit a friend, hit stone, grabbed air), friend broken, you carry a lot. Mood changes posture, pace, spacing, wind-up length and which attacks it dares. It never changes how long the "aim is fixed" moment lasts.
 3. **Intent.** Picks one goal by score: search, cut off the exit, flank, drive you toward a friend, guard a chest, wait behind a corner, strike. Position first, attack second.
-4. **Director** (exists as attack tokens, extend it). Hands out roles so two guards never want the same thing: one presses, one cuts off, one waits. Keeps blows apart in time, builds pressure, then allows a rest. Off-screen guards do not start attacks.
+4. **Director.** Hands out roles so two guards never want the same thing: one presses, one cuts off, one waits. Keeps blows apart in time, builds pressure, then allows a rest. Off-screen guards do not start attacks.
 5. **Body.** Everything above is visible: head and chest turn to the target before the feet, a double take, a pointed blade to a friend, a stumble, an angry stamp, breathing. Reaction delay 0.2 to 0.4 s, never two guards on the same frame.
 
 ## Order, not noise [U: random must be orderly]

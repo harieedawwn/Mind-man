@@ -3,6 +3,10 @@ import { TUNE } from '../content/tuning.js';
 import { GUARDS } from './registry.js';
 import { clamp, cos, dist, segDist, sin } from './math.js';
 import { emit } from './events.js';
+import { friendDown } from './mood.js';
+import { noise } from './senses.js';
+const OPEN = 12; // seconds after a stagger in which the next borrowed blow breaks his armour
+const ONCE = 0.6; // one blow counts once
 
 export const isHidden = (q) => !!GUARDS[q.type].hidden?.(q);
 export const isAwake = (q) => q.st !== 'sleep';
@@ -45,19 +49,30 @@ export function checkDoor(g, room) {
   const r = g.level.rooms[room];
   if (!sealsLeft(g, room) && (!r.prize || g.prize)) openDoor(g, r.door);
 }
-export function breakSeal(g, s, ang) {
+export function breakSeal(g, s, ang, by = null) {
   if (s.hp <= 0 || g.room !== s.room) return;
+  if (by) by.mind.fooled ||= 'stone';
+  crumble(g, s, ang);
+  g.stop = 0.1;
+  addFocus(g, TUNE.seal);
+}
+function crumble(g, s, ang) {
   s.hp = 0;
   s.age = 0;
   s.ang = ang;
-  g.stop = 0.1;
-  addFocus(g, TUNE.seal);
+  noise(g, 'seal', s.x, s.y, -2);
   emit(g, 'seal', s.x, s.y, { ang });
   checkDoor(g, s.room);
 }
-export function breakGuard(g, q, ang) {
-  if (q.broken > 0) return;
-  q.broken = TUNE.stagger;
+/** A borrowed blow: the first staggers, one more soon after breaks his armour, the next takes him out of the job. */
+export function breakGuard(g, q, ang, by = null) {
+  if (q.felled || (q.broken > 0 && q.hurt < ONCE)) return;
+  if (by) by.mind.fooled = 'friend';
+  const last = q.wounds >= 2;
+  if (!last) q.wounds = q.open > 0 ? 2 : 1;
+  q.open = OPEN;
+  q.broken = q.broken > 0 ? Math.max(q.broken, ONCE) : TUNE.stagger; // hit on his knees he does not stay down longer
+  q.crash = 0;
   q.st = 'rest';
   q.time = 0.4;
   q.hurt = 0;
@@ -65,7 +80,19 @@ export function breakGuard(g, q, ang) {
   g.stop = 0.1;
   g.stats.breaks++;
   addFocus(g, TUNE.broke);
+  noise(g, 'break', q.x, q.y, q.id);
   emit(g, 'break', q.x, q.y, { ang, type: q.type, id: q.id });
+  friendDown(g, q);
+  if (last) fell(g, q, ang);
+}
+/** He falls once and stays there. The seals of a room hold only as long as someone who can strike them stands. */
+function fell(g, q, ang) {
+  q.felled = { x: q.x, y: q.y };
+  q.broken = 0;
+  q.st = 'sleep';
+  emit(g, 'felled', q.x, q.y, { type: q.type, id: q.id });
+  if (g.guards.some((o) => o.home === q.home && !o.felled && GUARDS[o.type].spaced)) return;
+  for (const s of g.seals) if (s.room === q.home && s.hp > 0) crumble(g, s, ang);
 }
 
 /** How far a ground strike travels before stone or a barrier stops it. */
@@ -93,8 +120,8 @@ export function strike(g, q, { gapTo, cause, ang, heroAng = ang }) {
     else hurt(g, cause, heroAng);
   }
   for (const o of g.guards) {
-    if (o === q || o.room !== q.room || isHidden(o) || o.broken > 0) continue;
-    if (gapTo(o, o.r * 0.5) < 0) breakGuard(g, o, ang);
+    if (o === q || o.felled || isHidden(o)) continue;
+    if (gapTo(o, o.r * 0.5) < 0) breakGuard(g, o, ang, q);
   }
-  for (const s of g.seals) if (s.hp > 0 && gapTo(s, s.r) < 0) breakSeal(g, s, ang);
+  for (const s of g.seals) if (s.hp > 0 && gapTo(s, s.r) < 0) breakSeal(g, s, ang, q);
 }

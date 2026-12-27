@@ -8,7 +8,7 @@ import { makeOverlay, LAYERS } from './overlay.js';
 import { lookSection } from './look.js';
 import { replaySection } from './replay.js';
 import css from './dev.css';
-const CHEATS = { god: 'No damage', focus: 'Endless Focus', cooldown: 'No cooldowns' };
+const CHEATS = { god: 'No damage', focus: 'Endless Focus', cooldown: 'No cooldowns', peace: 'No attacks' };
 const IDLE = { move: 0, focus: false };
 
 export function startDev(app) {

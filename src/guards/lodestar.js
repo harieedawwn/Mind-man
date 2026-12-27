@@ -12,6 +12,30 @@ export default brain({
   keep: 5,
   pace: 1.2,
   tune,
+  // Timid and clever: always a friend between him and trouble. Hit once, he runs and lets the ring cover him.
+  temper: {
+    pace: { calm: 0.8, curious: 0.9, hunting: 1.7, furious: 1.7, shaken: 2.7 },
+    round: [[0, 0], [1.5, 1.5], [0, 0], [-1.5, 1.5]], // prettier-ignore
+    dwell: 2.2,
+    glance: 1.7,
+    sway: [0.3, 2.2],
+    patience: 6,
+    wait: 0.3,
+    tricked: 'shaken',
+    friend: 'shaken',
+    hurt: 'shaken',
+    roles: { shield: 3, back: 1.5, press: -1.5, cut: 0.4 },
+    lock: { shaken: 0.7 },
+  },
+  tricked(g, q) {
+    q.mind.ready = 0;
+  },
+  dare(g, q, d) {
+    const m = q.mind;
+    if (m.mood === 'shaken') return m.again && d < tune.radius + 3 ? 'cover me, I am leaving' : '';
+    if (m.unseen > 0.6 || d > tune.radius - 0.4) return '';
+    return m.role === 'shield' ? 'hold him there for the others' : 'keep him off';
+  },
   track(g, q, dt) {
     turn(q, toHero(g, q), q.p < 0.8 ? 6 : 2.5, dt);
   },
@@ -20,10 +44,11 @@ export default brain({
     const power = Math.min(1, (q.p * tune.fire) / tune.ramp, ((1 - q.p) * tune.fire) / tune.fade);
     for (const o of [g.p, ...g.guards]) {
       const hero = o === g.p;
-      if (o === q || (!hero && (o.room !== q.room || isHidden(o)))) continue;
+      if (o === q || (!hero && (o.felled || o.room !== q.room || isHidden(o)))) continue;
       const dx = q.x - o.x;
       const dy = q.y - o.y;
       const d = dist(dx, dy);
+      if (hero && d < tune.radius) q.hit = true; // he had him, so the ring was not thrown for nothing
       if (d > tune.radius || d < 1.5) continue;
       const f = tune.pull * power * (1 - (d / tune.radius) * 0.35) * (hero ? 1 : 0.6) * dt;
       moveBody(g, o, (dx / d) * f, (dy / d) * f);

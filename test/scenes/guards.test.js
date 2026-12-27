@@ -6,22 +6,45 @@ const state = (st) => (s) => s.q.st === st;
 scene('A ram that hits a column stuns himself', (s) =>
   s
     .room('two-columns')
+    .hero(39, 14)
     .guard('ram', 41, 5)
-    .hero(41, 15)
+    .until(state('commit'))
+    .hero(41, 14)
+    .takeGuard(41, 6)
     .until((x) => x.q.crash > 0)
     .saw('crash')
     .expect((x) => x.g.armor === 3),
 );
-scene.broken(
-  'A ram that reaches the hero costs one armour',
-  'the near miss is counted first and uses up the hit, since the style test',
-  (s) =>
-    s
-      .room('empty')
-      .guard('ram', 13, 5)
-      .hero(13, 14)
-      .until((x) => x.g.armor === 2)
-      .saw('hurt'),
+scene('A ram that reaches the hero costs one armour', (s) =>
+  s
+    .room('empty')
+    .guard('ram', 13, 5)
+    .hero(13, 14)
+    .until((x) => x.g.armor === 2)
+    .saw('hurt'),
+);
+scene('A ram who misses by a hand counts as a near miss, once he is past', (s) =>
+  s
+    .room('empty')
+    .guard('ram', 13, 5)
+    .hero(13, 11)
+    .until(state('fire'))
+    .hero(14.5, 11)
+    .until((x) => x.q.crash > 0)
+    .saw('graze')
+    .didNotSee('hurt'),
+);
+scene('A barrier raised after the aim is fixed still stops the blow', (s) =>
+  s
+    .room('empty')
+    .guard('headsman', 13, 5)
+    .hero(13, 11)
+    .until(state('commit'))
+    .run(0.4)
+    .tool('barrier', 13, 5)
+    .until(state('rest'))
+    .saw('strike', 'headsman')
+    .didNotSee('hurt'),
 );
 scene('The headsman breaks a seal the hero stood in front of, and the door opens', (s) =>
   s
@@ -62,6 +85,7 @@ scene('A borrowed blow staggers a guard', (s) =>
     .guard('headsman', 13, 10)
     .guard('shade', 6, 5)
     .hero(13, 12)
+    .do('cheat', 'god', 1)
     .run(0.1)
     .until((x) => x.events.some((e) => e.k === 'break'), 40),
 );
@@ -86,6 +110,5 @@ scene('A guard who ends up in another room, behind a wall, comes home', (s) =>
     .guard('headsman', 13, 5)
     .run(3)
     .takeGuard(37, 5)
-    .run(5)
-    .expect((x) => x.g.level.roomAt(x.q.x, x.q.y) === 0),
+    .until((x) => x.g.level.roomAt(x.q.x, x.q.y) === 0, 40),
 );

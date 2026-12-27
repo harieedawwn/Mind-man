@@ -1,22 +1,64 @@
-// When a guard thinks at all: asleep, awake, or out of the hero's reach. How he thinks is in guards/.
-import { emit } from './events.js';
+// When a guard is there at all: kneeling, on his post, hunting, or down for good. The order of his mind is here too:
+// senses, mood, director, then intent and body in guards/brain.js.
 import { isAwake } from './combat.js';
+import { direct } from './director.js';
+import { dist } from './math.js';
+import { alarm, freshMind, moods, react, reactions } from './mood.js';
+import { placeSafe } from './move.js';
 import { GUARDS } from './registry.js';
+import { gather, sense, wits } from './senses.js';
+const FAR = 26; // a calm guard further away than this stands still in time
+const NEAR = 1.2; // on his way home he only minds what is this close
+
+/** Once per slice of time, before the first guard. */
+function room(g, dt) {
+  const w = wits(g);
+  if (w.t === g.t) return;
+  w.t = g.t;
+  gather(g, dt);
+  const woke = g.prize && w.prize === false && g.room === g.level.prizeRoom;
+  w.prize = g.prize;
+  for (const q of g.guards) prepare(g, q);
+  if (woke) alarm(g, g.level.prizeRoom, g.p.x, g.p.y, null);
+  direct(g, dt);
+}
+function prepare(g, q) {
+  q.home ??= q.room;
+  q.wounds ??= 0;
+  q.open ??= 0;
+  if (q.felled || isAwake(q)) return;
+  q.room = q.home;
+  q.mind = freshMind(q);
+  if (!g.level.rooms[q.home].prize || g.prize) {
+    q.st = 'idle';
+    q.time = 1;
+  }
+}
 
 export function tickGuard(g, q, dt) {
-  if (q.room === g.room) {
-    if (!isAwake(q) && (!g.level.rooms[g.room].prize || g.prize)) {
-      q.st = 'idle';
-      q.time = 1.3 + (q.id % 3) * 0.8;
-      emit(g, 'wake', q.x, q.y, { type: q.type, id: q.id });
+  room(g, dt);
+  if (q.felled) {
+    if (q.x !== q.felled.x || q.y !== q.felled.y) {
+      placeSafe(g, q, q.felled.x, q.felled.y); // a retry carried him home
+      q.felled = { x: q.x, y: q.y };
     }
-    if (isAwake(q)) GUARDS[q.type].think(g, q, dt);
-  } else if (isAwake(q)) {
-    if (q.st !== 'idle') {
-      q.st = 'idle';
-      q.crash = 0;
-    }
-    q.time = 1.6;
-    q.v = 0;
+    return;
   }
+  q.open = Math.max(0, q.open - dt);
+  if (!isAwake(q)) return;
+  const at = g.level.roomAt(q.x, q.y);
+  if (at >= 0) q.room = at;
+  const d = dist(g.p.x - q.x, g.p.y - q.y);
+  if (q.mind.mood === 'calm' && q.st === 'idle' && q.room !== g.room && d > FAR && dist(q.hx - q.x, q.hy - q.y) < 4) {
+    q.v = 0;
+    return;
+  }
+  moods(g, q, dt);
+  const dazed = q.broken > 0 || q.crash > 0;
+  if (!dazed) {
+    const news = q.mind.homeward && q.room !== q.home && d > NEAR ? null : sense(g, q, dt);
+    if (news) react(g, q, news);
+    reactions(g, q);
+  }
+  GUARDS[q.type].think(g, q, dt);
 }

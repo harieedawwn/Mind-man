@@ -1,5 +1,5 @@
 // Draws what the rules see on top of the picture: bodies, attack shapes, senses, paths. Reads the state only.
-import { GUARDS } from '../core/registry.js';
+import { CONE, sight } from '../core/senses.js';
 import { snapshot } from '../core/snapshot.js';
 import { element } from '../ui/dom.js';
 export const LAYERS = { bodies: 'Bodies', attacks: 'Attack shapes', senses: 'Senses', paths: 'Paths' };
@@ -32,12 +32,14 @@ export function makeOverlay({ game, view }) {
       true,
     );
   }
-  function words(x, y, text) {
+  function words(x, y, lines) {
     const s = view.project(x, y, 2.6);
     cx.fillStyle = '#fff';
     cx.strokeStyle = '#000';
-    cx.strokeText(text, s.x, s.y);
-    cx.fillText(text, s.x, s.y);
+    lines.forEach((text, i) => {
+      cx.strokeText(text, s.x, s.y + i * 15);
+      cx.fillText(text, s.x, s.y + i * 15);
+    });
   }
   const DRAW = {
     bodies(g) {
@@ -63,21 +65,34 @@ export function makeOverlay({ game, view }) {
         path([corner(0, h), corner(w.len, h), corner(w.len, -h), corner(0, -h)], COLOUR.attack, true);
       }
     },
-    /** Guards know the hero's place while he is in their room; a guard may bring its own senses(g, q) shapes. */
+    /** The cone he looks through, the place where he believes the hero is, his mood, and what he wants with the reason. */
     senses(g) {
       for (const q of g.guards) {
-        if (q.room !== g.room) continue;
-        const own = GUARDS[q.type].senses?.(g, q);
-        for (const s of own || []) circle(s.x, s.y, s.r, COLOUR.sense);
-        if (!own && q.st !== 'sleep')
-          path(
-            [
-              [q.x, q.y],
-              [g.p.x, g.p.y],
-            ],
-            COLOUR.sense,
-          );
-        words(q.x, q.y, `${q.id} ${q.broken > 0 ? 'broken' : q.crash > 0 ? 'crash' : q.st} ${q.time.toFixed(1)}`);
+        const m = q.mind;
+        if (!m || (q.room !== g.room && Math.hypot(q.x - g.p.x, q.y - g.p.y) > 20)) continue;
+        if (q.felled || q.st === 'sleep') {
+          words(q.x, q.y, [`${q.id} ${q.felled ? 'out for the job' : 'asleep'}`]);
+          continue;
+        }
+        const [half, far] = CONE[m.mood];
+        const colour = m.sees ? COLOUR.attack : COLOUR.sense;
+        const rim = Array.from({ length: 13 }, (_, i) => {
+          const a = m.look - half + (half * i) / 6;
+          let d = 1;
+          while (d < Math.min(far, 9) && sight(g, q.x, q.y, q.x + Math.cos(a) * d, q.y + Math.sin(a) * d)) d += 0.4;
+          return [q.x + Math.cos(a) * d, q.y + Math.sin(a) * d];
+        });
+        path([[q.x, q.y], ...rim], colour, true);
+        if (m.mood !== 'calm') {
+          path([[q.x, q.y], [m.ax, m.ay]], COLOUR.path); // prettier-ignore
+          circle(m.ax, m.ay, 0.5, COLOUR.path);
+        }
+        const doing = q.broken > 0 ? 'staggered' : q.crash > 0 ? 'stunned' : q.st === 'idle' ? m.role || m.goal : q.st;
+        words(q.x, q.y, [
+          `${q.id} ${m.mood} (${m.why})${m.beat ? ` · ${m.beat}` : ''}`,
+          `${doing}: ${m.goalWhy}`,
+          ...(q.wounds ? [q.wounds > 1 ? 'armour broken' : 'hit once'] : []),
+        ]);
       }
     },
     paths(g) {

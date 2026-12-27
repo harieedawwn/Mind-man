@@ -4,6 +4,13 @@ import { GUARDS, TOOLS } from './registry.js';
 import { angDiff, dist } from './math.js';
 const PHASE = { lock: 0, commit: 1, fire: 2 };
 
+/** How he holds himself, in one word: what his body should say when he is not in the middle of a blow. */
+function stanceOf(q) {
+  if (q.felled) return 'felled';
+  if (q.st === 'sleep' || !q.mind) return 'kneel';
+  if (q.broken > 0 || q.crash > 0) return 'dazed';
+  return q.mind.beat || q.mind.stance;
+}
 function pose(q) {
   const def = GUARDS[q.type];
   const own = {
@@ -19,7 +26,12 @@ function pose(q) {
     hurt: q.hurt,
     tx: q.tx,
     ty: q.ty,
+    mood: q.mind?.mood ?? 'calm',
+    look: q.mind?.look ?? q.ang,
+    stance: stanceOf(q),
   };
+  const act = def.disguise?.(q);
+  if (act) return { ...own, ...act };
   if (q.broken > 0) return { ...own, st: 'broken', p: 1 - q.broken / TUNE.stagger };
   if (q.crash > 0) return { ...own, st: 'crash', p: 1 - q.crash / def.tune.crash };
   return { ...own, st: q.st, p: q.p };
@@ -29,7 +41,7 @@ function warnings(g) {
   const list = [];
   for (const q of g.guards) {
     const ph = PHASE[q.st];
-    if (ph === undefined || q.broken > 0 || q.room !== g.room) continue;
+    if (ph === undefined || q.broken > 0 || q.crash > 0) continue;
     const shape = GUARDS[q.type].warn?.(q, ph);
     if (shape) list.push({ ...shape, id: q.id, ph, p: q.p });
   }
@@ -67,6 +79,7 @@ function between(a, b, k) {
   if (Math.abs(b.x - a.x) + Math.abs(b.y - a.y) > JUMP) return b;
   const o = { ...b, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
   if (b.ang !== undefined) o.ang = a.ang + angDiff(b.ang, a.ang) * k;
+  if (b.look !== undefined) o.look = a.look + angDiff(b.look, a.look) * k;
   if (b.walk !== undefined) o.walk = a.walk + (b.walk - a.walk) * k;
   return o;
 }

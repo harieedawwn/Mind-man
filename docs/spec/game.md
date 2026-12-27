@@ -41,4 +41,4 @@ Three slots. Start: Swap, Barrier, Anchor. To unlock, in this order: Decoy (your
 Every tool must touch at least two others and at least two guards in an interesting way. Focus slows time to 18% and refills from risk, never from waiting.
 
 ## Removing a guard [U: possible, only with borrowed blows]
-First borrowed hit staggers. Second inside the window breaks armour and drops a part. Third takes him out of the job. He falls once, heavily, and stays there.
+First borrowed hit staggers. Second inside the window breaks armour and drops a part. Third takes him out of the job. He falls once, heavily, and stays there. The window is 12 s from the last blow; broken armour stays broken. When the last guard of a room who can strike a seal is down, the room's seals crumble, so nobody is ever locked in.
