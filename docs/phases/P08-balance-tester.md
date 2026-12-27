@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-27T23:44Z
 Needs: P03, P04, P05, P06, P07, P09
 Touches: src/**, test/**, tools/**, docs/BALANCE-LOG.md
 Model: Opus 5.6 · medium — cross-module judgement by fresh eyes; must not be a session that built any of it
