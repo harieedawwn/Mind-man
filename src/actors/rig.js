@@ -1,74 +1,85 @@
-// Shared human skeleton and clips. Every character is our own mesh skinned to this one rig.
+// The shared human skeleton: rest positions, and rigs with other proportions on the same bone names (turns are copied, lengths are not).
 import * as T from 'three';
-import pack from './anim.json';
-const bytes = Uint8Array.from(atob(pack.data), (c) => c.charCodeAt(0)),
-  i16 = new Int16Array(bytes.buffer),
-  NB = pack.bones.length;
-export const NAMES = pack.bones.map((b) => b.n),
-  ID = Object.fromEntries(NAMES.map((n, i) => [n, i]));
-const CAPE = 3; // three extra bones hang from the chest for capes: they lag behind the body
-export const restP = [],
-  restQ = [];
-pack.bones.forEach((b, i) => {
-  const q = new T.Quaternion(...b.q),
-    p = new T.Vector3(...b.t);
-  if (b.p < 0) {
-    restQ[i] = q;
-    restP[i] = p;
-  } else {
-    restQ[i] = restQ[b.p].clone().multiply(q);
-    restP[i] = p.applyQuaternion(restQ[b.p]).add(restP[b.p]);
-  }
-});
-export const J = Object.fromEntries(NAMES.map((n, i) => [n, restP[i]]));
-const capeRest = [0, 1, 2].map((i) => new T.Vector3(0, J.neck_01.y - 0.05 - i * 0.36, J.spine_03.z - 0.13));
-capeRest.forEach((p, i) => {
-  NAMES.push('cape' + i);
-  ID['cape' + i] = NB + i;
-  restP.push(p);
-  restQ.push(new T.Quaternion());
-});
-export function makeSkeleton() {
-  const bones = NAMES.map((n) => {
-    const b = new T.Bone();
-    b.name = n;
-    return b;
+import pack from './anim.json' with { type: 'json' };
+
+/** Lengths of the hanging cape of the guards; the hero brings his own cloth. */
+const CAPE = [0, 1, 2].map((i) => ({
+  name: 'cape' + i,
+  parent: i ? 'cape' + (i - 1) : 'spine_03',
+  at: (J) => [0, J.neck_01.y - 0.05 - i * 0.36, J.spine_03.z - 0.13],
+}));
+
+/** Which joint a bone points at. */
+export const CHILD = {
+  pelvis: 'spine_01',
+  spine_01: 'spine_02',
+  spine_02: 'spine_03',
+  spine_03: 'neck_01',
+  neck_01: 'head',
+  cape0: 'cape1',
+  cape1: 'cape2',
+};
+for (const s of ['_l', '_r']) {
+  Object.assign(CHILD, {
+    ['clavicle' + s]: 'upperarm' + s,
+    ['upperarm' + s]: 'lowerarm' + s,
+    ['lowerarm' + s]: 'hand' + s,
+    ['thigh' + s]: 'calf' + s,
+    ['calf' + s]: 'foot' + s,
+    ['foot' + s]: 'ball' + s,
+  });
+}
+
+/**
+ * hip: height of the pelvis in metres (else as recorded). size: { bone: factor on its distance from its parent }.
+ * extra: [{ name, parent or null, at(J): place in the rest pose, tilt: turn about x }], bones that no clip moves.
+ */
+export function makeRig({ hip = null, size = {}, extra = CAPE } = {}) {
+  const names = pack.bones.map((b) => b.n);
+  const id = Object.fromEntries(names.map((n, i) => [n, i]));
+  const restP = [];
+  const restQ = [];
+  const local = pack.bones.map((b) => {
+    const k = b.n === 'pelvis' && hip ? hip / b.t[2] : (size[b.n.replace(/_[lr]$/, '')] ?? 1);
+    return { q: new T.Quaternion(...b.q), p: new T.Vector3(...b.t).multiplyScalar(k) };
   });
   pack.bones.forEach((b, i) => {
-    bones[i].position.set(...b.t);
-    bones[i].quaternion.set(...b.q);
-    if (b.p >= 0) bones[b.p].add(bones[i]);
+    const { q, p } = local[i];
+    restQ[i] = b.p < 0 ? q.clone() : restQ[b.p].clone().multiply(q);
+    restP[i] = b.p < 0 ? p.clone() : p.clone().applyQuaternion(restQ[b.p]).add(restP[b.p]);
   });
-  for (let i = 0; i < CAPE; i++) {
-    const par = i ? NB + i - 1 : ID.spine_03,
-      iq = restQ[par].clone().invert();
-    bones[NB + i].position
-      .copy(restP[NB + i])
-      .sub(restP[par])
-      .applyQuaternion(iq);
-    bones[NB + i].quaternion.copy(iq);
-    bones[NB + i].userData.rest = iq;
-    bones[par].add(bones[NB + i]);
+  const J = Object.fromEntries(names.map((n, i) => [n, restP[i]]));
+  for (const e of extra) {
+    id[e.name] = names.length;
+    names.push(e.name);
+    restP.push(new T.Vector3(...e.at(J)));
+    restQ.push(new T.Quaternion().setFromEuler(new T.Euler(e.tilt || 0, 0, 0)));
+    J[e.name] = restP[id[e.name]];
   }
-  bones[0].updateMatrixWorld(true);
-  return new T.Skeleton(bones);
-}
-const clips = {};
-export function clip(name) {
-  if (clips[name]) return clips[name];
-  const c = pack.clips[name],
-    o = c.o / 2,
-    times = Float32Array.from({ length: c.n }, (_, i) => (i / (c.n - 1)) * c.d),
-    tracks = [];
-  for (let b = 1; b < NB; b++) {
-    const v = new Float32Array(c.n * 4);
-    for (let f = 0; f < c.n; f++) for (let k = 0; k < 4; k++) v[f * 4 + k] = i16[o + (f * NB + b) * 4 + k] / 32767;
-    tracks.push(new T.QuaternionKeyframeTrack(`${NAMES[b]}.quaternion`, times, v));
+  function skeleton() {
+    const bones = names.map((n) => Object.assign(new T.Bone(), { name: n }));
+    pack.bones.forEach((b, i) => {
+      bones[i].position.copy(local[i].p);
+      bones[i].quaternion.copy(local[i].q);
+      if (b.p >= 0) bones[b.p].add(bones[i]);
+    });
+    extra.forEach((e, k) => {
+      const i = pack.bones.length + k;
+      bones[i].position.copy(restP[i]);
+      bones[i].quaternion.copy(restQ[i]);
+      if (!e.parent) return;
+      const par = id[e.parent];
+      const back = restQ[par].clone().invert();
+      bones[i].position.sub(restP[par]).applyQuaternion(back);
+      bones[i].quaternion.premultiply(back);
+      bones[par].add(bones[i]);
+    });
+    for (const b of bones) if (!b.parent) b.updateMatrixWorld(true);
+    return new T.Skeleton(bones);
   }
-  const p = new Float32Array(c.n * 3),
-    po = o + c.n * NB * 4;
-  for (let i = 0; i < p.length; i++) p[i] = i16[po + i] / 8000;
-  tracks.push(new T.VectorKeyframeTrack('pelvis.position', times, p));
-  return (clips[name] = new T.AnimationClip(name, c.d, tracks));
+  return { names, id, J, restP, restQ, local, hipScale: hip ? hip / pack.bones[1].t[2] : 1, skeleton };
 }
-export const clipNames = () => Object.keys(pack.clips);
+
+/** The rig every guard wears. */
+export const HUMAN = makeRig();
+export const { id: ID, J, restP, restQ } = HUMAN;

@@ -1,0 +1,13 @@
+{
+  "//": "Key moments of the recorded clips, in seconds. contactL and contactR: the foot takes weight. Used by retime() and by gaits.",
+  "idle-a": {},
+  "walk-cautious": { "contactL": 0.2, "contactR": 1.1 },
+  "jog": { "contactL": 0.07, "contactR": 0.66 },
+  "run-anime": { "contactL": 0.08, "contactR": 0.44 },
+  "overhandthrow": { "gather": 0.25, "impact": 0.38, "settle": 0.62, "end": 1.25 },
+  "pick-up": { "start": 0.1, "gather": 0.5, "hold": 0.8, "lift": 1.3, "settle": 1.83 },
+  "hit-chest": { "impact": 0.05, "hold": 0.16, "settle": 0.37 },
+  "hit-knockback": { "impact": 0.08, "hold": 0.17 },
+  "tired-kneeling": {},
+  "two-handed-overhead-slam": { "gather": 0.47, "hold": 0.52, "impact": 0.86, "settle": 1.06, "end": 1.78 }
+}

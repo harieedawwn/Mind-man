@@ -23,7 +23,7 @@ export const guardPose = (part) => (a, q, dt) => {
   a.g.position.y = out.y;
   a.lean = lerp(a.lean, out.lean, dt * 9);
   a.end(dt);
-  if (a.lean) {
+  if (a.lean && a.layers.pose) {
     a.bone.spine_01.rotateX(a.lean * 0.6);
     a.bone.spine_02.rotateX(a.lean * 0.5);
     a.bone.neck_01.rotateX(-a.lean * 0.5);

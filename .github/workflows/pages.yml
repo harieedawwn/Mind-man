@@ -19,6 +19,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run unit
+      - run: node tools/clipcheck.mjs hero
       - run: npm run bots 1000 # each failure prints a replay code for ?dev&replay=
   page:
     runs-on: ubuntu-latest

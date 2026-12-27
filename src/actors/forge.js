@@ -1,54 +1,34 @@
 // Turns a short description (cross-sections along a path) into one skinned mesh with painted vertex colours.
 import * as T from 'three';
-import { J, ID, NAMES, restP } from './rig.js';
-const V = (p) => (p.isVector3 ? p : new T.Vector3(...p)),
-  CHILD = {
-    pelvis: 'spine_01',
-    spine_01: 'spine_02',
-    spine_02: 'spine_03',
-    spine_03: 'neck_01',
-    neck_01: 'head',
-    cape0: 'cape1',
-    cape1: 'cape2',
-  };
-for (const s of ['_l', '_r'])
-  Object.assign(CHILD, {
-    ['clavicle' + s]: 'upperarm' + s,
-    ['upperarm' + s]: 'lowerarm' + s,
-    ['lowerarm' + s]: 'hand' + s,
-    ['thigh' + s]: 'calf' + s,
-    ['calf' + s]: 'foot' + s,
-    ['foot' + s]: 'ball' + s,
-  });
-const seg = (n) => [
-  restP[ID[n]],
-  CHILD[n]
-    ? restP[ID[CHILD[n]]]
-    : n === 'head'
-      ? restP[ID.head].clone().add(new T.Vector3(0, 0.2, 0))
-      : n === 'cape2'
-        ? restP[ID.cape2].clone().add(new T.Vector3(0, -0.4, 0))
-        : restP[ID[n]].clone().add(new T.Vector3(0, -0.02, 0)),
-];
+import { CHILD, HUMAN, J } from './rig.js';
+const V = (p) => (p.isVector3 ? p : new T.Vector3(...p));
+const END = { head: 0.2, cape2: -0.4 }; // bones without a joint after them: how far they reach
+/** The two ends of a bone in the rest pose. */
+const seg = ({ J: at }, n) => [at[n], at[CHILD[n]] || at[n].clone().add(new T.Vector3(0, END[n] || -0.02, 0))];
 const line = new T.Line3(),
   tmp = new T.Vector3();
 export class Forge {
-  constructor() {
+  constructor(rig = HUMAN) {
+    this.rig = rig;
     this.p = [];
     this.c = [];
     this.s = [];
     this.i = [];
     this.si = [];
     this.sw = [];
+    this.group = []; // per vertex: normals are shared between vertices of one group at one place (undefined: only its own)
+    this.bare = []; // triangles without a contour: [from, to) in the index
   }
+  /** bones: a name, a list of names (nearest wins), or [[name, weight], ...] */
   weight(p, bones) {
-    if (typeof bones === 'string') return [[ID[bones], 1]];
+    if (typeof bones === 'string') return [[this.rig.id[bones], 1]];
+    if (Array.isArray(bones[0])) return bones.map(([n, w]) => [this.rig.id[n], w]);
     const w = bones
       .map((n) => {
-        const [a, b] = seg(n);
+        const [a, b] = seg(this.rig, n);
         line.set(a, b);
         line.closestPointToPoint(p, true, tmp);
-        return [ID[n], 1 / (tmp.distanceToSquared(p) + 0.0004) ** 2];
+        return [this.rig.id[n], 1 / (tmp.distanceToSquared(p) + 0.0004) ** 2];
       })
       .sort((a, b) => b[1] - a[1])
       .slice(0, 4);
@@ -221,21 +201,94 @@ export class Forge {
     ]);
     return this;
   }
+  /**
+   * A net of points, one colour per cell. at[j][k]: Vector3. c(j, k): colour. bones: as in weight(), or a function of (j, k, point).
+   * o: { loop: last column joins the first, flip, flat: every facet its own tone, bare: no contour, s: surface }
+   */
+  net(at, c, bones, o = {}) {
+    const start = this.i.length;
+    const first = this.p.length / 3;
+    const cols = at[0].length;
+    const tag = o.flat ? null : o.group || {};
+    for (let j = 0; j < at.length - 1; j++) {
+      for (let k = 0; k < (o.loop ? cols : cols - 1); k++) {
+        const col = new T.Color(c(j, k));
+        const corner = (J1, K1) => {
+          const p = at[J1][K1 % cols];
+          return this.vert(p, col, o.s || [0, 0.95, 0], typeof bones === 'function' ? bones(J1, K1 % cols, p) : bones);
+        };
+        const [a, b, d, e] = [corner(j, k), corner(j, k + 1), corner(j + 1, k), corner(j + 1, k + 1)];
+        if (o.flip) this.i.push(a, b, d, b, e, d);
+        else this.i.push(a, d, b, b, d, e);
+      }
+    }
+    for (let v = first; v < this.p.length / 3; v++) this.group[v] = tag || { cell: v >> 2 };
+    if (o.flat) for (let v = first; v < this.p.length / 3; v++) this.group[v] = this.group[v - ((v - first) % 4)];
+    if (o.bare) this.bare.push([start, this.i.length]);
+    return this;
+  }
+  /** Runs make(), whose shapes get no contour. */
+  uncontoured(make) {
+    const start = this.i.length;
+    make();
+    this.bare.push([start, this.i.length]);
+    return this;
+  }
+  /** Area-weighted normals, joined over vertices for which key(v) is equal. */
+  normals(index, key) {
+    const sums = new Map();
+    const at = (v) => new T.Vector3().fromArray(this.p, v * 3);
+    const keys = [];
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = [index[i], index[i + 1], index[i + 2]];
+      const n = at(b)
+        .sub(at(a))
+        .cross(at(c).sub(at(a)));
+      for (const v of [a, b, c]) {
+        keys[v] ??= key(v);
+        if (!sums.has(keys[v])) sums.set(keys[v], new T.Vector3());
+        sums.get(keys[v]).add(n);
+      }
+    }
+    const out = new Float32Array(this.p.length);
+    const none = new T.Vector3(0, 1, 0);
+    for (let v = 0; v < out.length / 3; v++)
+      (sums.get(keys[v]) || none)
+        .clone()
+        .normalize()
+        .toArray(out, v * 3);
+    return out;
+  }
   build() {
     const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3));
-    g.setIndex(this.i);
-    g.computeVertexNormals();
-    const n = g.attributes.normal;
-    for (let k = 0; k < n.count; k++) {
-      const f = 0.62 + 0.38 * Math.min(1, n.getY(k) * 0.5 + 0.75);
+    const groups = new Map();
+    const spot = (v) => [0, 1, 2].map((k) => Math.round(this.p[v * 3 + k] * 1e4)).join();
+    const numberOf = (tag) => groups.get(tag) ?? groups.set(tag, groups.size).get(tag);
+    const own = (v) => (this.group[v] ? `${numberOf(this.group[v])}:${spot(v)}` : v);
+    const normal = this.normals(this.i, own);
+    for (let k = 0; k < normal.length / 3; k++) {
+      const f = 0.62 + 0.38 * Math.min(1, normal[k * 3 + 1] * 0.5 + 0.75);
       for (let j = 0; j < 3; j++) this.c[k * 3 + j] *= f;
     } // sky occlusion, painted in
-    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
-    g.setAttribute('surf', new T.Float32BufferAttribute(this.s, 3));
-    g.setAttribute('skinIndex', new T.Uint16BufferAttribute(this.si, 4));
-    g.setAttribute('skinWeight', new T.Float32BufferAttribute(this.sw, 4));
+    const put = (to, name, list, n, Kind = T.Float32BufferAttribute) => to.setAttribute(name, new Kind(list, n));
+    put(g, 'position', this.p, 3);
+    put(g, 'normal', normal, 3);
+    put(g, 'color', this.c, 3);
+    put(g, 'surf', this.s, 3);
+    put(g, 'skinIndex', this.si, 4, T.Uint16BufferAttribute);
+    put(g, 'skinWeight', this.sw, 4);
+    g.setIndex(this.i);
+    if (this.group.length) g.userData.contour = this.contour(g, spot);
     return g;
+  }
+  /** The same vertices for the contour pass: normals joined everywhere, so the dark line has no cracks at hard edges. */
+  contour(g, spot) {
+    const index = this.i.filter((_, i) => !this.bare.some(([from, to]) => i >= from && i < to));
+    const line = new T.BufferGeometry();
+    for (const name of ['position', 'color', 'surf', 'skinIndex', 'skinWeight']) line.setAttribute(name, g.attributes[name]);
+    line.setAttribute('normal', new T.Float32BufferAttribute(this.normals(index, spot), 3));
+    line.setIndex(index);
+    return line;
   }
 }
 export { J, V };

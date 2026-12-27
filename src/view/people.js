@@ -1,14 +1,50 @@
 // Everyone on screen: makes an Actor for each body in the snapshot, poses it, lights it by the torches near it.
+import * as T from 'three';
 import { Actor } from '../actors/actor.js';
 import { ACTORS, actorFor } from '../actors/index.js';
-import { clip } from '../actors/rig.js';
+import { clipLength } from '../actors/mix.js';
+import { Player } from '../actors/player.js';
+import { CEL } from './palette.js';
 import { clamp } from './curves.js';
 import { bodyPaint } from './paint.js';
+const ATTACKS = ['lock', 'commit', 'fire'];
+const STARE = 0.9; // seconds his eyes stay wide after someone goes for him
+
+/** The job is done: he stands in the way out with the great chest. */
+const atExit = ({ exit }, { p, exit: open }) =>
+  !!(open && exit?.w) && p.x > exit.x && p.x < exit.x + exit.w && p.y > exit.y && p.y < exit.y + exit.h;
+
+/** What the hero's body should know and the rules do not say: his load, what he just took, who is after him, the way out. */
+function makeNotice(level) {
+  let left = null; // value of the chests still standing
+  let most = 0;
+  let busy = false;
+  let since = 9;
+  return (S, dt) => {
+    const now = S.loot.reduce((sum, c) => sum + (c.v || 0), 0);
+    most = Math.max(most, now);
+    const took = left !== null && now < left;
+    left = now;
+    const attacked = S.guards.some((q) => q.room === S.room && ATTACKS.includes(q.st));
+    since = attacked && !busy ? 0 : since + dt;
+    busy = attacked;
+    const { p } = S;
+    const alarm = S.aim?.length ? 'aim' : since < STARE ? 'seen' : attacked ? 'busy' : null;
+    return { ...p, bag: p.bag ?? most - now, took, alarm, relief: atExit(level, S) };
+  };
+}
+
+/** setpieces.js hangs the great chest on `bone.spine_03`: for the thief that is the top of his bag. */
+const carrier = (a) => ({ bone: { spine_03: a.decor } });
 
 export function makePeople(scene, level, lightAt) {
   const cast = new Map();
   const L = [0, 0, 0, 0];
+  const notice = makeNotice(level);
   let guest = null; // the dev page's character viewer
+  let player = null;
+  let bones = null; // drawn skeleton and collision circle, dev page only
+  let circle = null;
   function actor(key, id) {
     const def = actorFor(id);
     let a = cast.get(key);
@@ -45,24 +81,52 @@ export function makePeople(scene, level, lightAt) {
     if (q.hurt < 0.12) a.g.position.x += Math.sin(clock * 90) * 0.05;
     if (dt) a.def.aura?.(q, clock, puff);
   }
+  /** The motion bench. guest: { id, take or clip or state, ang, speed, at: seconds or null to run, layers, skeleton, radius } */
   function show(p, dt, clock) {
     for (const a of cast.values()) a.g.visible = false;
     const a = actor('guest', guest.id);
-    a.loop += dt;
     a.g.visible = true;
-    if (guest.clip) {
-      a.only(guest.clip, (clock * guest.speed) % clip(guest.clip).duration, 12);
+    Object.assign(a.layers, guest.layers);
+    const played = a.def.takes && (guest.take || guest.clip);
+    if (played) {
+      const what = { take: guest.clip ? null : guest.take, clip: guest.clip, ang: guest.ang, bag: guest.bag, eyes: guest.eyes };
+      const key = JSON.stringify([guest.id, what]);
+      if (player?.key !== key || player.a !== a) player = Object.assign(new Player(a, what), { key, t: 0 });
+      player.t = guest.at === null ? (player.t + dt * guest.speed) % player.length : guest.at * player.length;
+      player.seek(player.t);
+      a.g.position.set(p.x, 0, p.y); // he runs on the spot, his feet slide back under him
+    } else if (guest.clip) {
+      const long = clipLength(guest.clip);
+      a.only(guest.clip, guest.at === null ? (clock * guest.speed) % long : guest.at * long, 12);
       a.place(p.x, p.y, guest.ang, dt);
       a.end(dt);
-    } else if (guest.id === 'hero') a.def.pose(a, { ...p, ang: guest.ang }, dt, 0);
-    else a.def.pose(a, { ...guest.state, x: p.x, y: p.y, tx: p.x, ty: p.y, ang: guest.ang, v: 0, walk: 0 }, dt);
+    } else a.def.pose(a, { ...guest.state, x: p.x, y: p.y, tx: p.x, ty: p.y, ang: guest.ang, v: 0, walk: 0 }, dt);
     light(a, p.x, p.y);
+    inside(a, guest);
+  }
+  /** Skeleton and collision circle of the character on the bench. */
+  function inside(a, { skeleton, radius }) {
+    if (bones?.root !== a.g) {
+      if (bones) scene.remove(bones);
+      scene.add((bones = new T.SkeletonHelper(a.g)));
+      bones.material.depthTest = false;
+    }
+    if (!circle) {
+      const ring = new T.EllipseCurve(0, 0, 1, 1).getPoints(40).map((q) => new T.Vector3(q.x, 0, q.y));
+      circle = new T.LineLoop(new T.BufferGeometry().setFromPoints(ring), new T.LineBasicMaterial({ color: CEL.loot, depthTest: false }));
+      scene.add(circle);
+    }
+    bones.visible = !!skeleton;
+    circle.visible = !!radius;
+    circle.scale.setScalar(radius || 1);
+    circle.position.set(a.g.position.x, 0.03, a.g.position.z);
   }
   return {
     ids: () => Object.keys(ACTORS),
-    /** { id, clip or null, ang, speed, state: { st, p } } or null for normal play */
+    out: (S) => atExit(level, S),
+    /** What show() takes, or null for normal play. */
     set guest(v) {
-      if (!v && cast.has('guest')) cast.get('guest').g.visible = false;
+      if (!v) for (const o of [cast.get('guest')?.g, bones, circle]) if (o) o.visible = false;
       guest = v;
     },
     get guest() {
@@ -73,13 +137,13 @@ export function makePeople(scene, level, lightAt) {
       hero(S.p, 0, 0, 0);
       for (const q of S.guards) guard(q, 0, 0, null);
     },
-    /** near(q): worth drawing. Returns the hero's actor, so his bag can hang on it. */
+    /** near(q): worth drawing. Returns what the great chest hangs on. */
     draw(S, { dt, heroDt, dead, clock, near, puff }) {
       if (guest) {
         show(S.p, heroDt, clock);
-        return cast.get('hero');
+        return carrier(cast.get('hero'));
       }
-      const a = hero(S.p, heroDt, dead, clock);
+      const a = hero(notice(S, dt), heroDt, dead, clock);
       const seen = new Set(['hero']);
       for (const q of S.guards) {
         if (!near(q)) continue;
@@ -87,7 +151,7 @@ export function makePeople(scene, level, lightAt) {
         guard(q, dt, clock, puff);
       }
       for (const [key, o] of cast) if (!seen.has(key)) o.g.visible = false;
-      return a;
+      return carrier(a);
     },
   };
 }

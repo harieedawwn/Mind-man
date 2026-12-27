@@ -1,7 +1,8 @@
-// One character on screen: skeleton, mesh, contour, and a mixer whose clips are scrubbed by hand (see each motion.js).
+// One character on screen: skeleton, meshes, contours, and recorded clips scrubbed by hand (see each motion.js).
 import * as T from 'three';
 import { clamp, lerp } from './ease.js';
-import { makeSkeleton, clip } from './rig.js';
+import { HUMAN } from './rig.js';
+import { blendInto, clipLength } from './mix.js';
 const geometries = {};
 const q1 = new T.Quaternion();
 const q2 = new T.Quaternion();
@@ -14,16 +15,17 @@ export class Actor {
   constructor(def, paint) {
     this.def = def;
     this.g = new T.Group();
-    this.sk = makeSkeleton();
-    this.g.add(this.sk.bones[0]);
-    const geo = (geometries[def.id] ||= def.shape());
+    this.rig = def.rig || HUMAN;
+    this.sk = this.rig.skeleton();
+    for (const b of this.sk.bones) if (!b.parent) this.g.add(b);
     this.mat = paint.body();
-    this.mesh = this.skin(geo, this.mat);
-    this.mesh.castShadow = true;
-    this.skin(geo, paint.line);
+    for (const geo of [(geometries[def.id] ||= def.shape())].flat()) {
+      this.skin(geo, this.mat).castShadow = true;
+      this.skin(geo.userData.contour || geo, paint.line);
+    }
     this.bone = Object.fromEntries(this.sk.bones.map((b) => [b.name, b]));
     this.g.scale.setScalar(def.scale);
-    this.mixer = new T.AnimationMixer(this.g);
+    this.layers = { pose: true, springs: true, feet: true, look: true, cloth: true }; // the motion bench switches them off
     this.acts = {};
     this.facing = null;
     this.turn = 0;
@@ -44,14 +46,9 @@ export class Actor {
 
   /** Ask for a clip at a time with a weight; call between begin and end. rate: how fast the weight arrives. */
   want(name, time, weight = 1, rate = 9) {
-    let a = this.acts[name];
-    if (!a) {
-      const c = clip(name);
-      a = this.acts[name] = { act: this.mixer.clipAction(c), d: c.duration, w: 0, t: 0, to: 0, r: 9 };
-      a.act.play();
-    }
+    const a = (this.acts[name] ||= { name, w: 0, t: 0, to: 0, r: 9 });
     a.to = weight;
-    a.t = clamp(time, 0, a.d - 1e-3);
+    a.t = time;
     a.r = rate;
   }
   /** Only this clip: everything else fades out. */
@@ -60,32 +57,23 @@ export class Actor {
     this.want(name, time, 1, rate);
   }
   loopT(name, speed = 1) {
-    return (this.loop * speed) % clip(name).duration;
+    return (this.loop * speed) % clipLength(name);
   }
   /** Position in a walking clip for a distance walked, so feet do not slide. */
   strideT(name, walked, stride) {
-    return ((((walked / stride) % 1) + 1) % 1) * clip(name).duration;
+    return ((((walked / stride) % 1) + 1) % 1) * clipLength(name);
   }
   begin() {
     for (const k in this.acts) this.acts[k].to = 0;
   }
   end(dt) {
-    let sum = 0;
-    for (const k in this.acts) {
-      const a = this.acts[k];
+    const list = Object.values(this.acts);
+    for (const a of list) {
       a.w += (a.to - a.w) * (this.posed ? 1 - Math.exp(-dt * a.r) : 1);
       if (a.w < 0.004 && !a.to) a.w = 0;
-      sum += a.w;
     }
     this.posed = true;
-    for (const k in this.acts) {
-      const a = this.acts[k];
-      a.act.enabled = a.w > 0;
-      if (a.w <= 0) continue;
-      a.act.setEffectiveWeight(a.w / sum);
-      a.act.time = a.t;
-    }
-    this.mixer.update(0);
+    blendInto(this.sk.bones, list, this.rig.hipScale);
   }
   place(x, y, ang, dt) {
     const ry = Math.PI / 2 - ang;
@@ -98,6 +86,7 @@ export class Actor {
 
   /** Capes lag the body: a spring chain that hangs by gravity and swings with speed and turns. */
   cape(dt, speed) {
+    if (!this.layers.cloth) return;
     const b = [this.bone.cape0, this.bone.cape1, this.bone.cape2];
     const n = Math.max(1, Math.ceil(dt * 120));
     const h = dt / n;

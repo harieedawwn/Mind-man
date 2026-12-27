@@ -79,7 +79,7 @@ export function makeView(level) {
     sunAt(target.x, target.z);
     const near = (o) => Math.abs(o.x - target.x) < half * 3;
     const nearBody = (q) => Math.hypot(q.x - target.x, q.y - target.z) <= half * 2.6 + 4;
-    const heroDt = people.guest ? dt : passed || (dead ? dt : 0);
+    const heroDt = people.guest ? dt : passed || (dead || people.out(S) ? dt : 0);
     if (people.guest) clock += dt - passed;
     const hero = people.draw(S, { dt: passed, heroDt, dead, clock, near: nearBody, puff: kit.puff });
     setpieces.draw(S, clock, near, hero);
