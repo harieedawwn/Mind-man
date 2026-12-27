@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-27T15:40Z
 Needs: none
 Touches: src/actors/**, src/dev/look.js, src/view/palette.js, src/view/masonry.js, src/view/people.js, tools/bake-anim.py, tools/clipcheck*, test/actors/**, docs/ref/**
 Model: Opus 5.6 · medium — the character everyone looks at all game; feel and first look
