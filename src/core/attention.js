@@ -7,7 +7,7 @@ import { alarm, freshMind, moods, react, reactions } from './mood.js';
 import { placeSafe } from './move.js';
 import { GUARDS } from './registry.js';
 import { gather, sense, wits } from './senses.js';
-const FAR = 26; // a calm guard further away than this stands still in time
+const FAR = 16; // a calm guard further away than this stands still in time
 const NEAR = 1.2; // on his way home he only minds what is this close
 
 /** Once per slice of time, before the first guard. */
