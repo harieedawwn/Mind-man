@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-27T14:54Z
 Needs: none
 Touches: src/**, test/**, tools/**, scripts/**, build.mjs, package.json, package-lock.json, .github/**, README.md, docs/CODEMAP.md
 Model: Opus 5.6 · medium — decides the shape every later session works in; mistakes here are paid many times
