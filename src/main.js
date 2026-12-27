@@ -99,8 +99,7 @@ function frame(dt) {
   const { g } = game;
   const events = game.advance(dt, { read: input.read, waiting: () => input.waiting, aim: input.aiming });
   if (g.state !== 'play') input.cancelAim();
-  for (const e of events) audio.event(e, g.p);
-  audio.slow(g.focusOn);
+  audio.hear(events, g);
   story.events(events);
   if (!replay) view.events(events);
   if (g.state === 'dead') deadFor += dt;
@@ -123,7 +122,7 @@ function loop(now) {
 }
 
 function setMute(on) {
-  audio.muted = on;
+  audio.mute(on);
   save.set({ mute: on });
   $('mute').setAttribute('aria-pressed', on);
 }
@@ -172,5 +171,10 @@ function start() {
   if (query.has('dev')) dev = startDev({ game, view, input, audio, fresh, copyReport, problem });
   $('load').hidden = true;
   requestAnimationFrame(loop);
+  setTimeout(audio.load, 400); // after the first picture
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('button');
+    if (b && !b.closest('#tools')) audio.ui(b.id === 'main' ? 'confirm' : 'press');
+  });
 }
 requestAnimationFrame(() => setTimeout(start, 20)); // lets the loading words appear first

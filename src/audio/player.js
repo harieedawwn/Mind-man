@@ -1,129 +1,117 @@
-// Plays cues and music through buses (sfx, music, ui into master). No sound is made here; missing files stay silent.
-import { MUSIC, cueFor, cues } from './cues.js';
-const OPEN = 18000; // Hz: the room as it is
-const UNDER_WATER = 480; // Hz: the room during Focus
-const NEAR = 9; // metres at which a sound has half its power
-const REPEAT = 0.05; // seconds before the same cue may start again
-const FADE = 1.2;
+// The sound of the game as the page uses it: loads after the first picture, starts with the first touch, listens to the events of the rules.
+import { UI_CUES, cueFor, cues } from './cues.js';
+import { BUSES, makeGraph } from './graph.js';
+import { makeMixer, uiOrder } from './mixer.js';
+import { makeMusic, musicFor } from './music.js';
+import { sight } from '../core/senses.js';
+const RATE = 44100;
+
+/** Decodes without an open sound device, so it can happen before the first touch and never during a fight. */
+export async function decode(file) {
+  const answer = await fetch(file);
+  if (!answer.ok) throw new Error(`${file}: ${answer.status}`);
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  return new Offline(2, 1, RATE).decodeAudioData(await answer.arrayBuffer());
+}
+export async function loadSounds(folder = 'sfx') {
+  const [quarry, room] = await Promise.all([decode(`${folder}/quarry.mp3`), decode(`${folder}/room.mp3`)]);
+  return { quarry, room };
+}
 
 export function makeAudio() {
   let ctx = null;
-  let bus = null;
-  let room = null; // filter on everything that happens in the room
+  let graph = null;
+  let sounds = null;
+  const mixer = makeMixer();
+  let music = null;
   let muted = false;
   let slowed = false;
-  let song = null; // { state, gain, source }
-  const buffers = {};
-  const last = {};
-  const take = {};
+  let song = '';
+  let loading = null;
+  const volumes = Object.fromEntries(BUSES.map((b) => [b, 1]));
 
-  async function load(file) {
-    const answer = await fetch(file);
-    if (answer.ok) buffers[file] = await ctx.decodeAudioData(await answer.arrayBuffer());
+  const levelOf = (name) => (name === 'master' && muted ? 0 : volumes[name]);
+  function applyVolume(name) {
+    graph?.bus[name].gain.setTargetAtTime(levelOf(name), ctx.currentTime, 0.02);
   }
-  function open() {
-    const Context = window.AudioContext || window.webkitAudioContext;
-    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: play with the side switch on silent
-    ctx = new Context({ latencyHint: 'interactive' });
-    const gain = (to) => {
-      const g = ctx.createGain();
-      g.connect(to);
-      return g;
-    };
-    const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -10;
-    limiter.ratio.value = 6;
-    limiter.connect(ctx.destination);
-    const master = gain(limiter);
-    bus = { master, sfx: gain(master), ui: gain(master), music: gain(master) };
-    master.gain.value = muted ? 0 : 0.9;
-    room = ctx.createBiquadFilter();
-    room.type = 'lowpass';
-    room.frequency.value = OPEN;
-    room.connect(bus.sfx);
-    for (const file of Object.values(cues()).flatMap((c) => c.files)) load(`sfx/${file}`).catch(() => {});
+  /** Needs both the first touch and the files, whichever comes last. */
+  function connect() {
+    if (!ctx || !sounds || graph) return;
+    graph = makeGraph(ctx, sounds);
+    music = makeMusic(ctx, graph.songs, decode);
+    for (const name of BUSES) graph.bus[name].gain.value = levelOf(name);
   }
-  function duck(amount) {
-    const t = ctx.currentTime;
-    bus.music.gain.cancelScheduledValues(t);
-    bus.music.gain.setTargetAtTime(1 - amount, t, 0.02);
-    bus.music.gain.setTargetAtTime(1, t + 0.35, 0.4);
-  }
-  function play(cue, dx = 0, distance = 0) {
-    const ready = ctx ? cue.files.filter((f) => buffers[`sfx/${f}`]) : [];
-    if (!ready.length || muted || ctx.currentTime - (last[cue.id] ?? -1) < REPEAT) return false;
-    last[cue.id] = ctx.currentTime;
-    take[cue.id] = ((take[cue.id] ?? -1) + 1) % ready.length;
-    const source = ctx.createBufferSource();
-    const level = ctx.createGain();
-    const side = ctx.createStereoPanner();
-    source.buffer = buffers[`sfx/${ready[take[cue.id]]}`];
-    level.gain.value = cue.gain / (1 + (distance / NEAR) ** 2);
-    side.pan.value = Math.max(-0.7, Math.min(0.7, dx / 12));
-    source.connect(level).connect(side).connect(room);
-    source.start();
-    if (cue.duck) duck(cue.duck);
-    return true;
-  }
+  const running = () => graph && ctx.state === 'running';
+  const play = (e, from) => running() && graph.run(mixer.hear(e, from, ctx.currentTime));
+
   document.addEventListener('visibilitychange', () => {
     if (ctx) document.hidden ? ctx.suspend() : ctx.resume();
   });
-
   return {
+    /** Call once the first picture is on the screen. Without files the game stays silent and goes on. */
+    load() {
+      if (location.protocol === 'file:') return null; // a page opened from disk may not fetch
+      loading ??= loadSounds()
+        .then((s) => {
+          sounds = s;
+          connect();
+        })
+        .catch(() => {});
+      return loading;
+    },
     /** Browsers allow sound only after a touch or a key: call it from both. */
     unlock() {
       try {
-        if (!ctx) open();
-        else if (ctx.state !== 'running') ctx.resume();
+        if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: play with the side switch on silent
+        ctx ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+        if (ctx.state !== 'running') ctx.resume();
+        connect();
       } catch {
         ctx = null; // no sound on this device; the game goes on
       }
     },
-    /** One event from the rules, heard from where the hero stands. */
-    event(e, hero) {
-      const cue = cueFor(e);
-      if (cue) play(cue, e.x - hero.x, Math.hypot(e.x - hero.x, e.y - hero.y));
+    /** Once per frame: what happened, heard from where the hero stands. */
+    hear(events, g) {
+      if (!running()) return;
+      const { p } = g;
+      for (const e of events) {
+        const cue = cueFor(e);
+        if (!cue?.sound && !cue?.climb) continue;
+        const wall = !cue.near && !sight(g, e.x, e.y, p.x, p.y);
+        play(e, { dx: e.x - p.x, dy: e.y - p.y, wall, slow: g.focusOn });
+      }
+      if (slowed !== g.focusOn) graph.slow((slowed = g.focusOn), ctx.currentTime);
+      const state = musicFor(g);
+      if (state !== song) music((song = state));
     },
-    /** By id, for the dev page. Returns false when there is nothing to hear. */
-    cue: (id) => play(cues()[id]),
-    slow(on) {
-      if (!ctx || slowed === on) return;
-      slowed = on;
-      room.frequency.cancelScheduledValues(ctx.currentTime);
-      room.frequency.setTargetAtTime(on ? UNDER_WATER : OPEN, ctx.currentTime, on ? 0.05 : 0.16);
+    /** 'press' or 'confirm'. */
+    ui(id) {
+      if (running()) graph.run([uiOrder(UI_CUES[id], ctx.currentTime)]);
+    },
+    /** By cue id, for the dev page. Returns false when there is nothing to hear. */
+    cue(id) {
+      const cue = cues()[id];
+      if (cue.why || !running()) return false;
+      const [k, a, b] = id.split('.');
+      const e = k === 'mood' ? { k, mood: a, type: b, id: 0 } : { k, type: a, id: 0 };
+      play(e, { dx: 0, dy: 0, wall: false, slow: false });
+      return true;
+    },
+    /** bus: master, sfx, ui or music. v: 0 to 1. May be called before any sound is loaded. */
+    setVolume(bus, v) {
+      if (!(bus in volumes)) throw new Error(`unknown bus ${bus}`);
+      volumes[bus] = Math.max(0, Math.min(1, v));
+      applyVolume(bus);
+    },
+    mute(on) {
+      muted = on;
+      applyVolume('master');
     },
     get muted() {
       return muted;
     },
-    set muted(v) {
-      muted = v;
-      if (ctx) bus.master.gain.setTargetAtTime(v ? 0 : 0.9, ctx.currentTime, 0.02);
-    },
-    volume(name, v) {
-      if (ctx) bus[name].gain.setTargetAtTime(v, ctx.currentTime, 0.02);
-    },
-    /** Crossfades to a state's music, or to silence where there is none. */
-    async music(state) {
-      if (!(state in MUSIC)) throw new Error(`unknown music state ${state}`);
-      if (!ctx || song?.state === state) return;
-      const old = song;
-      const now = { state, gain: ctx.createGain(), source: null };
-      song = now;
-      if (old) {
-        old.gain.gain.setTargetAtTime(0, ctx.currentTime, FADE / 3);
-        old.source?.stop(ctx.currentTime + FADE * 2);
-      }
-      if (!MUSIC[state]) return;
-      const file = `music/${MUSIC[state]}`;
-      if (!buffers[file]) await load(file).catch(() => {});
-      if (song !== now || !buffers[file]) return;
-      now.source = ctx.createBufferSource();
-      now.source.buffer = buffers[file];
-      now.source.loop = true;
-      now.gain.gain.value = 0;
-      now.gain.gain.setTargetAtTime(1, ctx.currentTime, FADE / 3);
-      now.source.connect(now.gain).connect(bus.music);
-      now.source.start();
+    set muted(on) {
+      this.mute(on);
     },
   };
 }

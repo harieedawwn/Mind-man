@@ -58,7 +58,7 @@ export function startDev(app) {
     view.effects.play(f, { ...at, ...sample });
   }
   const sounds = Object.values(cues()).map((c) =>
-    button(c.id, () => say(audio.cue(c.id) ? `Playing ${c.id}` : `${c.id}: silent, ${c.files.length} files`)),
+    button(c.id, () => say(audio.cue(c.id) ? `Playing ${c.id}` : `${c.id}: silent, ${c.why || 'sound is not running yet'}`)),
   );
   const body = element(
     'div',

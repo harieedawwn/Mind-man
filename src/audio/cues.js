@@ -1,25 +1,73 @@
-// Registry of sound cues: which event plays which recordings. A cue without files is silence, on purpose, until good sounds exist.
-// Shape: { id, on: event or event.type, files: [takes in assets/sfx/], gain, duck }. Repeats walk through the takes; pitch is never random.
-// An event looks for "strike.ram" first, then for "strike".
-import { EVENTS } from '../core/events.js';
+// The cue table: what every event of the rules sounds like, or why it is silent on purpose. Data only; mixer.js decides, graph.js plays.
+// An event looks for the narrowest name first: "mood.furious.ram", "mood.furious", "strike.ram", then "strike".
+// sound: name in sounds.json (built by lab/sound/make.py). Repeats walk through its takes; pitch is never random.
+// gap: seconds before the same cue may sound again.
+// rank: who wins when too much is loud. duck: how far everything that is not danger steps back, for how long.
 import { GUARDS } from '../core/registry.js';
-const PER_GUARD = ['windup', 'commit', 'strike'];
-/** What is known about a cue so far, by id: files, gain, duck (how far music steps back). */
-const KNOWN = {
-  seal: { duck: 0.5 },
-  crash: { duck: 0.5 },
-  hurt: { duck: 0.5 },
+
+/** Danger to the hero starts here: these cues are never ducked. */
+export const DANGER = 7;
+/** Steps of a climb, in semitones above the first. One key for the whole game. */
+export const CLIMB = [0, 2, 5, 7, 9, 12];
+
+const EVENT_CUES = {
+  step: { sound: 'step', rank: 0 },
+  hurt: { sound: 'hurt', rank: 9, near: true, duck: [0.4, 0.45], resets: true },
+  dead: { sound: 'dead', rank: 10, near: true, duck: [0.12, 1.8], hushes: true, resets: true },
+  graze: { sound: 'graze', rank: 3, near: true },
+  focus: { sound: 'slowin', rank: 3, near: true, free: true, stops: ['unfocus'] },
+  unfocus: { sound: 'slowout', rank: 3, near: true, free: true, stops: ['focus'] },
+  swap: { sound: 'swap', rank: 4 },
+  barrier: { sound: 'barrier', rank: 4 },
+  plant: { sound: 'plant', rank: 3 },
+  recall: { sound: 'recall', rank: 4 },
+  wake: { sound: 'wake', rank: 1 },
+  hoof: { sound: 'hoof', rank: 7, moves: 'strike' },
+  crash: { sound: 'crash', rank: 7, ends: 'strike', duck: [0.6, 0.3] },
+  break: { sound: 'break', rank: 5, stops: ['windup', 'commit', 'strike'], climb: 'trick' },
+  seal: { sound: 'seal', rank: 5, climb: 'trick' },
+  door: { sound: 'door', rank: 2, delay: 0.25 },
+  loot: { rank: 3, climb: 'chest' },
+  prize: { sound: 'prize', rank: 6 },
+  shut: { sound: 'shut', rank: 6, gap: 4 },
+  signal: { sound: 'signal', rank: 2, delay: 0.45 },
+  felled: { sound: 'felled', rank: 6 },
+  out: { sound: 'out', rank: 6, near: true, resets: true },
+  room: { why: 'a new room is told by its guards and by the wall that shuts; a sound at every doorway would mean nothing after a minute' },
+  'mood.calm': { why: 'nothing is about to happen, and the quiet says so' },
+  'mood.curious': { why: 'notice and lose already said it in the same moment' },
+  'mood.hunting': { why: 'spot already said it; cooling down from anger is no news' },
+};
+/** One of these per guard: stone slab (Headsman), hooves on gravel (Ram), sand (Shade), pebbles (Lodestar). */
+const GUARD_CUES = {
+  notice: { sound: 'notice', rank: 2 },
+  spot: { sound: 'spot', rank: 6 },
+  lose: { sound: 'lose', rank: 1 },
+  'mood.furious': { sound: 'temper', rank: 6, delay: 0.3 },
+  'mood.shaken': { sound: 'temper', rank: 4, delay: 0.3 },
+  windup: { sound: 'windup', rank: 7, duck: [0.75, 0.8] },
+  commit: { sound: 'commit', rank: 8, stops: ['windup'], duck: [0.5, 0.5] },
+  strike: { sound: 'strike', rank: 8, stops: ['windup', 'commit'], duck: [0.6, 0.35] },
+};
+/** The Shade strikes where the hero is, not where it sank: its crack is heard under his feet. */
+const OWN = { 'commit.shade': { near: true } };
+export const UI_CUES = {
+  press: { id: 'press', sound: 'press' },
+  confirm: { id: 'confirm', sound: 'confirm' },
 };
 let table = null;
 
-/** All cues, one per event, or one per guard for the parts of an attack. Made on first use, when the guards are registered. */
+/** All cues by id. Made on first use, when the guards are registered. */
 export function cues() {
   if (table) return table;
-  const ids = Object.keys(EVENTS).flatMap((k) => (PER_GUARD.includes(k) ? Object.keys(GUARDS).map((id) => `${k}.${id}`) : [k]));
-  table = Object.fromEntries(ids.map((id) => [id, { id, on: id, files: [], gain: 1, duck: 0, ...KNOWN[id] }]));
+  table = {};
+  for (const [id, c] of Object.entries(EVENT_CUES)) table[id] = { id, ...c };
+  for (const [k, c] of Object.entries(GUARD_CUES))
+    for (const type of Object.keys(GUARDS))
+      table[`${k}.${type}`] = { id: `${k}.${type}`, ...c, sound: `${c.sound}.${type}`, ...OWN[`${k}.${type}`] };
   return table;
 }
-export const cueFor = (e) => cues()[`${e.k}.${e.type}`] || cues()[e.k] || null;
-
-/** Files per state in assets/music/. Empty: the music is not chosen yet. */
-export const MUSIC = { home: null, sneak: null, hunted: null, warden: null, bigjob: null, escape: null, unbox: null };
+export function cueFor(e) {
+  const all = cues();
+  return all[`${e.k}.${e.mood}.${e.type}`] || all[`${e.k}.${e.mood}`] || all[`${e.k}.${e.type}`] || all[e.k] || null;
+}

@@ -1,6 +1,6 @@
 // One self-contained file: dist/index.html. Sounds, music and lab/ are copied beside it.
 import { execSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
 function commit() {
@@ -32,4 +32,10 @@ for (const [from, to] of [
   ['assets/music', 'dist/music'],
 ])
   if (existsSync(from)) cpSync(from, to, { recursive: true });
+// A lab page that needs the game's own code has a page.js, bundled in place.
+for (const name of existsSync('lab') ? readdirSync('lab') : []) {
+  const entry = `lab/${name}/page.js`;
+  if (existsSync(entry))
+    writeFileSync(`dist/${entry}`, await bundle(entry, { format: 'esm', target: 'es2020', loader: { '.json': 'json' } }));
+}
 console.log('dist/index.html', Math.round(html.length / 1024), 'KB');

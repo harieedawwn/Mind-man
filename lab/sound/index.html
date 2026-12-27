@@ -4,178 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#19161f">
-<title>Mind-man · chọn âm thanh</title>
+<title>Mind-man · Mỏ đá trong game</title>
 <style>
-@font-face{font-family:Aleg;font-weight:500;src:url(alegreya-sans-vietnamese-500-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
-@font-face{font-family:Aleg;font-weight:500;src:url(alegreya-sans-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:Aleg;font-weight:800;src:url(alegreya-sans-vietnamese-800-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
-@font-face{font-family:Aleg;font-weight:800;src:url(alegreya-sans-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
-:root{--bg:#19161f;--floor:#2b2734;--line:#4a4457;--ink:#f1ecdf;--dim:#b3abbd;--tool:#c9f3f5;--gold:#ffc94d;--danger:#ff5a2e;--teal:#1fa39a}
+@font-face{font-family:Barlow;font-weight:400 800;src:url(barlow-condensed-vietnamese-600-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:Barlow;font-weight:400 800;src:url(barlow-condensed-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+:root{--bg:#19161f;--floor:#2b2734;--line:#4a4457;--ink:#f1ecdf;--dim:#b3abbd;--tool:#c9f3f5;--gold:#ffc94d}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font:500 17px/1.4 Aleg,system-ui,sans-serif;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-main{max-width:760px;margin:auto;padding:14px max(14px,env(safe-area-inset-left)) 0 max(14px,env(safe-area-inset-right))}
-h1{font-size:25px;line-height:1.15;font-weight:800} h2{font-size:21px;font-weight:800;margin:30px 0 4px}
+body{background:var(--bg);color:var(--ink);font:600 18px/1.4 Barlow,system-ui,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:auto;padding:14px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+h1{font-size:27px;line-height:1.15} h2{font-size:22px;margin:28px 0 2px} h3{font-size:18px;margin-top:14px}
 p{color:var(--dim);text-wrap:pretty}
 button,textarea{font:inherit;color:inherit} button{touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}
-button:focus-visible,textarea:focus-visible{outline:3px solid var(--tool);outline-offset:2px}
-html{scroll-padding:12px 0 100px} .top{padding:10px 0 8px}
-.dirs{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--line)}
-.dirs button{background:none;border:0;min-height:50px;font-weight:800;font-size:18px;color:var(--dim)}
-.dirs button+button{border-left:2px solid var(--line)} .dirs button[aria-pressed=true]{background:var(--tool);color:#15121a}
-canvas{display:block;width:100%;aspect-ratio:100/58;background:var(--floor)}
-.bar{height:4px;background:var(--line)} .bar i{display:block;height:100%;width:100%;background:var(--tool);transform:scaleX(0);transform-origin:left}
-.go{width:100%;min-height:56px;margin-top:8px;border:0;background:var(--ink);color:#15121a;font-weight:800;font-size:19px}
-.go:disabled{background:var(--line);color:var(--dim)}
-.about{min-height:104px;margin-top:10px} .about b{color:var(--ink)}
-.row{border-top:1px solid var(--line);padding:12px 0} .row h3{font-size:18px;font-weight:800;line-height:1.2}
-.pads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.pad{position:relative;min-height:56px;background:var(--floor);border:2px solid var(--line);font-weight:800;font-size:17px}
-.pad.hit{background:#4a4457} .pad.open{border-color:var(--tool)} .pad:disabled{opacity:.45}
-.pad[data-v=like]::after,.pad[data-v=no]::after{position:absolute;right:7px;top:3px;font-size:14px;content:"Thích";color:var(--tool)} .pad[data-v=no]::after{content:"Không";color:var(--gold)}
-.pad .n{display:flex;gap:4px;justify-content:center;margin-top:3px} .pad .n i{width:6px;height:6px;background:var(--line)} .pad .n i.on{background:var(--ink)}
-.say{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px} .say[hidden]{display:none}
-.say span{grid-column:1/-1;color:var(--dim)} .say button{min-height:46px;background:none;border:2px solid var(--line);font-weight:800}
-.say button[aria-pressed=true]{background:var(--ink);color:#15121a;border-color:var(--ink)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--tool);outline-offset:2px}
+canvas{display:block;width:100%;aspect-ratio:100/58;background:var(--floor);margin-top:10px}
+input[type=range]{width:100%;height:32px;accent-color:var(--tool);display:block}
+.go{width:100%;min-height:56px;border:0;background:var(--ink);color:#15121a;font-size:20px} .go:disabled{background:var(--line);color:var(--dim)}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:6px}
+.pad{position:relative;min-height:54px;padding:4px 6px;background:var(--floor);border:2px solid var(--line);font-size:17px;line-height:1.15}
+.pad.open{border-color:var(--tool)} .pad.hit{background:var(--line)} .pad:disabled{opacity:.45}
+.pad[data-v]:not([data-v=""])::after{display:block;font-size:14px;content:"Thích";color:var(--tool)} .pad[data-v=no]::after{content:"Không";color:var(--gold)}
+.say{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px} .say[hidden]{display:none} .say span{grid-column:1/-1;color:var(--dim)}
+.say button{min-height:46px;background:none;border:2px solid var(--line)} .say button[aria-pressed=true]{background:var(--ink);color:#15121a;border-color:var(--ink)}
 textarea{grid-column:1/-1;width:100%;min-height:48px;font-size:17px;background:var(--floor);border:2px solid var(--line);border-radius:0;padding:9px 10px;resize:vertical} textarea::placeholder{color:var(--dim)}
-.copy{position:fixed;z-index:4;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-.copy button{display:block;max-width:732px;margin:auto;width:100%;min-height:52px;border:0;background:var(--gold);color:#15121a;font-weight:800;font-size:18px}
+.copy{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.copy button{display:block;max-width:732px;margin:auto;width:100%;min-height:52px;border:0;background:var(--gold);color:#15121a;font-size:19px}
 #out{max-width:732px;margin:0 auto 8px;display:block} #out[hidden]{display:none}
-@media (max-width:360px){.dirs button{font-size:16px;padding:0 2px;white-space:nowrap}}
-@media (min-width:700px){.top canvas{width:min(100%,80vh);margin:auto}}
+@media (min-width:700px){canvas{width:min(100%,80vh);margin-inline:auto}}
 </style>
 </head>
 <body>
 <main>
-<h1>Chọn âm thanh cho Mind&#8209;man</h1>
-<p>Cùng một trận 25 giây, ba thế giới âm thanh. Bấm nghe, rồi đổi A, B, C ngay lúc đang chạy.</p>
-<div class="top">
-  <div class="dirs" id="dirs" role="group" aria-label="Hướng âm thanh"></div>
-  <canvas id="cv" aria-label="Sơ đồ trận đánh"></canvas><div class="bar"><i id="bar"></i></div>
-  <button class="go" id="go" disabled>Đang tải âm thanh</button>
-</div>
-<div class="about" id="about"></div>
+<h1>Mỏ đá, trong một vụ trộm thật</h1>
+<p>Một ván máy tự chơi, phát bằng đúng bộ âm thanh của game. Thử nhắm mắt: tên nào đang lấy đà, ở bên nào, lúc nào nó khoá hướng?</p>
+<canvas id="cv" aria-label="Sơ đồ ván chơi"></canvas>
+<input id="at" type="range" min="0" step="0.1" value="0" aria-label="Tua">
+<button class="go" id="go" disabled>Đang tải âm thanh</button>
 <div class="say" id="whole"></div>
 <h2>Nghe từng tiếng</h2>
 <p>Bấm lại để nghe lần thu khác. Sau khi nghe sẽ hiện chỗ để chấm.</p>
 <div id="rows"></div>
 </main>
 <div class="copy"><textarea id="out" hidden readonly aria-label="Nhận xét"></textarea><button id="copy">Chép nhận xét</button></div>
-<script type="module">
-import { DIRS, load, createEngine } from './engine.js';
-import * as F from './fight.js';
-const $ = s => document.querySelector(s), el = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
-const INFO = {
-  a: ['Mỏ đá', 'Đá, gạch, bê tông thật. Dày và gần: mỗi cú có phần vỡ, rồi mảnh còn rơi lách cách phía sau.', 'Control: bê tông vỡ nghe nặng là nhờ mảnh vụn rơi sau cú đập, và tiếng vật bị giật khỏi nền báo trước cú ném.'],
-  b: ['Hầm sâu', 'Gỗ già, băng nứt, cửa nặng, hơi thở. Thưa, vang trong một sảnh đá lớn, có khoảng lặng.', 'INSIDE: rất ít tiếng, mỗi tiếng đứng một mình nên tiếng nào cũng đáng sợ. Tiếng đục và tối nghe như ở trong đầu mình.'],
-  c: ['Thép', 'Giáp, xích, da, dao rút khỏi vỏ. Khô, nhanh, sát tai, gần như không vang.', 'Sekiro: tai nghe ra đòn trước mắt. Tiếng thép ngắn và rõ nên biết ngay lúc nào đỡ, lúc nào trúng.'],
-};
-const EV = [['step', 'Bước chân, túi đầy'], ['windup', 'Headsman lấy đà'], ['fixed', 'Headsman khoá hướng'], ['blow', 'Nhát chém chạy xuyên đá'], ['charge', 'Ram lao tới'], ['crash', 'Ram đâm sầm'], ['seal', 'Ấn đá vỡ'], ['sink', 'Shade chìm xuống'], ['burst', 'Shade vọt lên'], ['hit', 'Lính bị đồng đội đánh trúng'], ['chest', 'Nhặt ba rương liên tiếp'], ['hurt', 'Mình trúng đòn'], ['slowin', 'Vào chậm'], ['slowout', 'Ra khỏi chậm'], ['lock', 'Mở khoá rương'], ['lid', 'Bật nắp rương']];
-const KEY = 'mindman-sound-1'; let V = {}; try { V = JSON.parse(localStorage[KEY] || '{}'); } catch { /* private mode */ }
-const save = () => { try { localStorage[KEY] = JSON.stringify(V); } catch { /* private mode */ } count(); };
-let cur = 'a', ctx, engine, ready = false, playing = false, t0 = 0, next = 0, timer = 0;
-
-// ---- audio
-const AC = window.AudioContext || window.webkitAudioContext;
-if (navigator.audioSession) navigator.audioSession.type = 'playback';   // sound on an iPhone with the silent switch on
-ctx = new AC({ latencyHint: 'interactive' });
-let silent;                                                              // older iPhones: a playing media element does the same
-function silence() {
-  const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0));
-  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
-  const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); a.loop = true; a.setAttribute('playsinline', ''); return a;
-}
-function unlock() {
-  if (!navigator.audioSession && /iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent)) { silent ??= silence(); silent.play().catch(() => {}); }
-  return ctx.state === 'running' ? null : ctx.resume();
-}
-const boot = (async () => {
-  const meta = await (await fetch('sounds.json')).json(), sets = {};
-  await Promise.all(DIRS.map(async d => { sets[d] = await load(ctx, d, meta); }));
-  engine = createEngine(ctx, sets); ready = true; $('#go').disabled = false; $('#go').textContent = 'Nghe trận đánh'; document.querySelectorAll('.pad').forEach(p => p.disabled = false); window.__sets = sets;
-})().catch(() => { $('#go').textContent = 'Không tải được, hãy mở lại trang'; });
-
-function start() {
-  playing = true; next = 0; for (const e of F.EVENTS) e.done = false; engine.stop();
-  t0 = ctx.currentTime + .08; for (const d of DIRS) { const g = engine.bus[d].out.gain; g.cancelScheduledValues(0); g.setValueAtTime(0, ctx.currentTime); g.linearRampToValueAtTime(d === cur ? 1 : 0, ctx.currentTime + .06); }
-  engine.slow(true, t0 + F.SLOW[0]); engine.slow(false, t0 + F.SLOW[1]);
-  $('#go').textContent = 'Dừng'; tick(); timer = setInterval(tick, 50);
-}
-function tick() {   // all three directions run together and only the chosen one is open, so switching never stops anything
-  const t = ctx.currentTime - t0; let i = 0;
-  for (const e of F.EVENTS) if (!e.done && (e.end ? e.t - F.lead : e.t) < t + .3) { e.done = true; F.schedule(engine, DIRS, e, t0); i++; }
-  if (t > F.LEN) stop();
-}
-function stop() { if (!playing) return; playing = false; clearInterval(timer); engine.stop(); $('#go').textContent = 'Nghe trận đánh'; }
-$('#go').onclick = async () => { const w = unlock(); if (playing) return stop(); if (w) await w; if (ready) start(); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); ctx.suspend(); } });
-
-const taken = {};
-function pad(ev, d) {
-  if (!ready) return; if (playing) stop();
-  const go = () => {
-    const n = ctx.currentTime, k = d + ev, take = taken[k] = (taken[k] ?? -1) + 1; for (const b of DIRS) { const g = engine.bus[b].out.gain; g.cancelScheduledValues(n); g.setValueAtTime(b === d ? 1 : 0, n); }
-    if (ev === 'chest') [0, 1, 2].forEach(i => engine.play(d, `chest${i + 1}`, take, n + i * .42)); else engine.play(d, ev, take, n);
-    const p = document.getElementById(`p-${ev}-${d}`), dots = p.querySelectorAll('.n i'); dots.forEach((x, i) => x.classList.toggle('on', i === take % dots.length)); p.classList.add('hit'); setTimeout(() => p.classList.remove('hit'), 140); window.__last = n;
-  };
-  const w = unlock(); w ? w.then(go) : go();
-}
-
-// ---- page
-const label = d => `${d.toUpperCase()} · ${INFO[d][0]}`;
-function choose(d) {
-  cur = d; if (playing) engine.select(d); [...$('#dirs').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
-  $('#about').replaceChildren(el('p', {}, el('b', { textContent: INFO[d][0] + '. ' }), INFO[d][1]), el('p', { textContent: INFO[d][2] })); say($('#whole'), 'all', d, `Chấm cả hướng ${label(d)}`);
-}
-function say(box, ev, d, title) {
-  const k = `${ev}.${d}`, v = V[k] || {}, set = o => { V[k] = { ...V[k], ...o }; save(); const p = document.getElementById(`p-${ev}-${d}`); if (p) p.dataset.v = V[k].v || ''; };
-  const b = (val, t) => { const x = el('button', { textContent: t }); x.setAttribute('aria-pressed', v.v === val); x.onclick = () => { const on = V[k]?.v !== val; set({ v: on ? val : '' }); [...box.querySelectorAll('button')].forEach(y => y.setAttribute('aria-pressed', y === x && on)); }; return x; };
-  const note = el('textarea', { value: v.note || '', placeholder: 'Ghi chú (không bắt buộc)', rows: 1 }); note.setAttribute('aria-label', 'Ghi chú ' + title); note.oninput = () => set({ note: note.value });
-  box.hidden = false; box.replaceChildren(el('span', { textContent: title }), b('like', 'Thích'), b('no', 'Không'), note);
-}
-for (const d of DIRS) { const b = el('button', { textContent: label(d) }); b.dataset.d = d; b.onclick = () => choose(d); $('#dirs').append(b); }
-const takes = { step: 6, windup: 2, fixed: 2, charge: 2, sink: 2, lock: 2, lid: 2, slowin: 1, slowout: 1 };
-for (const [ev, name] of EV) {
-  const box = el('div', { className: 'say', hidden: true }), pads = el('div', { className: 'pads' });
-  for (const d of DIRS) {
-    const p = el('button', { className: 'pad', id: `p-${ev}-${d}`, disabled: true }, d.toUpperCase(), el('span', { className: 'n' }, ...Array.from({ length: takes[ev] || 4 }, () => el('i')))); p.dataset.v = V[`${ev}.${d}`]?.v || ''; p.setAttribute('aria-label', `${name}, ${label(d)}`);
-    // sound on touch when the audio is already running; the first ever tap has to be a click for iPhone
-    let quick = false; p.onpointerdown = e => { quick = ctx.state === 'running' && e.pointerType === 'mouse'; if (quick) pad(ev, d); };
-    p.onclick = () => { if (!quick) pad(ev, d); quick = false; pads.querySelectorAll('.pad').forEach(x => x.classList.toggle('open', x === p)); say(box, ev, d, `${label(d)}`); }; pads.append(p);
-  }
-  $('#rows').append(el('div', { className: 'row' }, el('h3', { textContent: name }), pads, box));
-}
-function text() {
-  const L = ['MIND-MAN · KẾT QUẢ CHỌN ÂM THANH'], w = { like: 'thích', no: 'không' };
-  for (const d of DIRS) { const r = [['all', 'CẢ HƯỚNG'], ...EV].filter(([e]) => V[`${e}.${d}`]?.v || V[`${e}.${d}`]?.note).map(([e, n]) => { const v = V[`${e}.${d}`]; return `- ${n} [${d}.${e}]: ${w[v.v] || 'chưa chấm'}${v.note ? ` · ${v.note.trim()}` : ''}`; }); L.push('', label(d), ...(r.length ? r : ['- chưa chấm'])); }
-  return L.join('\n');
-}
-function count() { const n = Object.values(V).filter(v => v.v || v.note).length; $('#copy').textContent = n ? `Chép nhận xét (${n})` : 'Chép nhận xét'; }
-$('#copy').onclick = async () => { const s = text(); try { await navigator.clipboard.writeText(s); $('#copy').textContent = 'Đã chép, dán vào chat'; setTimeout(count, 1800); } catch { const o = $('#out'); o.hidden = false; o.value = s; o.style.height = '160px'; o.focus(); o.select(); $('#copy').textContent = 'Giữ vào chữ ở trên để chép'; } };
-
-// ---- picture: plain shapes, the sound is the point
-const cv = $('#cv'), g = cv.getContext('2d'); let W = 0, U = 1, last = -1;
-const NAMES = { step: 0 }; EV.forEach(([k, n]) => NAMES[k] = n); ['1', '2', '3'].forEach(i => NAMES['chest' + i] = `Rương thứ ${i}`);
-function draw(t) {
-  const w = cv.clientWidth, r = Math.min(3, devicePixelRatio || 1); if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(w * r * .58); } U = cv.width / 100; g.setTransform(U, 0, 0, U, 0, 0);
-  const slow = t > F.SLOW[0] && t < F.SLOW[1], home = t > F.HOME, box = (x, y, a, b, c) => { g.fillStyle = c; g.fillRect(x - a / 2, y - b / 2, a, b); };
-  g.fillStyle = home ? '#2a1f1c' : slow ? '#1d2b35' : '#2b2734'; g.fillRect(0, 0, 100, 58);
-  if (home) { const open = Math.max(0, Math.min(1, (t - 24.32) / .12)), sh = t > 22.2 && t < 22.9 ? Math.sin(t * 90) * .3 : 0; if (open) { g.fillStyle = '#ffc94d'; g.globalAlpha = .25 * open; g.beginPath(); g.moveTo(39, 30); g.lineTo(25, 4); g.lineTo(75, 4); g.lineTo(61, 30); g.fill(); g.globalAlpha = 1; } box(50 + sh, 37, 24, 14, '#a8741f'); box(50 + sh, 28 - open * 8, 24, 6, '#ffc94d'); box(50 + sh, 33, 4, 5, '#19161f'); cap('Ở nhà: mở rương'); return; }
-  for (const [x, y, k] of F.CHESTS) if (t < k) box(x, y, 3.4, 2.6, '#ffc94d');
-  for (const [x, y, k] of F.SEALS) { const f = t - k; if (f < 0) { box(x, y, 3, 11, '#8f86a3'); box(x, y, 1, 7, '#ff5a2e'); } else bits(x, y, f); }
-  for (const [x, y, k] of F.COLUMNS) { const f = t - k; if (f < 0) box(x, y, 5, 5, '#6d6580'); else bits(x, y, f); }
-  for (const [who, a, b, len, y] of F.LANES) if (t > a && t < b + .12) { const p = F.where(who, Math.min(t, a + .1)), f = (t - a) / (b - a); g.fillStyle = '#ff5a2e'; g.globalAlpha = t > b ? .95 : .16 + .25 * f; g.fillRect(Math.min(p.x, p.x + len), y - 2.6, Math.abs(len), 5.2); g.globalAlpha = 1; }
-  const h = F.where('headsman', t), m = F.where('ram', t), s = F.where('shade', t), p = F.where('hero', t);
-  box(h.x, h.y, 5.8, 7.8, '#b3abbd'); box(h.x, h.y, 5, 7, '#0d0b11'); name('Headsman', h); box(m.x, m.y, 8.8, 6.8, '#b3abbd'); box(m.x, m.y, 8, 6, '#0d0b11'); name('Ram', m);
-  if (F.SHADE_SEEN.some(([a, b]) => t > a && t < b)) { g.fillStyle = '#0d0b11'; g.beginPath(); g.moveTo(s.x, s.y - 5); g.lineTo(s.x + 2.4, s.y + 3); g.lineTo(s.x - 2.4, s.y + 3); g.closePath(); g.fill(); g.strokeStyle = '#b3abbd'; g.lineWidth = .4; g.stroke(); name('Shade', s); }
-  const bag = F.CHESTS.filter(c => t > c[2]).length; box(p.x - 1.6, p.y, 2.6 + bag * .25, 3.4 + bag * .3, '#8a5a2b'); g.fillStyle = t > 11.02 && t < 11.3 ? '#f1ecdf' : '#1fa39a'; g.beginPath(); g.arc(p.x + .6, p.y, 2.1, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(p.x + .8, p.y - .9, .7, 1.3); g.fillRect(p.x + 1.9, p.y - .9, .7, 1.3);
-  if (slow) { g.strokeStyle = '#c9f3f5'; g.lineWidth = .8; g.strokeRect(.4, .4, 99.2, 57.2); }
-  let c = ''; for (const e of F.EVENTS) if (e.ev !== 'step' && e.t <= t + (e.end ? 1 : 0) && e.t > t - .8) c = NAMES[e.ev]; cap(c);
-}
-function bits(x, y, f) { g.fillStyle = '#6d6580'; for (let i = 0; i < 9; i++) { const a = i * 2.4, d = (3 + i * .9) * Math.min(1, f * 5); g.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.3, 1.3); } }
-function name(n, p) { g.fillStyle = '#b3abbd'; g.font = '500 3.4px Aleg,sans-serif'; g.textAlign = 'center'; g.fillText(n, Math.max(9, Math.min(91, p.x)), p.y - 5.6 < 4 ? p.y + 7.5 : p.y - 5.6); }
-function cap(c) { if (!c) return; g.font = '800 4.6px Aleg,sans-serif'; g.textAlign = 'left'; g.fillStyle = '#f1ecdf'; g.fillText(c, 2.5, 55.5); }
-(function loop() { const t = playing ? Math.max(0, ctx.currentTime - t0 - (ctx.outputLatency || 0)) : 0; draw(t); $('#bar').style.transform = `scaleX(${Math.min(1, t / F.LEN)})`; requestAnimationFrame(loop); })();
-choose('a'); count(); window.__lab = { F, createEngine, boot, draw };
-</script>
+<script type="module" src="page.js"></script>
 </body>
 </html>
