@@ -1,6 +1,6 @@
 # The game
 A small hooded thief with a huge backpack robs places he should not be in. He has no weapon. Guards are few, strong and dangerous to each other. He reads the room, slows time, bends the room with tools, fills the backpack with chests and gets home. At home he opens them.
-No story text. English in-game words, short and plain. Loot is a **chest**, never core, shard or sector.
+No story text. Landscape only, fullscreen, few words (shell.md). English in-game words, short and plain. Loot is a **chest**, never core, shard or sector.
 
 Marks: [U] the user said it. [M] manager's choice, change it if play proves it wrong and say so in the Log.
 

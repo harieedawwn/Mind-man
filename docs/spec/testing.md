@@ -4,7 +4,7 @@ The rules run without a screen, thousands of times faster than play. So machines
 | Level | When | Limit | What |
 |---|---|---|---|
 | **Quick** `npm test` | before every push, by `check.sh` | 20 s | unit tests, scenes, 40 bot jobs, budget and import rules |
-| **CI** | every push, free | 5 min | 1000 bot jobs over all rooms and conditions, page smoke on phone portrait, phone landscape and desktop, `clipcheck` if actors changed |
+| **CI** | every push, free | 5 min | 1000 bot jobs over all rooms and conditions, page smoke on a phone, a small phone (both landscape) and desktop, `clipcheck` if actors changed |
 | **Tester pass** | once per wave, fresh session | one session | plays with a charter, below |
 | **User** | once per wave | 10 min | a short list of taste questions with links |
 

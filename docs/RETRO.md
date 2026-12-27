@@ -1,6 +1,12 @@
 # What the work taught us
 The manager fills this from the Friction part of each Log and changes the workflow accordingly. Newest first. Keep it under 40 lines; drop what is settled.
 
+- Wave 1 (P01, P02): both went well at medium effort. Half of P01 was untangling dense code: paid once, do not go back. Capturing the old behaviour before a rewrite made the new one right first time: repeat that.
+- "Keep behaviour" made a worker keep a real bug (the Ram). Rule now in AGENTS.md.
+- Verdicts by the user cannot be a "Done when" item. They go into the manager's round.
+- freesound.org is reachable from cloud sessions and better than the packs.
+- Shared files are the risk in parallel work: the manager splits them before a wave (rooms.js and attention.js came out of step.js).
+
 - 27 Dec 2026, style tests: two looks were chosen for being easy to code and thrown away. Rule: name shipped games that use an approach before proposing it.
 - Same day: hand-packed lines saved nothing and made every edit costly. Rule: one statement per line.
 - Sound was written without a listening step. Rule: three directions, heard inside a real fight, before any sound enters the game.

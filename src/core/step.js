@@ -1,4 +1,6 @@
 // One tick of the game. Same state and same inputs give the same result, bit for bit.
+import { followRoom } from './rooms.js';
+import { tickGuard } from './attention.js';
 import { TUNE } from '../content/tuning.js';
 import { GUARDS, TOOLS } from './registry.js';
 import { angDiff, approach, atan2, dist } from './math.js';
@@ -95,34 +97,6 @@ function walk(g, mx, my, ml, dt) {
   const before = p.walk;
   p.walk += dist(p.vx, p.vy) * dt;
   if (Math.floor(before / TUNE.stepLength) !== Math.floor(p.walk / TUNE.stepLength)) emit(g, 'step', p.x, p.y, { a: 0.5 });
-}
-
-function followRoom(g) {
-  const p = g.p;
-  const room = g.level.roomAt(p.x, p.y, 1.2);
-  if (room >= 0 && room !== g.room) {
-    g.room = room;
-    g.checkpoint = room;
-  }
-  if (room < 0 && g.room >= 0 && g.level.roomAt(p.x, p.y) < 0) g.room = -1;
-}
-
-function tickGuard(g, q, dt) {
-  if (q.room === g.room) {
-    if (!isAwake(q) && (!g.level.rooms[g.room].prize || g.prize)) {
-      q.st = 'idle';
-      q.time = 1.3 + (q.id % 3) * 0.8;
-      emit(g, 'wake', q.x, q.y, { type: q.type, id: q.id });
-    }
-    if (isAwake(q)) GUARDS[q.type].think(g, q, dt);
-  } else if (isAwake(q)) {
-    if (q.st !== 'idle') {
-      q.st = 'idle';
-      q.crash = 0;
-    }
-    q.time = 1.6;
-    q.v = 0;
-  }
 }
 
 function pickUp(g) {

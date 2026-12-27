@@ -22,6 +22,14 @@ export const EVENTS = {
   door: 'a door starts to open',
   loot: 'a chest goes into the bag; v = value',
   prize: 'the place wakes: the big chest is taken; v = value',
+  room: 'the hero enters a room; room = its index, first = never seen before',
+  shut: 'a strongroom closes behind the hero; room',
+  notice: 'a guard senses something and is not sure; type, id, by = sight or sound',
+  spot: 'a guard is sure where the hero is; type, id',
+  lose: 'a guard has lost the hero; type, id',
+  mood: 'a guard changes mood; type, id, mood = calm, curious, hunting, furious or shaken, why = one word',
+  signal: 'a guard calls another; type, id, to = the id he calls',
+  felled: 'a guard is out for the rest of the job; type, id',
   out: 'the hero leaves with the bag',
 };
 

@@ -1,0 +1,11 @@
+→ Gửi: Gemini acc 2 · tạo ảnh · đính kèm: icon-base.jpg
+
+Make the app icon of our game from the attached character. Keep him exactly: faceted teal hood with the bent tip, pure black inside, two tall white oval eyes, high scarf, gold sun clasp. Do not redesign him, do not add a mouth, mask, weapon or text.
+
+- Square, 1024x1024, full bleed, no rounded corners, no frame, no watermark. Head and shoulders only, turned slightly to one side, seen a little from below, filling about 70% of the square. Leave 15% on every side free of anything important.
+- Light tells the story: he has just opened a treasure chest that is outside the picture, below. Warm gold light rises onto the scarf, clasp and the inner edge of the hood and fades upward; a thin cold blue rim light on the other side. The top of the hood sinks into shadow. The eyes are the brightest thing.
+- Flatten the scarf edge under the eyes so that it does not look like a smile.
+- Background: deep dark teal, almost black, one large soft shaft of light, nothing else. Strong contrast between hood and background.
+- Style: cel shaded, two or three hard tones, one dark contour, clean large shapes. No glow haze, no lens flare, no gradients everywhere, no small details that vanish at 48 pixels.
+
+Give three versions that differ in light direction and crop. Then, for the one I choose, give the character alone on a plain pure green background, and the background alone without him.
