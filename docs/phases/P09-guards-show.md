@@ -57,3 +57,9 @@ The guards now notice, doubt, hunt and get angry in the rules, but the picture s
 - `Touches` missed core/move, senses and guards/nav, without which columns cannot be state.
 - "Costs no more script" needs a fixed way to measure; I compared two checkouts on the same recorded job. A small tool for that would help the next phase.
 - Good: clipcheck's studio and the contact sheets. Rough share: reading 20%, building 50%, testing 30%.
+
+### Báo cáo
+Đã làm: lính diễn tâm trạng bằng tư thế (4 kiểu riêng), giáp vỡ rơi một mảnh, gục hẳn và nằm lại, Ram húc đổ cột, kiểm tra kẹt mới và sửa lỗi lính đứng chôn chân.
+Đã kiểm tra: critic mù 13, 13 rồi 20/20; 1000 ván bot sạch; check.sh; CI cả 5 việc xanh, đã deploy.
+Chưa thử được: điện thoại thật; xác ngã sát tường có thể lún vào tường; bước đầu tiên khi rời chỗ đứng nhấc cả hai chân tới 9 cm.
+Tiếp theo: P08 chờ P06.
