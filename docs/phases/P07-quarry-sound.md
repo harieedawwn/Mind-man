@@ -56,3 +56,6 @@ The silent game sounds like the page the user approved: stone, weight, pieces la
 - `hoof` and `crash` carry no guard id, so a charge is matched by direction. An `id` there, and `tx, ty` on `commit`, would be simpler.
 - One large command that also listed `dist/` was refused by the settings, and the files in it had to be written again.
 - Effort: about 25% reading, 60% building, 15% testing.
+
+### Báo cáo
+Đã làm: game có tiếng Mỏ đá, 57 tiếng; mỗi lính một chất liệu; trang `/lab/sound/` phát một ván thật và có nút chép nhận xét. Đã kiểm tra: test, `scripts/check.sh`, một ván dựng ra file (bảng ở trên), bản build có và không có file tiếng. Chưa thử: chưa ai nghe, chưa chạy trên điện thoại thật. Cậu cần làm: nghe trang đó rồi dán nhận xét. Tiếp theo: chờ P06 và P09, rồi P08.
