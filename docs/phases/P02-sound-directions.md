@@ -64,7 +64,7 @@ What was learned is from knowledge of the games, not from a fresh listen.
 | lock | -20.4 · 0.67 · 23 · 59% | -20.4 · 0.56 · 0 · 19% | -20.4 · 0.60 · 0 · 0% |
 | lid | -16.4 · 0.68 · 29 · 30% | -16.4 · 0.66 · 0 · 49% | -16.5 · 0.72 · 12 · 14% |
 
-The whole fight, rendered through the page's own graph: A −22.4, B −22.2, C −23.1 LUFS, peaks 0.82 to 0.86. The only long tone is the hero's gasp in A (52 ms), a voice. No impact kept over 60% of its energy in one partial, after the first pass had five such flags. A tap schedules its sound within 2 ms in emulation; a real phone adds its own output delay, not measured.
+The whole fight, rendered through the page's own graph: A −22.4, B −22.2, C −23.1 LUFS, peaks 0.82 to 0.86. The only long tone is the hero's gasp in A (52 ms), a voice. No impact kept over 60% of its energy in one partial, after the first pass had four sounds flagged. A tap schedules its sound within 2 ms in emulation; a real phone adds its own output delay, not measured.
 
 **Self-critique, two weakest each, redone once** (judged by measurements and spectrograms): A wind-up and A sinking were flat scrapes with no events, now separate heaves and settling rubble. B friend hit had no contact and nothing above 4 kHz, B charge was a hum with sparse thumps, both rebuilt with timber contacts. C chest and C sinking were flat noise, now leather, latch and counted coin ticks, and cloth gathering. Also replaced: the punch recordings' single 90 Hz thud, which would read as a drum.
 
