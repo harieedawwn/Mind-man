@@ -45,7 +45,7 @@ Guards now sense, believe, feel and want; files are listed at the top of guards.
 
 **After merging P05** (new buildings): guards who trade rooms at the change of patrol call the new room home, and they see over holes without walking into them; both had a failing test first. 1000 bot jobs over seeds, 0 failed, run in parts (0-399, 400-699, 700-999).
 
-**Cost**: 0.04 to 0.11 ms per tick for a whole building with 10 to 19 guards. The map for finding ways takes 5 to 12 ms, once per building. The smoke limit of 4 ms per frame (six ticks per frame) sits right at what this cloud machine can do: phone-portrait measured 3.3 to 4.8 ms here, and `check.sh` was red on that line alone when P04 was pushed. CI is faster: it measured `main` before P04 at 1.6 ms. Most of the frame is drawing (P06). The limit was not touched.
+**Cost**: 0.04 to 0.11 ms per tick for a whole building with 10 to 19 guards. The map for finding ways takes 5 to 12 ms, once per building. The smoke limit of 4 ms per frame (six ticks per frame) sits right at what this cloud machine can do: phone-portrait measured 3.3 to 4.8 ms here, and `check.sh` was red on that line alone when P04 was pushed. CI is faster: it measured `main` before P04 at 1.6 ms. Side by side, alone: `main` 2.4 to 3.0, with P04 3.0 to 3.7, so P04 adds about 0.8. Most of the frame is drawing (P06). The limit was not touched.
 
 **Chosen or assumed**
 - `wake` is sent when a guard is first sure of the hero, as events.js says, no longer on entering a room. Guards stand on their posts instead of kneeling; only the prize room sleeps.
