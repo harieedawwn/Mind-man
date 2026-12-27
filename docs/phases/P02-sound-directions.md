@@ -1,4 +1,4 @@
-Status: PARTIAL
+Status: DONE
 Needs: none
 Touches: lab/sound/**, assets/CREDITS.md
 Model: Opus 5.6 · medium — pure taste, and the user will talk with this session
@@ -24,13 +24,13 @@ The user opens one page on his phone, hears the same fight in three different so
 - [x] measured: loudness matched between directions, no accidental ringing note, no clipping, no impact whose body is a gliding sine; table in the Log
 - [x] each direction under 1.5 MB; every recording has source and licence in assets/CREDITS.md, CC0 or CC-BY only
 - [x] a self-critique before showing: for each direction the two weakest sounds, redone once
-- [ ] the user's verdict text is saved in `lab/sound/VERDICT.md` when he gives it
+- [x] the user's verdict text is saved in `lab/sound/VERDICT.md` when he gives it
 
 ## Not now
 - putting sounds into the game, music, interface clicks
 
 ## Log
-**Remaining:** save the user's pasted verdict as `lab/sound/VERDICT.md`, revise what he rejects in `make.py`, then set DONE.
+**Verdict:** A Quarry chosen, B and C rejected as low effort (`lab/sound/VERDICT.md`). The choice is also written into `docs/spec/sound.md`, outside `Touches`, because later phases read it there.
 
 **Built.** `lab/sound/make.py` cuts and layers the recordings (it downloads them again when missing), `check.py` measures the published files, `engine.js` is the audio graph, `fight.js` the script. All three directions run together and only one is open, so a switch is a 70 ms crossfade. The rooms are recorded or modelled impulse responses, applied in the page so distance can change them.
 
@@ -77,7 +77,7 @@ The whole fight, rendered through the page's own graph: A −22.4, B −22.2, C 
 **Cậu cần làm:** 1. Mở trang, nghe ba hướng. 2. Chấm, bấm "Chép nhận xét", dán vào phiên này.
 **Link:** https://harieedawwn.github.io/Mind-man/lab/sound/
 
-**Tiếp theo:** cậu chấm xong thì làm tiếp P02 ở phiên này; P01 đang có phiên khác giữ.
+**Tiếp theo:** P01 đang có phiên khác giữ; đưa Mỏ đá vào game là việc của đợt 3.
 
 ### Friction
 - Longest: choosing recordings without hearing them; titles, descriptions and spectrograms stood in for ears.

@@ -1,6 +1,10 @@
 # Sound
 The first set was rejected outright. Causes, measured in our own code: every hit was a sine falling in pitch (reads as a small folk drum), metal was a few steady partials (reads as random notes), and playback changed the pitch at random.
 
+## Direction: Quarry (locked by the user, 27 Dec 2026)
+Direction A at `lab/sound/`. Stone, brick and concrete, recorded; close and dense, in a short stone room. A hit has a crack, a broad broken body and pieces that land after it; a wind-up is stone heaved loose in separate pulls. New sounds are built the same way in `lab/sound/make.py` (function `quarry`) and measured with `check.py`.
+The two others heard beside it, timber and ice in a big hall and dry steel and leather, were rejected as low effort: do not borrow from them.
+
 ## Banned
 - folk drums, small old drums, hollow woodblock, tom-like thuds with a sliding tone
 - arcade and 8-bit, sweeping waveforms, stock riser plus boom, old bell chimes, meme and cartoon sounds
@@ -12,7 +16,7 @@ The first set was rejected outright. Causes, measured in our own code: every hit
 - Repeats that mean progress **climb on purpose**: consecutive tricks, stacked chests, merge steps. A break resets it.
 - Weight: a sound has a front, a body, a room and an end. Silence before the big one.
 - Sound carries information: wind-up, commit, danger behind you, threat level. Playable with eyes elsewhere.
-- Sources: CC0 recordings first (GitHub `zuujis-cc0/opengameart-sound-effect*`, Kenney, `zuujis-cc0/opengameart-kenney-sound-effect`), layered and processed; synthesis only for air, sub and energy. Every file in assets/CREDITS.md.
+- Sources: CC0 recordings first (freesound.org, filter Creative Commons 0; GitHub `zuujis-cc0/opengameart-sound-effect*`, Kenney, `zuujis-cc0/opengameart-kenney-sound-effect`), layered and processed; synthesis only for air, sub and energy. Every file in assets/CREDITS.md.
 - The user's `sound-design` skill: its method, scripts and rejections apply. **Ignore the sounds listed there as liked: those are for app interfaces, not for this game.**
 
 ## Music [U]
