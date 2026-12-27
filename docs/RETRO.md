@@ -1,6 +1,8 @@
 # What the work taught us
 The manager fills this from the Friction part of each Log and changes the workflow accordingly. Newest first. Keep it under 40 lines; drop what is settled.
 
+- Wave 2: P09 found guards standing still for good in 98 of 300 jobs, after "measured once, none stuck". When one phase changes the ground of another, measure again after the merge. Never carry an old measurement forward.
+- Judge acting on moving figures, not on standing ones.
 - Wave 2: P03, P04, P05 delivered well. A time budget measured on uneven cloud machines blocked P04 for nothing: CI judges time, elsewhere it only catches disasters.
 - "Eyes must be readable from every side" made the hero stare at the camera. A readability rule needs a limit: natural behaviour first.
 - Contracts lacked a place for what the picture must show (mood, wounds). Next wave: list what the view needs when a rule is new.
