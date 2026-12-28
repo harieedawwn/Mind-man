@@ -120,6 +120,7 @@ export function makeTable(scene, { say, took }) {
       const lid = slit + (LID[c.kind] || 0.6);
       run = { rank, items, lock, slit, lid, up: lid - 0.12 };
       list[0].opened = true;
+      c.wake(true);
       t = again ? run.lid - 0.05 : 0;
       if (again) for (const k of [`home.lock.${c.kind}`, `home.tell.${rank}`, `home.lid.${c.kind}`]) said.add(k);
       state = 'busy';

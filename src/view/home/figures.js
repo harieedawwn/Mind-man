@@ -2,7 +2,7 @@
 // medals with their picture on the face. For what rises from a chest and what stands on the shelves.
 import * as T from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
-import { build, tube } from './pile.js';
+import { build, moved, tube } from './pile.js';
 
 /** base, inner tone, dark mark: the leading colours of ui/home/emblem.js. */
 const COLOURS = {
@@ -51,11 +51,22 @@ function printed(art, key) {
 const FACE = new T.CircleGeometry(0.44, 28);
 /** The parts of a thing that is cut from plate, to be built into something larger. */
 export const plate = (type, icon) => cutOut(type, icon);
-export function medal(art, key) {
-  const g = build([tube('#c79a4a', 0.5, 0.5, 0.13, 20, 0, 0, 0, Math.PI / 2)]);
+const RIM = () => tube('#c79a4a', 0.5, 0.5, 0.13, 20, 0, 0, 0, Math.PI / 2);
+function faceOf(art, key) {
   const face = new T.Mesh(FACE.clone(), printed(art, key));
   face.position.z = 0.068;
-  g.add(face);
+  return face;
+}
+export const medal = (art, key) => build([RIM()]).add(faceOf(art, key));
+/** Many at once, their rims in one piece. all: [{ art, key, x, y, z, s }] */
+export function medals(all) {
+  const g = build(all.flatMap(({ x, y, z, s }) => moved([RIM()], x, y, z, 0, s)));
+  for (const { art, key, x, y, z, s } of all) {
+    const face = faceOf(art, key);
+    face.position.set(x, y, z + 0.068 * s);
+    face.scale.setScalar(s);
+    g.add(face);
+  }
   return g;
 }
 /** what: { type, icon, key }. One metre high; faces z. */

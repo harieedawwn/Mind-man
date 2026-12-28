@@ -1,7 +1,7 @@
 // The three chests as they stand on the bench, close enough to see how they are made: body, lock and lid are moving parts.
 // lock(k), crack(k) and lid(k) take 0 to 1; opening.js decides when.
 import * as T from 'three';
-import { ball, box, build, ring, tube } from './pile.js';
+import { ball, box, build, frozen, ring, tube } from './pile.js';
 import { clamp, ease } from '../curves.js';
 const q = Math.PI / 2;
 const WOOD = '#96612f';
@@ -177,6 +177,15 @@ export function makeChest(kind) {
   c.kind = kind;
   c.lock(0);
   c.crack(0, 0);
+  // while it waits it is one piece: six of them on the bench would cost more than the room
+  const moving = c.g;
+  const still = frozen(moving);
+  c.g = new T.Group().add(moving, still);
+  c.wake = (on) => {
+    moving.visible = on;
+    still.visible = !on;
+  };
+  c.wake(false);
   return c;
 }
 /** All of them at rest, for the loading screen. */

@@ -1,5 +1,7 @@
 // The whole round on the page: a job lost and a job done, home, three kinds of chest, keep, buy, merge, dress, the next job. And closed in between.
 import assert from 'node:assert/strict';
+import { HIDEOUT } from '../../src/content/hideout/index.js';
+import { TOOLS } from '../../src/rules.js';
 import { PAGE, frames, layoutProblems, open, waitReady } from './page.js';
 const BUDGET = { calls: 90, triangles: 120000 };
 
@@ -92,11 +94,31 @@ export async function homeRound(browser, shape) {
   assert.ok(rich.coin > 60, `${rich.coin} coin: the first step can be bought`);
 
   await spend(page);
+  // the fullest room there is, with six chests waiting
+  await page.evaluate(
+    (all) => {
+      const { store, goHome, home } = window.__mm.evening;
+      window.before = store.owned;
+      store.put({ ...store.owned, ...all });
+      goHome();
+      home.visit('bench');
+      window.__mm.frame(1 / 60);
+      home.unbox.press();
+      home.unbox.release();
+    },
+    { home: HIDEOUT.map((s) => s.id), tools: Object.keys(TOOLS), chests: [1, 2, 3, 4, 5, 6].map((seed) => chest('reliquary', seed, 500)) },
+  );
   const drawn = await page.evaluate(() => {
     window.__mm.frame(1 / 60);
     return window.__mm.view.den.cost;
   });
   assert.ok(drawn.calls < BUDGET.calls && drawn.triangles < BUDGET.triangles, JSON.stringify(drawn));
+
+  await page.evaluate(() => {
+    const { store, goHome } = window.__mm.evening;
+    store.put(window.before);
+    goHome();
+  });
 
   // four things from a wide tray, opened by a finger that stays down
   await page.evaluate(
@@ -177,4 +199,37 @@ async function spend(page) {
   await page.keyboard.press('Escape');
   assert.equal((await mode(page))[1], null, 'Escape leaves the station');
   await frames(page, 8);
+}
+
+/** Somebody who reads nothing: he presses only what is ringed or gold. From the end of the first job he must get into the second. */
+export async function noReading(browser, shape) {
+  const { page, context, errors } = await open(browser, shape, '');
+  await press(page, '#play');
+  await frames(page, 5);
+  await finish(page, 'out', [chest('crate', 5), chest('strongbox', 6)]);
+  const did = await page.evaluate(() => {
+    const seen = (s) => [...document.querySelectorAll(`#home ${s}`)].find((e) => e.checkVisibility({ visibilityProperty: true }));
+    const list = [];
+    for (let i = 0; i < 1500; i++) {
+      window.__mm.frame(1 / 15);
+      const { home } = window.__mm.evening;
+      if (!home.on && i > 2) return list;
+      if (i % 8) continue;
+      if (seen('.tap')) {
+        home.unbox.press();
+        home.unbox.release();
+        list.push('chest');
+      } else {
+        const b = seen('.find') || seen('.price:not(.short)') || seen('#back') || seen('.spot.now') || seen('#leave.now');
+        b?.click();
+        if (b) list.push(b.dataset.buy ? 'buy' : b.id || b.dataset.station || 'keep');
+      }
+    }
+    return [...list, 'lost'];
+  });
+  assert.deepEqual([did.at(-1), did.filter((k) => k === 'chest').length, did.includes('buy')], ['leave', 2, true], did.join(' '));
+  assert.equal(await page.evaluate(() => window.__mm.evening.store.owned.jobs), 1);
+  assert.deepEqual(errors, []);
+  await context.close();
+  return did.join(' ');
 }

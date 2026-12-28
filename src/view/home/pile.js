@@ -53,6 +53,23 @@ export function build(parts, { bare = false } = {}) {
   if (!bare) g.add(new T.Mesh(mergeGeometries(parts.filter((p) => !p.thin).map(outline)), bodyPaint.line));
   return g;
 }
+/** The same picture in two meshes, for something made of many parts that does not move now. */
+export function frozen(group) {
+  group.updateMatrixWorld(true);
+  const back = group.matrixWorld.clone().invert();
+  const kinds = new Map();
+  group.traverse((o) => {
+    if (o.isMesh)
+      kinds.set(o.material, [...(kinds.get(o.material) || []), o.geometry.clone().applyMatrix4(back.clone().multiply(o.matrixWorld))]);
+  });
+  const g = new T.Group();
+  for (const [material, list] of kinds) {
+    const o = new T.Mesh(mergeGeometries(list), material);
+    o.castShadow = o.receiveShadow = material !== bodyPaint.line;
+    g.add(o);
+  }
+  return g;
+}
 /** Chalk lines where something could stand. */
 export function chalk(parts, material) {
   const lines = parts.map((p) => {

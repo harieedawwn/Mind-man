@@ -1,4 +1,4 @@
-Status: CLAIMED 2026-12-28T04:56Z
+Status: DONE
 Needs: P12
 Touches: src/ui/home/**, src/ui/unbox/**, src/view/home/**, src/main.js, src/game.js, src/ui/words.js, src/ui/page*, src/ui/style*, src/ui/icons*, src/audio/cues.js, assets/sfx/**, test/smoke/**
 Model: Opus 5.6 · medium — first look of the most rewarding minute of the game
@@ -25,13 +25,35 @@ He comes home, drops the bag, and the player leans forward. Opening a chest is t
 - Uses `src/growth/` only through its functions. Sounds in the manner of the Quarry, made from recordings.
 
 ## Done when
-- [ ] smoke test (one screen while working, CI has three): job, home, open three kinds, keep, merge, buy, equip, next job; page closed in the middle and opened again
-- [ ] film sheet of the three openings and of home at the start, after 10 and after 40 purchases; a `critic` pass; one fix round
-- [ ] a new player reaches the second job without reading more than ten words
-- [ ] budgets kept; home is ready within 0.5 s after a job
+- [x] smoke test (one screen while working, CI has three): job, home, open three kinds, keep, merge, buy, equip, next job; page closed in the middle and opened again
+- [x] film sheet of the three openings and of home at the start, after 10 and after 40 purchases; a `critic` pass; one fix round
+- [x] a new player reaches the second job without reading more than ten words
+- [x] budgets kept; home is ready within 0.5 s after a job
 
 ## Not now
 - more than six stations at the start: later ones appear when they are bought
 - the Big Job, new places, music
 
 ## Log
+![home and openings](P13-home.jpg)
+- New: `src/evening.js` (what he owns, end of a job, next job), `src/view/home/**`, `src/ui/home/**`, `src/ui/unbox/**`, `src/ui/art/*` (coin, chests, den, door from `tool-art.py`), 20 sounds from 11 more CC0 recordings, `test/smoke/home.js`, `test/unit/home.test.js`.
+- Models the look follows: the rooms of Hades and Moonlighter that fill with what is bought; the chests of The Wind Waker, where light comes before the thing, and the one-of-three of Slay the Spire.
+- Wiring outside Touches: `view/view.js` (builds, sizes and warms the den), `audio/player.js` (`say`), `audio/mixer.js` (a cue may have a rate), `growth/shelves.js` + `content/change-art.js` (`pictureOf`: changes had only their tool's picture), `lab/sound/make.py`, `test/smoke/{run,page,shell}.js`.
+- Changed on purpose: dying ends the job. The old "try again" in the same room is gone from the page (the rule stays for replays and tests), because growth settles a lost bag once.
+- Measured: home 15 to 28 ms after a job; from the end panel into the next building under 1 s in software rendering; 38 draw calls at the start; the full room with six chests waiting was 170, over the budget, and is now 59 (waiting chests are frozen into two meshes).
+- Critic: one pass. Fixed: door button steps back until the chests are open, prices read "+22", only the next purchase is marked, sheets shrink to their content, poor crate duller, rugs plum instead of red, medals leave the wall during an opening. Not followed: gear stays teal, it is his clothing colour.
+- Assumed: a chosen condition stays chosen for "same again"; a grudge is for one job; the ghost and the price show the cheapest step he can pay.
+- Not tested: a real phone, real ears (sounds were measured, not heard), a real new player. "Fewer than ten words" is checked by a machine that presses only what is ringed or gold and reads nothing (`noReading` in the smoke test: bench, chest, keep, chest, keep, buy, buy, door), not by a person.
+
+### Friction
+- Longest: reading. View, growth, UI and audio had to be known before the first line; about 35 % reading, 45 % building, 20 % testing.
+- `make.py` could only rebuild everything and needs a GitHub repo this session may not reach (403), so the `add` way was written.
+- Contracts say every entry has an icon of its own; tool changes only borrowed their tool's.
+- The smoke tests assumed the page starts in a random building; the shell test now asks for one with a strongroom.
+- `npm run fmt` prints every file name: 300 lines each time. `prettier --log-level warn` would be better there.
+- A shell `rm` with a variable path was refused once by the safety check and rewritten; nothing was lost.
+
+### Report
+Đã làm: vòng chơi trọn vẹn có nhà; mở ba loại rương; phòng đầy dần theo 30 món mua; ghép, mặc đồ, bàn bản đồ, sổ; 20 âm thanh mới từ bản thu thật.
+Đã kiểm tra: smoke cả vòng trên ba cỡ màn hình, đóng trang giữa chừng, một lượt chơi không đọc chữ, ngân sách vẽ.
+Chưa thử: điện thoại thật, tai người, người chơi mới thật.

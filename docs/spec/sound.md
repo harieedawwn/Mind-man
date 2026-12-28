@@ -24,6 +24,7 @@ The two others heard beside it, timber and ice in a big hall and dry steel and l
 - `cues.js` is the table: event to sound, or a stated reason for silence. A test fails for an event with neither.
 - `mixer.js` decides without a browser: takes, climbs, distance, side, walls, and at most two loud sounds (at or above -18) at once; the higher `rank` stays. `graph.js` plays its orders live and offline. `player.js` is what the page calls: `load, unlock, hear(events, g), ui('press' | 'confirm'), setVolume(bus, 0..1), mute(on)`; buses `master, sfx, ui, music`.
 - `make.py` writes `assets/sfx/quarry.mp3` (every take in one file, under 2.5 MB together with the room) and `src/audio/sounds.json`.
+- Sounds of home (`home.*` in cues.js) are made by `home()` in `make.py`; `make.py <dir> add` puts only those behind the others in the mp3, without the Kenney pack.
 - To judge: `/lab/sound/` plays a recorded job (`record.mjs` makes it) and every cue on a pad. `render.mjs` renders the same job to a file and measures it.
 
 ## Music [U]

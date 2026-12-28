@@ -5,7 +5,7 @@ import { clamp } from '../curves.js';
 import { makeCasting } from '../quality.js';
 import { entry, pictureOf } from '../../growth/index.js';
 import { oneOfEach } from './chests.js';
-import { figure, medal, plate } from './figures.js';
+import { figure, medal, medals, plate } from './figures.js';
 import { makeTable } from './opening.js';
 import { LAMPS, setLamp } from './paint.js';
 import { build, chalk, clear, moved } from './pile.js';
@@ -67,23 +67,20 @@ export function makeDen(gl) {
     Object.keys(owned.gear).filter((id) => !worn.has(id)).slice(0, 5).forEach((id, i) => put('gear', id, -5.25 + i * 0.32, 1.62, -2.42, 0.42, 0.3)); // prettier-ignore
     return out;
   }
-  function medals(owned) {
-    const g = new T.Group();
-    owned.tools.forEach((id, i) => {
-      const change = owned.worn.changes[id];
-      const key = change ? `${id}.${change}` : id;
-      const m = medal(change ? pictureOf('change', key) : pictureOf('tool', id), key);
-      const n = Math.max(3, owned.tools.length);
-      const two = n > 4;
-      const per = two ? Math.ceil(n / 2) : n;
-      const [col, line] = two ? [i % per, Math.floor(i / per)] : [i, 0];
-      const s = two ? 0.42 : 0.5;
-      m.position.set(-2.35 + (col - (per - 1) / 2) * (1.85 / per), two ? 1.85 - line * 0.46 : 1.62, ROOM.back + 0.16);
-      m.scale.setScalar(s);
-      m.rotation.x = -0.08;
-      g.add(m);
-    });
-    return g;
+  /** The tool wall: one row, or two when he has many. */
+  function toolWall(owned) {
+    const n = Math.max(3, owned.tools.length);
+    const two = n > 4;
+    const per = two ? Math.ceil(n / 2) : n;
+    return medals(
+      owned.tools.map((id, i) => {
+        const change = owned.worn.changes[id];
+        const key = change ? `${id}.${change}` : id;
+        const x = -2.35 + ((i % per) - (per - 1) / 2) * (1.85 / per);
+        const y = two ? 1.85 - Math.floor(i / per) * 0.46 : 1.62;
+        return { art: pictureOf(change ? 'change' : 'tool', key), key, x, y, z: ROOM.back + 0.16, s: two ? 0.42 : 0.5 };
+      }),
+    );
   }
   const den = {
     table: {
@@ -136,7 +133,7 @@ export function makeDen(gl) {
         ...COMFORT.filter(([n]) => owned.home.length >= n).flatMap(([, list]) => list),
         ...kept(owned),
       ];
-      scene.add((still = build(parts)), (extra = medals(owned)));
+      scene.add((still = build(parts)), (extra = toolWall(owned)));
       if (now.fresh && STEPS[now.fresh]) scene.add((fresh = { g: build(STEPS[now.fresh]), t: 0 }).g);
       if (now.ghost) scene.add((ghost = chalk(STEPS[now.ghost], chalkPaint)));
     },

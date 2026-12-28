@@ -21,6 +21,13 @@ What lies on the bench is saved at once and stays the same until he chooses. Wha
 - **Relics**: one use, only for the Big Job. They stand on a shelf at home and invite you to spend them.
 - **Hideout**: stations bought with coin and visible in the room: bench, merge table, tool wall, map table (ask for conditions or more guards, paid with an extra chest), shelf, insurance ledger, wardrobe. He starts with a cloak; boots, pack and charm are opened by steps. A step that would do nothing is not for sale. Dealers sell one ware after every job.
 
+## The den on the screen
+One real room (`src/view/home/`, a scene of its own) with him in it; `src/ui/home/` is what can be pressed, `src/ui/unbox/` the order of an opening, `src/evening.js` joins them to jobs and owns the record.
+- The first job ever is the building made by hand (seed 0). Out: he walks in, puts the chests down, the camera goes to the bench by itself. Caught: the job is over, what is lost is shown once, "another job" is one tap; after the very first job the tap goes home, where somebody left a strongbox. Giving a job up or closing the page settles nothing: the same job waits.
+- One ring at a time shows what to do next: the chests, a merge, the cheapest step he can pay (with its price), the door. A chalk drawing stands where that step will be.
+- Every step has its line in `view/home/steps.js` and is seen for good; every station with a step gets a lamp; at 6, 12 and 20 steps come a rug, a bed, a banner.
+- Opening: lock (rope, dial, pins), light through the gap for 0.35, 0.9, 1.55 or 2.3 s by the best thing inside (goods; change or grade 2; relic or grade 3; tool or grade 4), lid, things rise. A tap hurries, a finger that stays opens the next one too.
+
 ## Pace [M]
 First upgrade after the first job. A new tool about every third job early on. Target content for the first full version: 8 tools × 3 changes, 32 gear pieces, 12 relics, 20 goods, 30 hideout steps. All of it is data in `src/content/`: one entry is one object in one file.
 A bot must be able to simulate 50 jobs and print the curve (`npm run sim:economy`); no dead hours, no item that is always right.
