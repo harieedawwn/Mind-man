@@ -8,6 +8,12 @@ const FAR = 1.2; // a goal closer than this is as good as reached
 const HELD = 4; // seconds on the way without getting anywhere
 const where = (o) => `${o.type || 'hero'} at ${o.x.toFixed(2)}, ${o.y.toFixed(2)}`;
 
+/** The ring of a Lodestar drags friends too: against it nobody gets anywhere. */
+const dragged = (g, q) =>
+  g.guards.some(
+    (o) => o !== q && o.type === 'lodestar' && o.st === 'fire' && Math.hypot(o.x - q.x, o.y - q.y) < GUARDS.lodestar.tune.radius,
+  );
+
 /** He is on his way somewhere, by his own will, with nothing that would excuse standing still. */
 const walking = (g, q) =>
   q.mind?.going &&
@@ -15,6 +21,7 @@ const walking = (g, q) =>
   !q.felled &&
   !(q.still > 0 || q.shove || g.rope?.a === q || g.rope?.b === q) && // nor would a tool
   !g.bars.some((b) => segDist(q.x, q.y, b.x1, b.y1, b.x2, b.y2) < q.r + 0.6) && // a barrier is there to hold him
+  !dragged(g, q) &&
   !(q.broken > 0 || q.crash > 0 || q.mind.beatT > 0) &&
   !(q.mind.mood === 'calm' && q.room !== g.room) &&
   Math.hypot(q.mind.gx - q.x, q.mind.gy - q.y) > FAR;
