@@ -59,7 +59,7 @@ void main(){
 // surf = metal, roughness, glow. uProbe = amount and direction of the torch light where the body stands.
 const BODY_FS = `uniform vec3 uKey, uKeyC, uSky, uShade, uLampC;
 uniform vec4 uProbe;
-uniform float uFlash, uCalm;
+uniform float uFlash, uCalm, uFace;
 varying vec3 vN, vC, vS;
 void main(){
   vec3 N = normalize(vN);
@@ -71,7 +71,7 @@ void main(){
   vec3 o = mix(mix(vC * uShade, vC * uSky, .1 * smoothstep(-.12, .16, light)), vC * uKeyC, lit);
   o = mix(o, vC * uKeyC * 1.35 + .07, shine * (.35 + vS.x));
   o = mix(o, o * (uLampC * 1.5 + .25), .4 * min(uProbe.x, 1.) * lit);
-  o = mix(o, vC * 1.7, vS.z);
+  o = mix(o, vC * 1.7 * uFace, vS.z);
   gl_FragColor = vec4(mix(o, vec3(1.), uFlash * uCalm), 1.);
   #include <colorspace_fragment>
 }`;
@@ -100,6 +100,7 @@ function body() {
     uProbe: { value: new T.Vector4() },
     uFlash: { value: 0 },
     uCalm: flash,
+    uFace: { value: 1 }, // how bright the light in his face is
   };
   return new T.ShaderMaterial({ vertexShader: BODY_VS, fragmentShader: BODY_FS, vertexColors: true, side: T.DoubleSide, uniforms });
 }

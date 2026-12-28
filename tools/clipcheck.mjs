@@ -30,7 +30,7 @@ for (const id of who) {
   });
   console.log(`${id.padEnd(9)} ${cells.join(' | ')}`);
 }
-const broken = found.filter((f) => f.job.strict && f.over > 1);
+const broken = found.filter((f) => f.over > 1 && (f.job.strict === true || (f.job.strict && f.job.strict.includes(f.k))));
 for (const f of broken)
   console.log(
     `FAIL ${f.job.id} ${f.job.name} at ${f.t.toFixed(2)} s: ${NAMES[f.k]}, ${f.cm.toFixed(1)} cm ${f.bone || ''}, limit ${LIMITS[f.k]}`,
@@ -46,8 +46,8 @@ if (sheet) {
     t,
     view: 'three',
     size: 380,
-    tall: job.strict ? 0.95 : 1.7,
-    middle: job.strict ? 0.7 : 1.2,
+    tall: job.take ? 0.95 : 1.7,
+    middle: job.take ? 0.7 : 1.2,
   }));
   const files = await shoot(shots, mkdtempSync(path.join(tmpdir(), 'clipcheck-')));
   console.log(

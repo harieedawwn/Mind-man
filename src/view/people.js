@@ -11,6 +11,15 @@ const ATTACKS = ['lock', 'commit', 'fire'];
 const MOST_SHAPES = 2; // running shapes drawn at once: they are built while loading
 const STARE = 0.9; // seconds his eyes stay wide after someone goes for him
 
+const FACE = { calm: 0.42, curious: 0.75, hunting: 1, furious: 1, shaken: 0.55 };
+/** The light in a guard's face says his mood: low while he is calm, full when he hunts, beating when he rages, out when he is down. */
+export function faceOf({ stance, mood, st }, clock) {
+  if (stance === 'felled') return 0.06;
+  if (st === 'broken' || st === 'crash') return 0.35;
+  if (mood === 'furious') return (clock * 2.6) % 1 < 0.6 ? 1.15 : 0.3;
+  return FACE[mood] ?? 1;
+}
+
 /** The job is done: he stands in the way out with the great chest. */
 const atExit = ({ exit }, { p, exit: open }) =>
   !!(open && exit?.w) && p.x > exit.x && p.x < exit.x + exit.w && p.y > exit.y && p.y < exit.y + exit.h;
@@ -95,6 +104,7 @@ export function makePeople(scene, level, lightAt) {
     a.def.pose(a, q, dt);
     light(a, q.x, q.y);
     if (a.armour?.piece.g.visible) light(a.armour.piece, a.armour.piece.at.x, a.armour.piece.at.z);
+    a.mat.uniforms.uFace.value = faceOf(q, clock + q.id * 0.13);
     a.mat.uniforms.uFlash.value = q.hurt < 0.06 ? 0.9 : q.still ? 0.45 : 0;
     if (q.hurt < 0.12) a.g.position.x += Math.sin(clock * 90) * 0.05;
     if (dt) a.def.aura?.(q, clock, puff);

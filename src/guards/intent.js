@@ -11,6 +11,7 @@ const LOST = 1.2; // seconds without seeing him before a guard walks to the last
 const HOLD = 5; // a guard with another part than "press" keeps to it this long without seeing him
 const THERE = 1.4;
 const REMOTE = 14;
+const FAR_OFF = 'a long way to him still';
 const DEEP = 4;
 const AUDIENCE = 7; // metres from the middle of a duel
 
@@ -156,8 +157,9 @@ function search(c) {
 
 /** Far off and in another room his part does not matter yet: straight to where he is, or two ways round of the same length would hold him. */
 function onHisWay({ g, q, m }) {
-  if (m.sees || dist(m.ax - q.x, m.ay - q.y) < REMOTE || g.level.roomAt(m.ax, m.ay) === q.room) return null;
-  return [m.ax, m.ay, 'a long way to him still'];
+  const near = m.goalWhy === FAR_OFF ? REMOTE - 4 : REMOTE; // once on his way he goes on, or he would turn round at the edge for ever
+  if (m.sees || dist(m.ax - q.x, m.ay - q.y) < near || g.level.roomAt(m.ax, m.ay) === q.room) return null;
+  return [m.ax, m.ay, FAR_OFF];
 }
 /** Out of the way of the two who matter, as far as the room allows. */
 function aside({ g, q }) {

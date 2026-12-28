@@ -5,7 +5,11 @@ import { guardPose } from '../guard.js';
 const SLAM = 'two-handed-overhead-slam';
 const DOWN = [0.02, -1, 0.1];
 
+const REST = { hz: 3, lean: 0.12, nod: -0.16, rise: -0.42, breath: [0.1, 0], r: [-0.05, 1.2, 0.36], l: [0.07, 1.25, 0.37], blade: [0.02, -1, 0.05] }; // prettier-ignore
 const poses = {
+  // a plinth among plinths: upright, his legs drawn in under the stone, so it stands on the floor; then it trembles and gets up
+  rest: REST,
+  stir: { ...REST, shake: 1, rise: REST.rise + 0.06 },
   // both hands on the pommel, the point in the stone, chin up
   calm: {
     hz: 1.6, lean: -0.06, nod: -0.04, wide: 0.05, flare: 0.55, breath: [0.18, 0.8],
@@ -91,5 +95,5 @@ function act(a, { st, p }) {
   if (st === 'rest' && p < 0.92) a.only(SLAM, p < 0.4 ? 1.02 + p * 0.1 : lerp(1.06, 1.78, (p - 0.4) / 0.52), 20);
 }
 export const pose = guardPose({
-  idle: 'idle-sword', walk: 'walk-formal', clips: [SLAM], act, head: 2.6, stride: 1.65, feet: { splay: 0.3 }, poses, beats, dazed, fall,
+  idle: 'idle-sword', walk: 'walk-formal', clips: [SLAM], act, head: 2.6, stride: 1.35, feet: { splay: 0.3 }, poses, beats, dazed, fall,
 }); // prettier-ignore

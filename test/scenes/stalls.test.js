@@ -1,5 +1,7 @@
 // Nobody waits for ever: moments in which a hunt once stood still, found by the balance bots.
 import assert from 'node:assert/strict';
+import test from 'node:test';
+import { jobAt, runJob } from '../bots/job.js';
 import { scene } from './scene.js';
 import { PLACES } from '../../src/rules.js';
 import { makeLevel } from '../../src/core/level.js';
@@ -42,3 +44,9 @@ for (const type of ['headsman', 'ram'])
     const wasted = type === 'ram' ? blows.filter((e) => e.over).length : strikes.filter((e) => isEdge(s.g.level, e)).length;
     assert.ok(strikes.length > 3 && wasted <= strikes.length / 3, `${wasted} of ${strikes.length} ended at the hole`);
   });
+test('A guard on the far side of a door makes up his mind: 14 m from him he does not turn back and forth', () => {
+  assert.equal(runJob(jobAt(126)).problem, null);
+});
+test('A guard who meets a plinth at rest on his way gets round it', () => {
+  assert.equal(runJob(jobAt(41)).problem, null);
+});

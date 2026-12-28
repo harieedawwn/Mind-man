@@ -60,7 +60,7 @@ scene('One who has seen him calls the other, who looks at his friend a moment la
   s.saw('signal').expect((x) => x.g.guards.filter((q) => q.mind?.mood === 'hunting').length === 2);
 });
 scene('The second guard takes the other door', (s) => {
-  peace(s).room('two-columns').hero(44, 12).guard('headsman', 40, 5).guard('ram', 36, 6).run(8.5);
+  peace(s).room('two-columns').hero(44, 12).guard('headsman', 40, 5).guard('ram', 36, 6).run(8);
   const hunters = s.g.guards.filter((q) => q.mind.role);
   const cut = hunters.find((q) => q.mind.role === 'cut');
   const press = hunters.find((q) => q.mind.role === 'press');

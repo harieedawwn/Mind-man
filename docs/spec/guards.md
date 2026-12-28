@@ -27,6 +27,13 @@ They work together through one shared rule each: the Ram uses the Lodestar's pul
 ## Fairness that stays
 Lock (follows you) → Commit (aim fixed, same length every time) → Hit → long recovery. Two blows never land closer than `gap`. The Headsman and, half as much, the Ram aim ahead of a hero who runs (`ahead` in `guards/brain.js`): whoever changes direction once the aim is fixed is safe, whoever runs straight on is not. One floor shape per kind of danger. You can always name why you died.
 
+## Families
+`core/families.js`: `q.family` is `plinths` (common rooms), `locks` (strongrooms and the prize room) or `stayed` (whoever comes from outside, and the Warden). It is set when a guard is made, follows from the room, and is in the snapshot and in every event that carries a guard's id. Jobs, blows, warnings and reach never ask for it.
+- **Plinths** at rest (`atRest`: calm and on their post) do not walk, turn or look about; their senses work as anyone's. Whatever wakes one first sends `wake` with `stir`: stone grinds, and he does nothing for 0.55 s and his own reaction time. At rest he faces the camera, so the lit name plate shows; the honest plinths among the columns of common rooms (`posts` with the kind `plinth`) have a dark one.
+- **Locks** stop at their door (`stepped` in `guards/brain.js`), a charge too, and take the threshold for any goal beyond it. One who was put outside by a tool goes straight home.
+- **Thieves who stayed** drop their chest (75) where they fall.
+A room has one family. Thieves who hunt him may walk into any common room.
+
 ## Columns
 `core/columns.js`: columns are state (`g.columns`, in the order of `level.posts`), like seals. The Ram's charge breaks the one it ends in: event `column`, no more cover, no more obstacle, stays broken after a retry. A room may lose a seeded number of them (`g.spare`), at least one of two and never more than half; the others hold. Ask `g.columns` with `hp > 0`, never `level.posts`, for anything that stands in the way.
 

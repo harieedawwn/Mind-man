@@ -4,7 +4,11 @@ import { easeOut, lerp } from '../ease.js';
 import { guardPose } from '../guard.js';
 const STRIDE = 3.9;
 
+const REST = { hz: 3, lean: 0.3, nod: -0.12, rise: -0.72, breath: [0.1, 0], wide: 0.02, r: [-0.6, 0.95, 0.02], l: [0.6, 0.95, 0.02] }; // prettier-ignore
 const poses = {
+  // a plinth among plinths: upright, his legs drawn in under the stone, so it stands on the floor; then it trembles and gets up
+  rest: REST,
+  stir: { ...REST, shake: 1, rise: REST.rise + 0.06 },
   // fists on his hips, square and level, bored
   calm: {
     hz: 2, wide: 0.12, flare: 1.2, nod: -0.06, sway: [0.35, 0.014], breath: [0.3, 1.4], r: [-0.34, 0.98, 0.06], l: [0.34, 0.98, 0.06],
@@ -26,8 +30,8 @@ const poses = {
     hz: 6, wide: 0.22, flare: 1.1, shake: 0.7, breath: [1.8, 2.4], shrug: 0.8,
     loop: [
       [0.42, { y: -0.02, lean: -0.24, nod: -0.4, r: [-0.52, 1.86, 0.1], l: [0.52, 1.86, 0.1], lift: 0.0 }],
-      [0.6, { hz: 10, y: -0.24, lean: 0.4, nod: 0.1, r: [-0.4, 1.12, 0.36], l: [0.4, 1.12, 0.36] }],
-      [0.86, { y: -0.18, lean: 0.34, nod: 0.05, r: [-0.44, 1.16, 0.32], l: [0.44, 1.16, 0.32], lift: 0.16 }],
+      [0.6, { hz: 10, y: -0.22, lean: 0.42, nod: -0.04, r: [-0.4, 1.12, 0.36], l: [0.4, 1.12, 0.36] }],
+      [0.86, { y: -0.18, lean: 0.4, nod: -0.08, r: [-0.44, 1.16, 0.32], l: [0.44, 1.16, 0.32], lift: 0.16 }],
     ],
     go: { y: -0.1, lean: 0.4, loop: null },
   }, // prettier-ignore

@@ -3,70 +3,12 @@
 import { angleTo, clamp, ramp } from './ease.js';
 import { Feet } from './feet.js';
 import { Figure } from './figure.js';
+import { COUNT, I, POINTS, SINGLE } from './pose.js';
 
-/**
- * Channels of a pose, in metres and radians, for a body of the resting skeleton's size (hip 0.92, shoulder 1.45, arm 0.58):
- * y x z hips; lean roll twist torso; nod tip head; shrug shoulders up; wide feet apart; stagger one foot ahead; lift right foot off the
- * floor; tuck knees drawn up; rise off the ground; flare elbows out; r l = [x, y, z] wrists, carried by the chest;
- * blade bladeL = [x, y, z] where the thing in the hand points; legs 0 = as in the clip.
- * hz: how fast he takes the pose. Life on top: breath [per second, depth], sway [per second, metres], shake 0 to 1.
- * go: what changes while he walks. loop: [[seconds, changes], ...] played round and round.
- */
-const SINGLE = [
-  'y',
-  'x',
-  'z',
-  'lean',
-  'roll',
-  'twist',
-  'nod',
-  'tip',
-  'shrug',
-  'wide',
-  'stagger',
-  'lift',
-  'tuck',
-  'rise',
-  'flare',
-  'tilt',
-  'side',
-];
-const I = Object.fromEntries(SINGLE.map((k, i) => [k, i]));
-const POINTS = { r: SINGLE.length, l: SINGLE.length + 4, blade: SINGLE.length + 8, bladeL: SINGLE.length + 12 }; // three numbers and a weight
-const COUNT = SINGLE.length + 16;
-const NONE = { breath: [0.25, 1], sway: [0, 0], shake: 0, hz: 3 };
 const WEIGHT_HZ = 4;
 const GIVE_WAY = 13; // how fast posture lets go when a blow begins
 const LOOK_FAR = 1.25;
-
-/** A pose as arrays: to = targets, says = which of them this pose names. */
-function plain(pose) {
-  const to = new Float64Array(COUNT);
-  const says = new Uint8Array(COUNT);
-  for (const k in pose) {
-    if (k in I) {
-      to[I[k]] = pose[k];
-      says[I[k]] = 1;
-    } else if (k in POINTS) {
-      const at = POINTS[k];
-      says.fill(1, at, at + 4);
-      if (pose[k]) to.set([...pose[k], 1], at);
-    }
-  }
-  return { ...pose, to, says };
-}
-const moments = (list) => list.map(([until, pose]) => [until, plain(pose)]);
-function compile(pose) {
-  const { go, loop, ...still } = pose;
-  const make = (p) => ({ ...plain({ ...NONE, ...p }), loop: loop && moments(loop) });
-  return { still: make(still), go: make({ ...still, ...go }) };
-}
-/** who: { head: how quick his head is, calm, curious, hunting, furious, shaken, and more poses by stance; beats, fall: lists of moments } */
-export function cast(who) {
-  const poses = Object.fromEntries(Object.entries(who.poses).map(([k, p]) => [k, compile(p)]));
-  const beats = Object.fromEntries(Object.entries(who.beats).map(([k, l]) => [k, moments(l)]));
-  return { ...who, poses, beats };
-}
+const SET_BACK = 0.22; // metres per radian of bend
 
 export function memory(a, who) {
   return {
@@ -77,6 +19,8 @@ export function memory(a, who) {
     feet: new Feet({ side: 0.12, ahead: 0.1, stagger: 0, splay: 0.25, contact: who.stride * 0.51, limit: who.stride * 0.36, ...who.feet }),
     body: { x: 0, z: 0, yaw: 0, vx: 0, vz: 0, v: 0, stride: who.stride || 1.6, beat: null },
     face: { neck: [0, 0, 0], head: [0, 0, 0], x: 0, y: 0, z: 0, lean: 0, blow: 0, roll: 0, twist: 0, shrug: 0, tuck: 0 },
+    sink: 0, // how far he is let down because both feet are in the air
+    square: 0, // how much he stands like a thing, straight and without breath
     own: 1, // how much of him is posture, against a recorded blow
     head: 0,
     headV: 0,
@@ -95,6 +39,7 @@ export function memory(a, who) {
 function poseOf(who, q) {
   const { poses } = who;
   const { stance } = q;
+  if (stance === 'rest' || stance === 'stir') return poses[stance] || poses.calm;
   if (stance === 'trudge' || stance === 'cower' || stance === 'still')
     return poses[stance] || poses[stance === 'cower' ? 'shaken' : 'calm'];
   if (stance === 'threat' && q.mood === 'hunting' && poses.threat) return poses.threat;
@@ -215,7 +160,7 @@ export function embody(a, m, who, q, dt, pose, lean) {
   const going = who.feet ? Math.min(1, m.body.v) : 0; // long steps need lower hips
   c.y = (x[I.y] + breath * 0.006 - going * 0.065) * own;
   c.x = x[I.x] * own + swing;
-  c.z = (x[I.z] - bend * 0.17) * own; // hips go back when the head goes forward
+  c.z = (x[I.z] - bend * (0.17 + SET_BACK)) * own; // hips go back when the head goes forward, and so do the feet: he stays over his place
   c.lean = bend - breath * 0.022;
   c.blow = lean;
   c.roll = x[I.roll] * own - swing * 0.9 + s1 * 0.012;
@@ -232,16 +177,27 @@ export function embody(a, m, who, q, dt, pose, lean) {
   c.head[1] = round * 0.6 + s1 * 0.05;
   c.head[2] = tip * 0.6;
   f.stand(c);
-  arm(m, '_r', -1, POINTS.r, POINTS.blade, s1, breath);
-  arm(m, '_l', 1, POINTS.l, POINTS.bladeL, s2, breath);
+  arm(m, '_r', -1, POINTS.r, POINTS.blade, s1, breath, a.def.hull);
+  arm(m, '_l', 1, POINTS.l, POINTS.bladeL, s2, breath, a.def.hull);
   if (who.feet) legs(a, m, dt, q);
   f.write(x[I.tilt] * own, x[I.side] * own, 0);
 }
-function arm(m, s, k, at, blade, tremble, breath) {
+const PALM = 0.09; // half of a hand
+function arm(m, s, k, at, blade, tremble, breath, hull) {
   const { figure: f, x, own } = m;
   const w = x[at + 3] * own;
   if (w < 0.01) return;
-  const p = f.onChest(x[at] + tremble * 0.012, x[at + 1] + breath * 0.012, x[at + 2]);
+  let [px, pz] = [x[at] + tremble * 0.012, x[at + 2]];
+  const py = x[at + 1] + breath * 0.012;
+  if (hull && py > hull[2] && py < hull[3]) {
+    // hands stay outside of a body that is thicker than a man: in front of it, or at its side
+    const [wide, deep] = [hull[0] + PALM, hull[1] + PALM];
+    if (Math.abs(px) < wide && Math.abs(pz) < deep) {
+      if (deep - pz < wide - px * k || (pz > 0.25 && px * k < wide * 0.6)) pz = deep;
+      else px = k * wide;
+    }
+  }
+  const p = f.onChest(px, py, pz);
   const out = x[I.flare];
   f.reach('arm' + s, p[0], p[1], p[2], k * (0.35 + out), out - 0.9, -0.45, w);
   const b = x[blade + 3] * own;
@@ -270,6 +226,7 @@ function legs(a, m, dt, q) {
   b.v = Math.sqrt(b.vx * b.vx + b.vz * b.vz);
   feet.o.side = (0.1 + x[I.wide]) * size;
   feet.o.stagger = x[I.stagger] * size;
+  b.shift = -x[I.lean] * SET_BACK * size;
   if (k < 0.02 || jump) feet.reset(b);
   else feet.update(b, dt);
   if (k < 0.02) return;

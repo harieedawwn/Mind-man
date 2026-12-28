@@ -97,7 +97,7 @@ function body(g, q, wx, wy, dt) {
   if (dx || dy) stepped(g, q, dx, dy);
   m.squeeze -= dt;
   const gain = (q.x - x) * m.vx + (q.y - y) * m.vy; // metres in the wanted direction, times v
-  m.jam = v > 0.3 && gain < v * v * dt * 0.3 ? m.jam + dt : Math.max(0, m.jam - dt);
+  m.jam = v > 0.3 && gain < v * v * dt * 0.3 ? m.jam + dt : Math.max(0, m.jam - dt / 3); // a friend who stands gives way a little and pushes back
   if (m.jam > JAM) Object.assign(m, { jam: 0, squeeze: 1.5 });
 }
 

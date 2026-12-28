@@ -6,7 +6,11 @@ const SPIN = { fire: 5.5, lock: 2.5, commit: 2.5 };
 const MOOD_SPIN = { calm: 0.35, curious: 0.12, hunting: 1.4, furious: 6, shaken: -0.8 };
 const HANG = 0.1;
 
+const REST = { hz: 3, lean: 0, nod: 0, rise: 0.06, breath: [0.1, 0], r: [-0.3, 1.0, 0.05], l: [0.3, 1.0, 0.05] }; // prettier-ignore
 const poses = {
+  // a plinth among plinths: upright, his legs drawn in under the stone, so it stands on the floor; then it trembles and gets up
+  rest: REST,
+  stir: { ...REST, shake: 1, rise: REST.rise + 0.06 },
   // open hands low at his sides, face up, at peace
   calm: {
     hz: 1.2, lean: -0.08, nod: -0.12, flare: 0.3, breath: [0.2, 1.4], r: [-0.5, 1.12, 0.2], l: [0.5, 1.12, 0.2],
@@ -72,9 +76,9 @@ function act(a, { st, p }, out) {
     out.y += power * 0.28;
   }
 }
-function after(a, { st, mood, wounds }, dt, m) {
+function after(a, { st, mood, stance, wounds }, dt, m) {
   const up = m.down < 0 ? 1 : Math.max(0, 1 - m.down * 2);
-  a.g.position.y += (HANG + Math.sin(a.loop * 1.7) * 0.07) * up;
+  a.g.position.y += (stance === 'rest' ? 0 : HANG + Math.sin(a.loop * 1.7) * 0.07) * up;
   const ring = a.decor?.userData.spins;
   if (!ring) return;
   const { userData: d } = ring;

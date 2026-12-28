@@ -1,4 +1,4 @@
-// Pictures of the guards' acting, from the game's camera. node tools/moods.mjs [--who ram] [--times 1.2,1.6] [--ang 1.1] [--view game] [--set moods|gestures|down|walk] [--size 220] [--names no: for a blind test] --out sheet.png
+// Pictures of the guards' acting, from the game's camera. node tools/moods.mjs [--who ram] [--times 1.2,1.6] [--ang 1.1] [--view game] [--set moods|gestures|down|walk|rest] [--size 220] [--names no: for a blind test] --out sheet.png
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -24,6 +24,10 @@ const SETS = {
   walk: ['calm', 'curious', 'hunting', 'furious', 'shaken'].map((m, i) =>
     mood(m, { v: [1.4, 1.4, 2, 2.6, 2.4][i], ...(m === 'calm' && { stance: 'walk' }) }),
   ),
+  rest: [
+    ['rest', { ...calm, stance: 'rest' }],
+    ['stir', { ...calm, stance: 'stir' }],
+  ],
   gestures: ['double', 'point', 'stamp', 'scream', 'still', 'trudge'].map((g) => mood(g, { mood: 'hunting', stance: g })),
   down: [
     ['dazed', { st: 'broken', mood: 'hunting', stance: 'dazed', runs: 2.2 }],
@@ -45,8 +49,8 @@ for (const id of WHO) {
         ang: Number(o.ang),
         view: o.view,
         size: Number(o.size),
-        tall: 1.75,
-        middle: 1.15,
+        tall: id === 'warden' ? 2.6 : 1.75,
+        middle: id === 'warden' ? 1.9 : 1.15,
         torch: 0,
       });
     }

@@ -33,7 +33,7 @@ function survey(id, plan) {
   const cold = (plan.cold || []).map(([x, y]) => ({ x, y }));
   const level = { id, w, h, rooms, ways, exit, start, floor, conditions, isFloor, roomAt, lamps: lit, cold };
   level.isHole = (x, y) => cell(x, y) === 2;
-  level.posts = rooms.flatMap((r) => r.posts.map(([x, y]) => ({ x, y, r: POST_R })));
+  level.posts = rooms.flatMap((r) => r.posts.map(([x, y, kind]) => ({ x, y, r: POST_R, kind })));
   level.prizeRoom = rooms.findIndex((r) => r.prize);
   Object.assign(level, zones(w, h, floor, plan.doors));
   for (const d of plan.doors.filter((o) => o.inside)) giveToCorridor(level, d);

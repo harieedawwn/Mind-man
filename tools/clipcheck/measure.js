@@ -171,7 +171,7 @@ export function measure(def, o) {
       torso: core(a, parts.torso, 'pelvis', 'neck_01'),
       leg: parts.leg ? core(a, parts.leg, 'thigh_l', 'calf_l') : 0,
     };
-    for (const p of [...parts.torso, ...parts.head, ...(parts.leg || []), ...(parts.foot || [])])
+    for (const p of [...parts.torso, ...(parts.head || []), ...(parts.leg || []), ...(parts.foot || [])])
       note('outside', Math.hypot(p.at.x, p.at.z) - o.r, t, p.bone);
     if (parts.foot && o.feet !== false) feet(a, parts, steps, note, t);
     note('arms', depthIn(parts.arm || [], a, 'pelvis', 'neck_01', sizes.torso), t);
@@ -199,14 +199,16 @@ function feet(a, parts, steps, note, t) {
     lowest[s] = low.at.y;
     note('sunk', -(low.at.y + a.g.position.y), t);
     // carried weight: for the thief his own feet know; for the others a foot near the floor counts
-    const known = a.memory?.feet.list[s === '_l' ? 0 : 1];
-    const down = known ? known.down && a.memory.springs.sit.x < 0.03 && a.memory.springs.sit.x > -0.03 : low.at.y < 0.02;
+    const side = s === '_l' ? 0 : 1;
+    const known = a.memory?.feet.list[side] || (a.acting?.own > 0.99 && a.acting.feet.list[side]);
+    const sits = a.memory && Math.abs(a.memory.springs.sit.x) >= 0.03;
+    const down = known ? known.down && !sits : low.at.y < 0.02;
     const ball = a.bone['ball' + s].getWorldPosition(new T.Vector3());
     const step = (steps[s] ||= {});
     if (!down) step.from = null;
     else if (!step.from) step.from = ball;
     else note('slide', Math.hypot(ball.x - step.from.x, ball.z - step.from.z), t);
-    if (known && down) note('floating', low.at.y, t);
+    if (a.memory && down) note('floating', low.at.y, t);
   }
   if (!a.memory) note('floating', Math.min(lowest._l, lowest._r) + a.g.position.y, t);
 }

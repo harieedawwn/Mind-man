@@ -1,4 +1,5 @@
 // Every event the rules can send. View, ui and audio listen to these and to nothing else.
+// Whatever carries the id of a guard also carries his family (families.js).
 // Contract: frozen during a wave. All events carry k, x, y; the other fields are listed here.
 export const EVENTS = {
   step: 'the hero puts a foot down; a = loudness',
@@ -11,7 +12,7 @@ export const EVENTS = {
   barrier: 'a barrier rises; ang = its facing',
   plant: 'the anchor goes into the floor',
   recall: 'the hero jumps back to his anchor; x2, y2 = where he lands',
-  wake: 'a guard sees him for the first time; type, id. With family = plinths: stone grinds, he is about to move',
+  wake: 'a guard sees him for the first time; type, id. stir = an empty plinth is about to move, and stone grinds first',
   windup: 'a guard starts an attack and still follows the hero; type, id',
   commit: 'the aim is fixed; type, id',
   strike: 'the blow falls; type, id, ang, and what its floor shape needs (len, w, v or r)',
@@ -47,5 +48,6 @@ export const EVENTS = {
 
 export function emit(g, k, x, y, more) {
   if (!EVENTS[k]) throw new Error(`unknown event ${k}: add it to core/events.js`);
-  g.ev.push({ k, x, y, ...more });
+  const family = more?.id === undefined ? undefined : g.guards.find((q) => q.id === more.id)?.family;
+  g.ev.push(family ? { k, x, y, family, ...more } : { k, x, y, ...more });
 }

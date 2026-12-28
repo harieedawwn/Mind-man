@@ -33,4 +33,4 @@ Under 90 draw calls, 120k triangles with shadows, 4 ms of script per frame on th
 - **Contracts are frozen inside a wave**: `core/events.js`, registry shapes, save format, `docs/spec/**`. Need a change? Add 3 lines to `docs/REQUESTS.md` (what, why, what you did meanwhile), keep going with a local stand-in. Never edit another area to make yours fit.
 - Every area can run alone: a fixture state plus the dev page, so nobody waits for anybody.
 - Push small and often: `git pull --rebase`, tests, push. A red main is fixed by whoever made it red, before anything else.
-- A guard's look can be swapped on the present motion with `{ ...ACTORS.ram, id, shape }`; see `lab/guards/kit.js`.
+- A guard's look can be swapped on the present motion with `{ ...ACTORS['ram.locks'], id, shape }`; blocks to build one from are in `src/actors/kit.js`.

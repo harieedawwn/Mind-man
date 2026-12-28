@@ -49,6 +49,16 @@ function column(add, p, rnd) {
     add(box(1.2, 0.16, 1.2), p.x, 0.8 + h, p.y, CEL.stoneLight);
   } else add(new T.ConeGeometry(0.44, 0.34, 6), p.x + 0.05, 0.56 + h, p.y, CEL.stoneLight, { turn: new T.Matrix4().makeRotationZ(0.35) }); // broken off
 }
+/** An empty plinth that has not got up. Its name plate is dark: a lit one is a guard at rest (actors/families/plinths.js). */
+function plinth(add, p, rnd) {
+  const [stone, trim, dark] = ['#625c74', '#837c97', '#24222d'];
+  const h = 1.75 + rnd() * 0.3;
+  add(box(1.16, 0.26, 1.0), p.x, 0.13, p.y, trim);
+  add(box(0.82, h, 0.66), p.x, 0.26 + h / 2, p.y, stone);
+  add(box(1.06, 0.2, 0.86), p.x, 0.34 + h, p.y, trim);
+  add(box(0.44, 0.56, 0.06), p.x, 0.26 + h * 0.62, p.y + 0.34, dark);
+  add(new T.ConeGeometry(0.12, 0.3, 4), p.x - 0.2, 0.58 + h, p.y + 0.05, CEL.stoneLight); // an ankle is all that is left on it
+}
 function brazier(add, p) {
   for (let i = 0; i < 3; i++) {
     const a = i * 2.1 + 0.4;
@@ -101,7 +111,7 @@ export function buildProps(level, lightAt, rnd) {
   const spans = level.posts.map((p) => {
     at(level.zoneAt(p.x, p.y));
     const from = mark();
-    column(add, p, rnd);
+    (p.kind === 'plinth' ? plinth : column)(add, p, rnd);
     return [...from, mark()[1]];
   });
   for (const p of [...level.lamps, ...level.cold]) {

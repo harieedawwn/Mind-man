@@ -223,7 +223,7 @@ function settleRoom(rng, place, o, conditions) {
     guards: crew.map((type, i) => [type, ...spots[i % spots.length]]),
     spots,
     seals: put('S'),
-    posts: put('o'),
+    posts: put('o').map((at, i) => (!o.strong && o.depth && i % 3 === d.id.length % 3 ? [...at, 'plinth'] : at)), // an honest one, among which others wait
     lamps: put('*'),
     loot: chests.map(([x, y], i) => [x, y, Math.round(each * parts[i] * worth), i < boxes ? 'strongbox' : 'crate']),
     big: put('B').map(([x, y]) => [x, y, Math.round((v.big + v.deeper * o.depth) * worth), 'reliquary']),

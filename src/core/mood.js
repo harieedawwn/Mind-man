@@ -30,6 +30,7 @@ export const freshMind = (q) => ({
   ay: q.y,
   mx: 0, // and how the hero was moving
   my: 0,
+  wakes: 0, // before this moment a plinth that begins to stir does nothing
   due: null, // a reaction on its way: people need a moment
   look: q.ang ?? PI / 2,
   beat: '', // a short gesture that stops him
@@ -134,10 +135,12 @@ const part = (n) => n - Math.floor(n);
 export function react(g, q, news, more = 0) {
   const m = q.mind;
   if (m.due && RANK[m.due.kind] >= RANK[news.kind]) return;
+  const own = 0.2 + 0.2 * part(q.id * 0.618034 + g.seed * 0.137);
   const stone = !m.due && atRest(q);
-  const wait = more + 0.2 + 0.2 * part(q.id * 0.618034 + g.seed * 0.137) + (stone ? STIR : 0);
-  if (stone) emit(g, 'wake', q.x, q.y, { type: q.type, id: q.id, family: q.family }); // never without a sound first
-  m.due = { ...news, t: m.due ? Math.min(m.due.t, g.t + wait) : g.t + wait };
+  const wait = more + own + (stone ? STIR : 0);
+  if (stone) m.wakes = g.t + own + STIR;
+  if (stone) emit(g, 'wake', q.x, q.y, { type: q.type, id: q.id, stir: true }); // never without a sound first
+  m.due = { ...news, t: Math.max(m.wakes, m.due ? Math.min(m.due.t, g.t + wait) : g.t + wait) };
 }
 const APART = 0.05; // two guards never react in the same frame
 export function reactions(g, q) {

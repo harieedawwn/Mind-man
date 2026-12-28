@@ -1,14 +1,30 @@
 // Few-words building blocks on top of the game's Forge: closed solids with flat facets, tubes, plates, hoops, simple limbs.
 import * as T from 'three';
-import { J } from './forge.js';
-import { CLOTH, GLOW, grip } from './parts.js';
-export { J };
+import { CLOTH, GLOW } from './parts.js';
+import { makeRig } from './rig.js';
 export const v = (x, y, z) => new T.Vector3(x, y, z);
 export const TAU = Math.PI * 2;
 /** The one light mark of a face: warm bone white, never gold (loot), cyan (tools) or red (danger). */
 export const LIGHT = '#f4e8cf';
 export const S = { stone: CLOTH, iron: [0.45, 0.5, 0], pale: [0.12, 0.5, 0], cloth: CLOTH, glow: GLOW };
-export const CORE = 'spine_02'; // big stiff bodies hang here: they tilt as one piece when he bends
+export const CORE = 'spine_02';
+/** Shoulders and hips for a body as wide as a block: arms and legs come out of its sides, not out of its middle. */
+export const BROAD = makeRig({ size: { upperarm: 2.7, lowerarm: 1.15, hand: 1.15, thigh: 1.9 } });
+const ALONG = [[0.7, 'pelvis'], [1.0, 'spine_01'], [1.3, CORE], [1.75, 'spine_03']]; // prettier-ignore
+/** Bones for something tall in one piece: it bends along its height like a plank or a full sack instead of tipping like a board. */
+export const FLEX = (_, __, p) => {
+  const i = ALONG.findIndex(([y]) => p.y < y);
+  if (i < 0) return [['spine_03', 1]];
+  if (!i) return [['pelvis', 1]];
+  const [[a, below], [b, above]] = [ALONG[i - 1], ALONG[i]];
+  const k = (p.y - a) / (b - a);
+  return [[below, 1 - k], [above, k]]; // prettier-ignore
+};
+/** The same, and what lies above `from` looks where the head looks: cloth that is pulled along by the face in it. */
+export const PULLED = (from, to, most) => (j, k, p) => {
+  const h = Math.min(1, Math.max(0, (p.y - from) / (to - from))) * most;
+  return [...FLEX(j, k, p).map(([n, w]) => [n, w * (1 - h)]), ['head', h]];
+};
 
 const middle = (row) => row.reduce((a, p) => a.add(p), v(0, 0, 0)).divideScalar(row.length);
 /** Rows of points, one closed ring each, become a closed solid that always faces outward. c: colour or (row, column) => colour. */
@@ -92,9 +108,17 @@ export const SIDE = [
   ['_l', 1],
   ['_r', -1],
 ];
-const lerp = (a, b, t) => J[a].clone().lerp(J[b], t);
+const between = (f) => (a, b, t) => f.rig.J[a].clone().lerp(f.rig.J[b], t);
+/** Where a hand holds: o the place, up along the thing, out across it. */
+function grip(f, s) {
+  const i = f.rig.id['hand' + s];
+  const ax = (x, y, z) => v(x, y, z).applyQuaternion(f.rig.restQ[i]);
+  return { o: f.rig.restP[i].clone().add(ax(s === '_l' ? -0.02 : 0.02, 0.085, 0)), up: ax(0, 0, 1), out: ax(0, 1, 0) };
+}
 /** r: [shoulder, elbow, wrist, fist]. */
 export function arms(f, r, c, { hand = c, n = 6, sides = SIDE, s, long = 1 } = {}) {
+  const lerp = between(f);
+  const { J } = f.rig;
   for (const [q] of sides) {
     const [u, l, h] = ['upperarm' + q, 'lowerarm' + q, 'hand' + q];
     tube(
@@ -106,29 +130,31 @@ export function arms(f, r, c, { hand = c, n = 6, sides = SIDE, s, long = 1 } = {
       { n, s },
     );
     if (!r[3]) continue;
-    const G = grip(q);
+    const G = grip(f, q);
     const at = (d) => J[h].clone().addScaledVector(G.out, d);
     tube(f, [at(-0.03), at(0.03), at(0.1 * long), at(0.16 * long)], [r[2], r[3], r[3] * 0.95, r[3] * 0.55], hand, h, { n, s });
   }
 }
 /** r: [hip, knee, ankle], foot: half its width. */
 export function legs(f, r, c, { foot = 0.06, boot = c, n = 6 } = {}) {
+  const lerp = between(f);
+  const { J } = f.rig;
   for (const [q] of SIDE) {
     const [t, k, a] = ['thigh' + q, 'calf' + q, 'foot' + q];
     tube(f, [lerp(t, k, -0.05), lerp(t, k, 0.5), lerp(t, k, 1), lerp(k, a, 0.95)], [r[0], r[0], r[1], r[2]], c, ['pelvis', t, k, a], { n });
     const x = J[a].x;
     const h = foot * 1.1;
-    const rows = [[-0.11, h], [0.06, h * 1.35], [0.2, h * 0.8]].map(([z, tall]) => [v(x - foot, 0, z), v(x + foot, 0, z), v(x + foot * 0.8, tall, z), v(x - foot * 0.8, tall, z)]); // prettier-ignore
+    const rows = [[-0.11, h], [0.06, h * 1.35], [0.18, h * 0.8]].map(([z, tall]) => [v(x - foot, 0, z), v(x + foot, 0, z), v(x + foot * 0.8, tall, z), v(x - foot * 0.8, tall, z)]); // prettier-ignore
     solid(f, rows, boot, [a, 'ball' + q]);
   }
 }
 /** A long thing in the right (or left) hand, along the hand's own forward. pts: [across, along]. */
 export function held(f, q, pts, thick, c, o = {}) {
-  const G = grip(q);
+  const G = grip(f, q);
   plate(f, pts, G.out, G.up, G.o, thick, c, 'hand' + q, { bevel: 0.03, ...o });
 }
 export function rod(f, q, from, to, r, c, o = {}) {
-  const G = grip(q);
+  const G = grip(f, q);
   tube(f, [from, to].map((d) => G.o.clone().addScaledVector(G.up, d)), [r, r], c, 'hand' + q, o); // prettier-ignore
 }
 /** A flat glowing shape a little in front of a surface. */

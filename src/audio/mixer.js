@@ -1,6 +1,6 @@
 // Decides what is heard: which take, how loud, how dull, what gives way. No Web Audio here, so tests and the offline render use the same rules.
 // hear() returns orders for graph.js: start, level, place, stop, duck. Times are seconds of the sound clock.
-import { CLIMB, DANGER, cueFor } from './cues.js';
+import { CLIMB, DANGER, MATERIAL, cueFor } from './cues.js';
 import SOUNDS from './sounds.json' with { type: 'json' };
 const HALF = 10; // metres at which a sound has half its level
 const DULL = 14.6; // metres over which the high end fades
@@ -108,7 +108,12 @@ export function makeMixer() {
     last[key] = t;
     if (cue.duck) orders.push({ do: 'duck', to: cue.duck[0], hold: cue.duck[1], at: t });
     const delay = cue.delay || 0;
-    if (cue.sound) start(orders, e, cue, cue.sound, t, { place, slow, rate: cue.rate, delay });
+    if (cue.sound) start(orders, e, cue, cue.sound, t, { place, slow, delay, rate: cue.rate });
+    const own = cue.material && MATERIAL[e.family];
+    if (own) {
+      const under = { ...place, gain: place.gain * own.share };
+      start(orders, e, { ...cue, rank: 1 }, own.sound, t, { place: under, slow, delay: delay + 0.04, rate: own.rate });
+    }
     const step = cue.climb && climb(cue.climb, t);
     if (step) start(orders, e, { ...cue, rank: 3 }, step.sound, t, { place, slow, rate: step.rate, delay: cue.sound ? 0.12 : 0 });
     return orders;

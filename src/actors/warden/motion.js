@@ -28,7 +28,7 @@ const poses = {
   }, // prettier-ignore
   // stops holding back: the blade high in both hands, the whole load leaning forward with him
   furious: {
-    hz: 3.4, y: -0.14, lean: 0.36, nod: -0.06, shrug: 0.5, wide: 0.2, stagger: 0.2, flare: 0.8, shake: 0.2, breath: [0.7, 2.2],
+    hz: 3.4, y: -0.24, lean: 0.62, nod: -0.3, shrug: 0.5, wide: 0.2, stagger: 0.2, flare: 0.8, shake: 0.2, breath: [0.7, 2.2],
     r: [-0.3, 1.62, 0.18], l: [-0.1, 1.7, 0.22], blade: [0.35, 0.75, -0.5],
     loop: [[0.8, { twist: -0.25 }], [1.5, { twist: 0.2, y: -0.2 }]],
   }, // prettier-ignore

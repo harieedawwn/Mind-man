@@ -115,6 +115,13 @@ export class Figure {
       this.limbs['leg' + s] = limb(['thigh' + s, 'calf' + s, 'foot' + s]);
     }
   }
+  /** Takes the recorded life out of him: k of the way to the resting body. */
+  square(k) {
+    for (let i = 0; i < this.L.length; i += 4) {
+      for (let n = 0; n < 4; n++) t4[n] = this.restL[i + n];
+      toward(this.L, i, t4, k);
+    }
+  }
   /** Works out every bone. c: { x, y, z: hips moved; lean, roll, twist: torso; blow: bend of the back alone; neck, head: [forward, round, sideways]; shrug, tuck } */
   stand(c) {
     const { L, Q, P, at, up, id, hip } = this;
@@ -222,6 +229,7 @@ export class Figure {
     toward(this.Q, E * 4, t4, k);
     times(t4, 0, this.Q, E * 4, this.restL, (E + 1) * 4);
     toward(this.Q, (E + 1) * 4, t4, k);
+    this.hang(E + 1, E);
   }
   /** Hands the turns to the skeleton. The whole body tips over his feet by tilt (forward) and side, and is lifted by lift. */
   write(tilt, side, lift) {

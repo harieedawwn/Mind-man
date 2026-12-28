@@ -23,6 +23,7 @@ const EVENT_CUES = {
   plant: { sound: 'plant', rank: 3 },
   recall: { sound: 'recall', rank: 4 },
   wake: { sound: 'wake', rank: 1 },
+  'wake.stir': { sound: 'wake', rank: 6, rate: 1.15 }, // stone grinds: something here is no furniture
   hoof: { sound: 'hoof', rank: 7, moves: 'strike' },
   crash: { sound: 'crash', rank: 7, ends: 'strike', duck: [0.6, 0.3] },
   break: { sound: 'break', rank: 5, stops: ['windup', 'commit', 'strike'], climb: 'trick' },
@@ -67,10 +68,10 @@ const EVENT_CUES = {
 };
 /** One of these per guard: stone slab (Headsman), hooves on gravel (Ram), sand (Shade), pebbles (Lodestar), low slabs and loot (Warden). */
 const GUARD_CUES = {
-  notice: { sound: 'notice', rank: 2 },
-  spot: { sound: 'spot', rank: 6 },
+  notice: { sound: 'notice', rank: 2, material: true },
+  spot: { sound: 'spot', rank: 6, material: true },
   lose: { sound: 'lose', rank: 1 },
-  'mood.furious': { sound: 'temper', rank: 6, delay: 0.3 },
+  'mood.furious': { sound: 'temper', rank: 6, delay: 0.3, material: true },
   'mood.shaken': { sound: 'temper', rank: 4, delay: 0.3 },
   windup: { sound: 'windup', rank: 7, duck: [0.75, 0.8] },
   commit: { sound: 'commit', rank: 8, stops: ['windup'], duck: [0.5, 0.5] },
@@ -103,6 +104,12 @@ export const UI_CUES = {
   confirm: { id: 'confirm', sound: 'confirm' },
   refuse: { id: 'refuse', sound: 'press', rate: 0.6 }, // lower and duller than a press
 };
+/** What his family is made of, heard under what his job says when he minds you. Never under a blow: those are learned by ear. */
+export const MATERIAL = {
+  plinths: { sound: 'chip', rate: 0.7, share: 0.3 }, // stone on stone
+  locks: { sound: 'confirm', rate: 0.75, share: 1 }, // a bolt goes home
+  stayed: { sound: 'lift', rate: 1.25, share: 1 }, // boards and what is in them
+};
 let table = null;
 
 /** All cues by id. Made on first use, when the guards are registered. */
@@ -117,6 +124,7 @@ export function cues() {
 }
 export function cueFor(e) {
   const all = cues();
+  if (e.k === 'wake' && e.stir) return all['wake.stir'];
   if (e.k === 'break' && e.wounds === 2) return all['break.2'];
   if (e.k === 'threat' && all[`threat.${e.level}`]) return all[`threat.${e.level}`];
   if (e.k === 'copy' && all[`copy.${e.tool}`]) return all[`copy.${e.tool}`];

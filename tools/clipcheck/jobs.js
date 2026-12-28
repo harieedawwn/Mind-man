@@ -3,6 +3,8 @@ import { ACTORS } from '../../src/actors/index.js';
 import { GUARDS } from '../../src/rules.js';
 import { TUNE } from '../../src/content/tuning.js';
 const MOODS = ['curious', 'hunting', 'furious', 'shaken'];
+/** What a guard's posture must keep to everywhere. His blows are recorded clips, and how far a wide or bent body reaches out is only printed. */
+const POSTURE = ['sunk', 'floating', 'slide', 'cloth'];
 const STATES = ['sleep', 'idle', 'walk', 'lock', 'commit', 'fire', 'rest', 'crash', 'broken'];
 
 export function jobs(only) {
@@ -23,13 +25,14 @@ export function jobs(only) {
         name: st,
         state: { st: walking ? 'idle' : st, v },
         runs: !walking,
+        strict: ['sleep', 'idle', 'walk'].includes(st) && POSTURE,
         time: 1.2,
         r: GUARDS[def.job].r,
         feet: def.job !== 'lodestar',
       });
     }
     for (const mood of MOODS)
-      out.push({ id: def.id, name: mood, state: { st: 'idle', mood }, time: 2, r: GUARDS[def.job].r, feet: def.job !== 'lodestar' });
+      out.push({ id: def.id, name: mood, state: { st: 'idle', mood }, time: 2, strict: POSTURE, r: GUARDS[def.job].r, feet: def.job !== 'lodestar' });
   }
   return out;
 }

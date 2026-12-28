@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { EVENTS } from '../../src/core/events.js';
 import { GUARDS } from '../../src/rules.js';
-import { cueFor, cues, UI_CUES } from '../../src/audio/cues.js';
+import { MATERIAL, cueFor, cues, UI_CUES } from '../../src/audio/cues.js';
 import { heardFrom, makeMixer, MOST_LOUD, SLOW_RATE } from '../../src/audio/mixer.js';
 import { MUSIC, musicFor } from '../../src/audio/music.js';
 import SOUNDS from '../../src/audio/sounds.json' with { type: 'json' };
@@ -109,4 +109,13 @@ test('sound files stay under 2.5 MB and the credits name every recording in them
     assert.ok(credits.includes(`/s/${id}/`), `freesound ${id} is not credited`);
   for (const f of readdirSync('assets/sfx')) assert.ok(credits.includes(f), `${f} is not credited`);
   assert.ok(existsSync('assets/sfx/quarry.mp3'));
+});
+test('a family is heard under a guard who minds you, never under his blow', () => {
+  const heard = (k, family, more) =>
+    starts(makeMixer().hear({ k, type: 'ram', id: 1, family, ang: 0, ...more }, here, 1)).map((o) => o.sound);
+  const under = Object.keys(MATERIAL).map((f) => heard('spot', f).join());
+  assert.equal(new Set(under).size, 3);
+  assert.ok(under.every((s) => s.startsWith('spot.ram,')));
+  for (const f of Object.keys(MATERIAL)) for (const k of ['windup', 'commit', 'strike']) assert.deepEqual(heard(k, f), [`${k}.ram`]);
+  assert.deepEqual(heard('wake', 'plinths', { stir: true }), ['wake']);
 });

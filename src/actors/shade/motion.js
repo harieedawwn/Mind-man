@@ -7,7 +7,11 @@ const LEAP = 'jump-attack';
 const chest = new T.Quaternion();
 const HANG = [0.05, -1, 0.12];
 
+const REST = { hz: 3, lean: 0.02, nod: 0.25, rise: -0.62, breath: [0.1, 0], wide: -0.05, r: [-0.13, 0.98, 0.02], l: [0.13, 0.98, 0.02], blade: [0.12, 1, -0.05], bladeL: [-0.12, 1, -0.05] }; // prettier-ignore
 const poses = {
+  // a plinth among plinths: upright, his legs drawn in under the stone, so it stands on the floor; then it trembles and gets up
+  rest: REST,
+  stir: { ...REST, shake: 1, rise: REST.rise + 0.06 },
   // hangs like a coat on a nail: narrow, head bowed, blades straight down
   calm: {
     hz: 1.4, nod: 0.45, wide: -0.04, shrug: -0.4, sway: [0.16, 0.04], breath: [0.12, 0.6], flare: 0,
