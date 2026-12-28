@@ -158,4 +158,4 @@ good: new tools after jobs 2, 5, 9, 11, 13; most jobs in a row without anything 
 - **Chưa thử được / đã giả định**: trang bị, 5 công cụ mới và mọi biến thể là đồ thế chỗ, chờ P14; loại rương đoán theo giá trị, chờ P11; sở thích người chơi là giả định.
 - **Cậu cần làm**: 1. Đọc bảng tên và câu mô tả ở trên, ghi chỗ không ưng vào `docs/INBOX.md`.
 - **Link**: `docs/phases/P12-growth.md`
-- **Tiếp theo**: P13 · Home, and the moment the lid opens · Opus 5.6 · medium (song song với P11, P14 đang chạy)
+- **Tiếp theo**: P13 · Home, and the moment the lid opens · Opus 5.6 · medium (chờ P11 xong vì cùng sửa `src/audio/cues.js`)
