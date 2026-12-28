@@ -45,7 +45,9 @@ export function settle(result, owned) {
   const { job } = owned;
   if (!job || result?.seed !== job.seed) return owned;
   const d = dice(owned.seed, 'home', owned.jobs, job.seed);
-  const seeds = new Set(owned.chests.map((c) => c.seed));
+  // a building played again holds the same chests: one that still waits at home or in the lost bag keeps its content for itself
+  const waiting = [...owned.chests, ...(owned.lost || []), ...(owned.bench ? [owned.bench.chest] : [])];
+  const seeds = new Set(waiting.map((c) => c.seed));
   const carried = (result.chests || []).map(({ kind, v, seed }) => {
     const own = Number.isInteger(seed) && !seeds.has(seed) ? seed : d.seed();
     seeds.add(own);
@@ -70,7 +72,8 @@ export function settle(result, owned) {
     ...(!owned.jobs || (lost % 2 === 0 && carried.length) ? ['strongbox'] : []),
   ]);
   next.chests = [...owned.chests, ...(pocket ? [pocket] : []), ...help];
-  next.lost = has(owned, 'rescue-job') && gone.length ? gone : has(owned, 'long-memory') ? owned.lost : null;
+  const bag = [...(has(owned, 'long-memory') ? owned.lost || [] : []), ...(has(owned, 'rescue-job') ? gone : [])];
+  next.lost = bag.length ? bag : null;
   next.luck = { ...owned.luck, lost, tool: owned.luck.tool + (next.chests.length > owned.chests.length ? 1 : 0) };
   return next;
 }

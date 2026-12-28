@@ -83,12 +83,22 @@ export function evening(who, start, see = () => {}) {
     if (best) owned = equip({ gear: [best] }, owned);
   }
   const tools = [...owned.tools].sort((a, b) => liking(who, b) - liking(who, a)).slice(0, 3);
-  return equip({ tools }, owned);
+  const mine = tools.map((id) => [
+    id,
+    owned.changes.filter((c) => c.startsWith(`${id}.`)).sort((a, b) => liking(who, b) - liking(who, a))[0],
+  ]);
+  const changes = Object.fromEntries(mine.filter(([, c]) => c).map(([id, c]) => [id, c.split('.')[1]]));
+  return equip({ tools, changes }, owned);
+}
+/** The job he asks for: a bold one takes the hardest he may. The first is the building made by hand, as in src/evening.js. */
+export function wanted(who, owned) {
+  const may = asks(owned);
+  const harder = who.bold ? may : { heat: 0, conditions: [] };
+  return jobFor({ place: 'vault', ...harder, seed: owned.jobs ? undefined : 0 }, owned);
 }
 /** A job from the door to the end of the evening. outcome: { out, chests: [{ kind, v }] }. */
 export function day(who, owned, outcome, see) {
-  const may = asks(owned);
-  const job = jobFor({ place: 'vault', heat: who.bold ? may.heat : 0, conditions: who.bold ? may.conditions : [] }, owned);
+  const job = wanted(who, owned);
   const chests = outcome.chests.map((c, i) => ({ ...c, seed: job.seed + i + 1 }));
   return evening(who, settle({ ...outcome, chests, seed: job.seed }, leave(job, owned)), see);
 }

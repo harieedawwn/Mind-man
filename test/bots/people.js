@@ -16,7 +16,8 @@ export const LEVELS = {
 export const PLANS = {
   careful: { commons: 2, strong: 0, stays: false },
   usual: { commons: 3, strong: 1, stays: false },
-  greedy: { commons: 7, strong: 2, stays: true },
+  greedy: { commons: 7, strong: 2, stays: false },
+  reckless: { commons: 7, strong: 2, stays: true },
 };
 const HERO = 0.4;
 const SCREEN = [11, 7.5];
@@ -127,6 +128,7 @@ const chestsIn = (g, room) => g.loot.filter((c) => g.level.roomAt(c.x, c.y) === 
 /** The nearest room he has not dealt with, counted in doors: he does not know the building, only what joins where he stands. */
 function nextRoom(g, m, wants) {
   const { rooms } = g.level;
+  if (!rooms[0].next) return rooms.findIndex((r, i) => i && !m.done.has(i) && wants(r)); // laid by hand: one long loop, in this order
   const queue = [Math.max(0, m.lastRoom ?? 0)];
   const known = new Set(queue);
   for (const i of queue) {
@@ -149,6 +151,11 @@ function choose(g, m, plan) {
   if (m.target < 0 && m.strong < plan.strong) m.target = nextRoom(g, m, (r) => r.strong);
   return m.target;
 }
+/** In the building laid by hand every room bars the next one until its own stones are broken. The only way on: even who never baits tries. */
+const barred = (g, m) => {
+  const { rooms } = g.level;
+  return !rooms[0].next && m.target > g.room && g.room > 0 && !g.doors[rooms[g.room].door]?.open;
+};
 /** Between a guard and a stone, close to the stone. A new pair when this one does not work. */
 function baitAt(g, m) {
   const seals = g.seals.filter((s) => s.room === g.room && s.hp > 0);
@@ -195,7 +202,7 @@ export function person(level, plan) {
       m.readT = g.t + level.look * (g.room ? 1 : 0.5);
     }
     const target = choose(g, m, plan);
-    const baiting = g.strong[g.room] === 'shut' && level.baits;
+    const baiting = (g.strong[g.room] === 'shut' && level.baits) || barred(g, m);
     const spot = baiting && baitAt(g, m);
     m.baiting = !!spot; // his own barrier would save the stone too
     // at the stone he waits until the aim is fixed; from the Shade he walks off at once, it strikes where he stood

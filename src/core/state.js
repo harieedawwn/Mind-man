@@ -74,10 +74,10 @@ export function newRun({ place, seed = 1, heat = 0, conditions = [], loadout }) 
 }
 
 const HELP = ['headsman', 'ram', 'shade']; // who comes when the job is played again, harder
-/** Every step of heat brings new company: first one more in the strongrooms, then one more in the others, and so on. */
+/** Every step of heat brings one more guard into every room, as far as there is a place for him. */
 function reinforce(g) {
   g.level.rooms.forEach((r, room) => {
-    const more = r.strong ? (g.heat + 1) >> 1 : r.depth ? g.heat >> 1 : 0;
+    const more = r.strong || r.depth ? g.heat : 0;
     const taken = (at) => g.guards.some((q) => q.hx === at[0] && q.hy === at[1]);
     const free = (r.spots || []).filter((at) => !taken(at));
     for (let i = 0; i < Math.min(more, free.length); i++) {

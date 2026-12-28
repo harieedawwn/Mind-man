@@ -7,7 +7,7 @@ export const dice = (seed) => {
   let s = (seed * 977 + 13) % 2147483647;
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 };
-const attackers = (g, room) => g.guards.filter((q) => q.room === room && GUARDS[q.type].spaced);
+const attackers = (g, room) => g.guards.filter((q) => q.room === room && !q.felled && GUARDS[q.type].spaced);
 const isSeal = (room) => (s) => s.room === room && s.hp > 0;
 
 const inRoom = (g, room) => g.loot.filter((c) => g.level.roomAt(c.x, c.y) === room);
@@ -27,6 +27,7 @@ function bait(g, m, seal, guards) {
   m.bait = (m.bait || 0) + 1; // the same spot keeps failing when a column stands between: walk off and come back
   if (m.bait % 1200 > 960) return g.level.rooms[g.room].entry;
   const q = guards.find((o) => o.st === 'lock') || guards[0];
+  if (guards.every((o) => o.mind?.mood === 'calm') && Math.hypot(q.x - p.x, q.y - p.y) > 4) return [q.x, q.y]; // nobody has seen him: he shows himself
   const a = Math.atan2(q.y - seal.y, q.x - seal.x);
   const lane = [seal.x + Math.cos(a) * 2, seal.y + Math.sin(a) * 2];
   return [...lane, Math.hypot(seal.x - p.x, seal.y - p.y) < 5];

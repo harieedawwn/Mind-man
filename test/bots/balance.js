@@ -13,18 +13,20 @@ const LAST = 'docs/balance-last.json';
 const LIMIT = 600; // seconds of play; nobody stays longer
 /** Who plays what. The heat is the one a player of that level has reached. */
 const GROUPS = {
-  first: ['weak', 'careful', 0],
+  first: ['weak', 'careful', 0], // always building 0, the one made by hand: there the game begins
   usual: ['average', 'usual', 0],
   expert: ['good', 'usual', 2],
   weakGreed: ['weak', 'usual', 0],
-  weakMore: ['weak', 'greedy', 0],
+  weakMore: ['weak', 'reckless', 0], // one who stopped in time would never reach the strongrooms that catch him
   goodGreed: ['good', 'usual', 0],
   goodMore: ['good', 'greedy', 0],
 };
 
-export function play(group, seed) {
+/** job: what he left home for, when he has a home (career.js). see(g): called after every tick, may stop the job with a problem. */
+export function play(group, seed, job, see) {
   const [level, plan, heat, tools] = GROUPS[group] || group.split(','); // or three words, for a question of the moment; a fourth: swap+push+ping
-  const setup = { place: 'vault', seed, heat: Number(heat), ...(tools && { loadout: makeLoadout({ tools: tools.split('+') }) }) };
+  const loadout = tools && { loadout: makeLoadout({ tools: tools.split('+') }) };
+  const setup = job || { place: 'vault', seed: group === 'first' ? 0 : seed, heat: Number(heat), ...loadout };
   const g = newRun({ ...setup, place: PLACES.vault });
   const rec = new Recorder(setup);
   const act = person(LEVELS[level], PLANS[plan]);
@@ -34,7 +36,7 @@ export function play(group, seed) {
   let move = 0;
   let focus = 0;
   let pulled = -9;
-  for (; m.tick < LIMIT * 60 && g.state === 'play'; m.tick++) {
+  for (; m.tick < LIMIT * 60 && g.state === 'play' && !o.problem; m.tick++) {
     const want = act(g, null, m, rnd);
     move = packMove(want.x, want.y, move);
     const input = { ...IDLE, move, focus: !!want.focus, acts: want.acts };
@@ -43,6 +45,7 @@ export function play(group, seed) {
     const before = { ...g.cd };
     const spike = !!g.anchor;
     step(g, input);
+    o.problem = see?.(g);
     for (const id of g.loadout.tools) if (g.cd[id] > before[id]) o.tools[id] = 1;
     if (spike !== !!g.anchor) o.tools.anchor = 1;
     const r = g.room >= 0 && g.level.rooms[g.room].depth ? (o.rooms[g.room] ||= room(g)) : null;
@@ -72,7 +75,8 @@ export function play(group, seed) {
     o.ring = g.t - pulled < 2;
   }
   o.rooms = Object.values(o.rooms);
-  if (process.env.CODES) o.code = rec.code(g);
+  if (job) Object.assign(o, { g, code: rec.code(g) });
+  else if (process.env.CODES) o.code = rec.code(g);
   return o;
 }
 const room = (g) => {

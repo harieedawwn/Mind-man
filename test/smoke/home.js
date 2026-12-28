@@ -1,6 +1,7 @@
 // The whole round on the page: a job lost and a job done, home, three kinds of chest, keep, buy, merge, dress, the next job. And closed in between.
 import assert from 'node:assert/strict';
 import { HIDEOUT } from '../../src/content/hideout/index.js';
+import { begin } from '../../src/growth/index.js';
 import { TOOLS } from '../../src/rules.js';
 import { PAGE, frames, layoutProblems, open, waitReady } from './page.js';
 const BUDGET = { calls: 90, triangles: 120000 };
@@ -248,4 +249,48 @@ export async function noReading(browser, shape) {
   assert.deepEqual(errors, []);
   await context.close();
   return did.join(' ');
+}
+
+/** The seams between job and home: the page closed in the middle of a job, home without finishing it, and the game open in two tabs. */
+export async function seams(browser, shape) {
+  const { page, context, errors } = await open(browser, shape, '');
+  const seed = (p) => p.evaluate(() => window.__mm.game.g.seed);
+  const rich = { ...begin(5), jobs: 4, coin: 500, tools: Object.keys(TOOLS).slice(0, 5), home: ['hard-door'], chests: [chest('crate', 1)] };
+  await page.evaluate((owned) => window.__mm.evening.store.put(owned), rich);
+
+  // closed in the middle of a job: the same building waits, nothing is gone, and it pays once
+  await reopen(page);
+  await press(page, '#leave');
+  await frames(page, 5);
+  const first = await seed(page);
+  await reopen(page);
+  assert.deepEqual([(await owned(page)).chests.length, (await owned(page)).job.seed], [1, first]);
+  await page.evaluate(() => (window.__mm.evening.home.on ? window.__mm.evening.go() : null));
+  await frames(page, 5);
+  assert.equal(await seed(page), first, 'he cannot change the building by closing the page');
+
+  // home from the pause menu: the job was not finished, nothing is paid and nothing is lost
+  await page.click('#stop');
+  await page.click('#go-home');
+  await frames(page, 5);
+  assert.deepEqual([(await owned(page)).jobs, (await owned(page)).chests.length], [4, 1]);
+
+  // a second tab buys something; the first one must not write its old record over it
+  const other = await context.newPage();
+  await reopen(other);
+  await other.evaluate(() => window.__mm.evening.store.put({ ...window.__mm.evening.store.owned, coin: 77, goods: [] }));
+  await page.waitForFunction(() => window.__mm.evening.store.owned.coin === 77, null, { timeout: 5000 });
+  await page.evaluate(() => window.__mm.settings.set({ shake: 0.5 }));
+  assert.equal((await owned(page)).coin, 77);
+  await other.close();
+
+  // out, and the screen of the end shown only once: the same job told twice pays once
+  await page.evaluate(() => window.__mm.evening.go());
+  await finish(page, 'out', [chest('crate', 5)]);
+  await frames(page, 3);
+  const paid = await owned(page);
+  await page.evaluate(() => window.__mm.evening.end());
+  assert.deepEqual([paid.jobs, (await owned(page)).jobs, (await owned(page)).chests.length], [5, 5, paid.chests.length]);
+  assert.deepEqual(errors, []);
+  await context.close();
 }

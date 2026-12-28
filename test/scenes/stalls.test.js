@@ -53,3 +53,19 @@ test('A guard who meets a plinth at rest on his way gets round it', () => {
 test('A Ram who runs into the Warden during his entrance does not leave him on his knees', () => {
   assert.equal(runJob(jobAt(811)).problem, null);
 });
+for (const [wounds, how] of [
+  [2, 'felled'],
+  [0, 'broken'],
+])
+  // prettier-ignore
+  scene(`Shared Fate: a Ram ${how} by the blow he gives a friend tied to him stays so, his own crash does not undo it`, (s) => {
+    s.room('empty').do('cheat', 'god', 1).guard('headsman', 13, 9);
+    const friend = s.q;
+    s.guard('ram', 13, 5).hero(13, 14).until((o) => o.q.st === 'fire', 30);
+    const ram = s.q;
+    Object.assign(ram, { wounds, open: wounds ? 9 : 0 });
+    s.g.rope = { a: ram, b: friend, len: 9, life: 9, full: 9, reels: false, shared: true };
+    s.do('move', friend.id, Math.round(ram.x * 100 + Math.cos(ram.ang) * 160), Math.round(ram.y * 100 + Math.sin(ram.ang) * 160));
+    s.until(() => friend.wounds > 0, 3).expect(() => !(ram.crash > 0) && (wounds ? ram.felled : ram.broken > 0));
+    s.run(5);
+  });

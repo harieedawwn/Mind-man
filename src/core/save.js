@@ -1,5 +1,5 @@
 // What is kept on the device, in one versioned record. Give it localStorage or anything with getItem and setItem.
-const KEY = 'mindman.save';
+export const KEY = 'mindman.save';
 const ASIDE = 'mindman.save.unread';
 export const VERSION = 3;
 /** What the player can set. quality: auto, low, medium or high. fps: 0 = as the quality says. Volumes, shake: 0 to 1. */
@@ -84,6 +84,11 @@ export function openSave(storage) {
     data,
     /** Was there a record before this start? */
     known,
+    /** Another tab of the game has written: what he owns is what lies on the device, not what this tab remembers. */
+    reread() {
+      const { owned, best } = load(storage);
+      Object.assign(data, { owned, best });
+    },
     set(changes) {
       Object.assign(data, changes);
       try {

@@ -23,6 +23,7 @@ const tune = {
 };
 
 function crash(g, q) {
+  if (q.felled || q.broken > 0) return; // the friend he ran into was tied to him: he is down already
   q.st = 'rest';
   q.time = 0.5;
   q.crash = tune.crash;

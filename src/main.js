@@ -1,7 +1,7 @@
 // Connects the parts: rules (game.js), picture (view/), page (ui/), sound (audio/). Owns the frame loop and nothing else.
 import { PLACES } from './rules.js';
 import { openDiary } from './core/diary.js';
-import { openSave } from './core/save.js';
+import { KEY, openSave } from './core/save.js';
 import { makeGame } from './game.js';
 import { makeLookBack } from './lookback.js';
 import { makeView } from './view/view.js';
@@ -232,6 +232,7 @@ function buildShell() {
     evening.goHome();
   };
   document.addEventListener('visibilitychange', () => document.hidden && running() && !game.tape && pause.enter());
+  addEventListener('storage', (e) => e.key === KEY && e.newValue && evening.elsewhere());
   addEventListener('resize', onSize);
   addEventListener('pointerup', (e) => {
     if (e.pointerType === 'touch' && (!title.on || pause.upright)) full.tapped(e);

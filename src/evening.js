@@ -17,6 +17,10 @@ export function makeStore(save, seed = (Math.random() * 1e9) | 0) {
       this.put(next);
       return true;
     },
+    reread() {
+      save.reread();
+      owned = mend(save.data.owned, seed);
+    },
     put(next) {
       owned = next;
       save.set({ owned });
@@ -52,6 +56,11 @@ export function makeEvening({ save, game, audio, fresh, look }) {
     },
     go,
     goHome,
+    /** He plays in another tab too. A job that runs here goes on; it pays only if it was not finished over there. */
+    elsewhere() {
+      store.reread();
+      if (home.on) home.visit(null);
+    },
     /** The job whose picture stands behind the title. */
     prepare: () => game.start(job()),
     /** From the title: home, or straight to the job for somebody who has never been there. */

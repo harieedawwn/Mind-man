@@ -22,46 +22,68 @@ One change, one line. Measured with `npm run balance` (people with human limits,
 | 28 Dec | common rooms: pressure at least 2, or always 3; lifting 1.1 s | tried, taken back | first job is too safe | first job 98 to 100 % in every case |
 | 28 Dec | last step of Threat; seconds until the first pair, between pairs | 1100 → 1300; 5, 14 → 10, 24 | with P14's tools in, greed brought home less than the usual plan (0.81 to 0.86) | 0.52 of the chance, 1.10 times the worth, 150 jobs each |
 | 28 Dec | a guard who cannot get his turn for 1.5 s gives up the blow | waited for ever → | one Ram hung in a crowd (job 806) | scene of bots, job 806 clean |
+| 28 Dec | every step of heat | strongrooms +1 at heat 1, 3, common rooms +1 at 2, 4 → one more guard in every room per step | heat 1 and 2 hardly cost a good player anything and pay a strongbox or a reliquary | good, heat 2: 67 → 62 % (same 150 buildings; within the error) |
+| 28 Dec | the plan "greedy" in `people.js` | went on with one armour left → goes home then; the old one is now "reckless" | a good player who carries 1000 and has one armour left leaves; the question is whether greed pays for him | good: greedy 63 % out, 1.1 times the worth; reckless 15 to 17 %, 0.4 times |
+| 28 Dec | the row "first job" | random buildings → building 0, the one made by hand, where every player begins | the bots could not even enter it (crash) | 98 → 99 % |
+| 28 Dec | tried for the reckless, taken back: hunters at 18 and 45 s for 10 and 24; no shorter rests from Threat; one attacker at a time in corridors; an armour back after the Warden; deeper rooms worth more | - | reckless was at 15 % | each 17 to 29 %: danger after step 3 comes from everywhere, no single number holds it |
 
 ## Targets missed, and why
-Last run, 28 Dec 2026, 200 jobs a group, all of P11 and P14 in:
+Last run, 28 Dec 2026 (P15), 150 jobs a group. The two rows of the weak were measured again alone with the reckless plan (28 % against 0 %).
 ```
                                                target     now    last
-first job, careful: gets out                  60-70 %     100      99  MISSED
-usual job, average: gets out                  45-55 %      66      61  MISSED
-usual job, good, heat 2: gets out             45-55 %      74      79  MISSED
-strongroom opened by those who enter             60 %      65      60  
-common room he searches, seconds                10-15      14      14  
-common room, blows                                0-1    0.20    0.19  
-strongroom, seconds until open                  40-75      47      45  
-duel with the Warden, seconds, good and greedy      40-60      36      36  MISSED
-Focus empty per strongroom                    about 1    1.08    1.07  
-deaths by the headsman                     under 40 %      30      32  
-deaths by the headsman where he is          over 10 %      35      38  
-deaths by the ram                          under 40 %      24      23  
-deaths by the ram where he is               over 10 %      34      34  
-deaths in the pull of the lodestar          over 10 %      33      40  
-deaths by the shade                        under 40 %      45      45  MISSED
-deaths by the shade where he is             over 10 %      59      61  
-deaths by the warden                       under 40 %    0.83    0.00  
-deaths by the warden where he is            over 10 %     100    0.00  
-swap used, average player                   over 25 %      99      99  
-barrier used, average player                over 25 %      69      61  
-anchor used, average player                 over 25 %      87      88  
+first job, careful: gets out                  60-70 %      99      98  MISSED
+usual job, average: gets out                  45-55 %      59      48  MISSED
+usual job, good, heat 2: gets out             45-55 %      62      60  MISSED
+strongroom opened by those who enter             60 %      66      54  MISSED
+common room he searches, seconds                10-15      14      13  
+common room, blows                                0-1    0.20    0.21  
+strongroom, seconds until open                  40-75      49      51  
+duel with the Warden, seconds, good and greedy      40-60      33      31  MISSED
+Focus empty per strongroom                    about 1    1.15    0.93  
+deaths by the headsman                     under 40 %      35      33  
+deaths by the headsman where he is          over 10 %      44      41  
+deaths by the ram                          under 40 %      27      30  
+deaths by the ram where he is               over 10 %      38      38  
+deaths in the pull of the lodestar          over 10 %      36      45  
+deaths by the shade                        under 40 %      34      35  
+deaths by the shade where he is             over 10 %      46      62  
+deaths by the warden                       under 40 %    3.36    2.17  
+deaths by the warden where he is            over 10 %      50    0.00  
+swap used, average player                   over 25 %      99     100  
+barrier used, average player                over 25 %      75      70  
+anchor used, average player                 over 25 %      83      82  
 weak: chance to get out, greedy / usual     about 0.5    0.00    0.00  MISSED
 weak: worth brought home, greedy / usual      under 1    0.00    0.00  
-good: chance to get out, greedy / usual     about 0.5    0.48    0.42  
-good: worth brought home, greedy / usual       over 1    0.96    0.81  MISSED
-1 never finished: usual 143
-1400 jobs, 200 per group, in 206s. One group is sure to about 7 points.
+good: chance to get out, greedy / usual     about 0.5    0.82    0.32  MISSED
+good: worth brought home, greedy / usual       over 1    1.11    0.51  
+1050 jobs, 150 per group, in 122s. One group is sure to about 8 points.
 ```
-- **First job, careful: 100 %.** He takes two rooms and is out after 43 s with 0.3 blows a room; it takes three to stop him. Three guards' worth of pressure in every room left him at 98 %. Rooms cannot do it: less armour, a third room before the way out pays, or somebody who hunts him at step 2 could. A choice for P15. The bot also knows every rule; a new person does not.
-- **Usual job 66.** It was 58 before P14's tools and the shorter way for guards far off; both make him safer or them more scattered.
-- **Greed.** Good: half the chance, and it brings home about as much (0.96 here, 1.10 in 150 other jobs: within the error, so call it even). To make it clearly pay, raise the last step or the reliquaries. Weak: greedy means strongrooms, and he cannot open them.
-- **Duel 36 s, target 40 to 60.** Bots run from him instead of fighting; most duels end because he loses them.
-- **Deaths by the Warden 1 %** of all: bots read a lone attacker easily, and he knocks chests loose rather than killing. The row "where he is" stands on one or two deaths.
-- **Shade 45 % of deaths.** Up from 34 with P14's tools, which answer lanes better than circles. For P15.
-- 1 of 1400 never finished: usual, building 143, not looked into.
+Careers (`npm run careers`, 10 lives of 30 jobs, spending at home in between):
+```
+career                 jobs     out %  worth home  seconds  gear  changes  steps
+0 average, usual         30        57         346      119   8.8      3.1   13.5
+1 good, reckless         30        10         222      154   6.7      4.1   11.3
+2 weak, careful          30       100         258       43   7.6      1.8   14.0
+3 good, usual            30        93         703      117  10.5      5.1   19.4
+4 average, greedy        30        47         299      121   9.0      2.9   13.7
+5 average, usual         30        47         237      116   9.2      4.5   12.0
+6 good, reckless         30         3          76      138   4.7      3.5    8.1
+7 weak, careful          30       100         263       42   8.4      1.4   12.7
+8 good, usual            30        87         897      132  10.5      2.7   19.2
+9 average, greedy        30        70         699      147  12.0      5.8   20.0
+jobs 1 to 10            100        56         397      125   3.5      2.0    7.2
+jobs 11 to 20           100        69         465      108   9.7      4.0   15.7
+jobs 21 to 30           100        59         337      106  13.0      4.5   20.2
+ok  10 careers, 300 jobs
+```
+- **First job, careful: 99 %.** The first building teaches: one guard, then one, and the way back stays open. Two crates and out after 38 s, hardly a blow. Rules strong enough to catch this bot would catch far more real newcomers, who do not know the rules as he does. Left alone until real first jobs are in the diary; question 1 for the user.
+- **Usual job 59**, 48 and 54 in samples of 50: 55 to 58 together, at the upper edge. Not touched.
+- **Good, heat 2: 62.** One more guard per room and step is all the places of a room allow; faster is not an answer (rule 5 of balance.md).
+- **Strongroom opened 66.** 54 in the last run, 60 to 68 before: within the error.
+- **Greed.** It pays a good player 1.1 times, if he stops at the last armour. The chance falls to 0.8, not to half: the half is met only by who never stops, and he brings home 0.4 times as much. Knowing when to stop is the skill, so this stays.
+- **Weak and greedy: 0 %.** He cannot open strongrooms, and one shut behind him is the end. Question 5.
+- **Duel 33 s.** Bots run and he loses them. Question 4.
+- **Growth** lifts the chance from 56 to about 60 to 70 %. Those who can ask for heat do.
 
 ## P14, sets of three tools
 - `tools/swap.js` cooldown 5 to 7 s: with Swap 8.8 points more got out than without; after it 6.9, in the last sample level with the rest.

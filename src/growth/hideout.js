@@ -32,7 +32,10 @@ const DEARER = 3;
 function ware(id, owned) {
   if (owned.used.includes(id)) return null;
   const found = DEALERS[id](owned, dice(owned.seed, id, owned.jobs));
-  return found && SELLS[id].includes(found.type) ? found : null;
+  // he may shop while a chest lies open: what he could keep from it is not sold to him a second time
+  const onBench = owned.bench?.items.some((i) => i.type === found?.type && i.id === found.id);
+  const once = ['tool', 'change'].includes(found?.type);
+  return found && SELLS[id].includes(found.type) && !(once && onBench) ? found : null;
 }
 
 /** All he could buy, cheapest first: { id, station, price } for a step, with item for a ware. Whether he has the coin is not asked. */
