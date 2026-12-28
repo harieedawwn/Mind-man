@@ -120,7 +120,7 @@ export function cues() {
   table = {};
   for (const [id, c] of Object.entries({ ...EVENT_CUES, ...HOME_CUES })) table[id] = { id, ...c };
   for (const [k, c] of Object.entries(GUARD_CUES))
-    for (const type of Object.keys(GUARDS))
+    for (const type of Object.keys(GUARDS).filter((id) => !id.includes('.')))
       table[`${k}.${type}`] = { id: `${k}.${type}`, ...c, sound: `${c.sound}.${type}`, ...OWN[`${k}.${type}`] };
   return table;
 }

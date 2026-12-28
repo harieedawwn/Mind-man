@@ -97,7 +97,7 @@ async function devPage(browser, shape) {
     assert.equal(await page.evaluate(() => window.__mm.game.g.bars.length), 1, 'keys still play the game after a dev button');
   }
   const labels = await page.$$eval('.dev-body button', (all) => all.map((b) => b.textContent));
-  for (const want of ['The gate', 'The Ram', 'No damage', 'Bodies', 'crack', 'strike.ram', 'Copy bug report'])
+  for (const want of ['The gate', 'Ram · watch', 'No damage', 'Bodies', 'crack', 'strike.ram', 'Copy bug report'])
     assert.ok(labels.includes(want), `dev page lists ${want}`);
   const skip = /report|played jobs|Play this code|Go to|Leave/;
   await page.evaluate((source) => {

@@ -8,11 +8,15 @@ import coin from '../art/coin.js';
 import crate from '../art/crate.js';
 import den from '../art/den.js';
 import job from '../art/job.js';
+import vault from '../art/vault.js';
+import office from '../art/office.js';
+import forge from '../art/forge.js';
+import bigjob from '../art/bigjob.js';
 import reliquary from '../art/reliquary.js';
 import strongbox from '../art/strongbox.js';
 import { emblem } from './emblem.js';
 
-export const PICTURES = { coin, crate, strongbox, reliquary, den, job };
+export const PICTURES = { coin, crate, strongbox, reliquary, den, job, vault, office, forge, bigjob };
 export const CHEST = { crate: 'Crate', strongbox: 'Strongbox', reliquary: 'Reliquary' };
 
 /** The entry behind an item, and the picture of it. */

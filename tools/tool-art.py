@@ -113,7 +113,7 @@ A['stasis']=bg('#142036','#1f3558','#325487')+outline('M22 34L31 52L33 82L22 86L
 ey='M5 52C18 28 34 19 52 19C70 19 85 30 95 47C84 70 68 81 50 81C31 81 15 71 5 52z'
 A['focus']=bg('#0f2226','#163a3c','#1f5552')+outline(ey,7)+p(ey,'#f7fbf6')+p('M5 52C18 28 34 19 52 19C70 19 85 30 95 47C83 36 68 30 52 30C34 30 18 38 5 52z','#a9c9c4')+f'<circle cx="51" cy="51" r="25" fill="{INK}"/><circle cx="51" cy="51" r="22" fill="#2f9d86"/>'+p('M51 29a22 22 0 0 1 0 44a26 26 0 0 0 0-44z','#1b6558')+''.join(p(poly([pol(51,51,21,a-5),pol(51,51,21,a+5),pol(51,51,15,a)]),'#8be0c4') for a in(0,90,180))+f'<circle cx="51" cy="51" r="11" fill="{INK}"/>'+p('M47.500 55L51 24L54.500 55z','#ffc22e')+p('M51 24L54.500 55H51z','#b9791a')+p('M47 48L66 57L49 54z','#ffc22e')+f'<circle cx="51" cy="52" r="4.500" fill="#fff0b0"/><circle cx="40" cy="39" r="4" fill="#fff"/>'
 # --- home: coin, the three chests, his den, the way out. They live in src/ui/art
-UI={'focus','coin','crate','strongbox','reliquary','den','job'}
+UI={'focus','coin','crate','strongbox','reliquary','den','job','vault','office','forge','bigjob'}
 def ell(x,y,a,b,f): return f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="{f}"/>'
 # coin: struck with his own mask, the edge clipped by thieves before him
 rim='M50 8L64 10L78 18L89 32L92 50L88 68L77 82L70 80L62 90L50 92L34 89L20 80L11 67L8 50L12 32L23 18L36 10z'
@@ -137,6 +137,21 @@ A['den']=bg('#1b1c28','#2b2c3e','#3f4058')+outline('M14 92V48C14 24 30 10 50 10C
  +outline('M44 74H56V94H44z',4)+p('M44 74H56V94H44z','#f3e6c4')+p('M51 74H56V94H51z','#b9a27a')+p('M50 48C57 58 57 64 55 68C53 72 47 72 45 68C43 64 44 58 50 48z','#ffc22e')+p('M50 58C53 63 53 66 52 68C51 70 49 70 48 68C47 66 47 63 50 58z','#fff6cf')
 # job: the vault door, ajar, his way in
 A['job']=bg('#14222c','#1d3a45','#2a5a60')+outline('M20 90V14H80V90z',7)+p('M20 90V14H80V90z','#0b0e13')+p('M58 90V22L80 14V90z','#c9efe6')+p('M20 90V14L60 24V84z','#5b6673')+p('M20 14L60 24V29L26 20V89L20 90z','#a9b6c4')+p('M52 22L60 24V84L52 86z','#333b46')+f'<circle cx="40" cy="54" r="13" fill="{INK}"/><circle cx="40" cy="54" r="10.500" fill="#ffc22e"/>'+p(crescent(40,54,8,-40,110,4),'#b9791a')+p('M37.500 40h5v28h-5zM26 51.500h28v5H26z','#ffe9ae')+f'<circle cx="40" cy="54" r="4" fill="{INK}"/>'
+# places, for the map table. vault: the round door of stone and gold, a torch each side
+A['vault']=bg('#241812','#4a2c18','#7a4720')+outline('M50 12a40 40 0 1 1-.1 0z',7)+p('M50 12a40 40 0 1 1-.1 0z','#8a8078')+p('M50 12a40 40 0 0 1 0 80a48 48 0 0 0 0-80z','#4f4a4c')+p(crescent(50,52,36,150,275,7),'#c9bdae')\
+ +''.join(p(poly([pol(50,52,38,a-6),pol(50,52,38,a+6),pol(50,52,30,a+5),pol(50,52,30,a-5)]),'#c79a4a') for a in range(0,360,45))+outline('M50 27a25 25 0 1 1-.1 0z',4)+p('M50 27a25 25 0 1 1-.1 0z','#c79a4a')+p('M50 27a25 25 0 0 1 0 50a34 34 0 0 0 0-50z','#7d5520')\
+ +f'<circle cx="50" cy="52" r="17" fill="{INK}"/>'+p('M50 38C55 38 58 42 58 46C58 49 56 51 54 53L58 67H42L46 53C44 51 42 49 42 46C42 42 45 38 50 38z','#ffb347')+p('M50 38C55 38 58 42 58 46C58 49 56 51 54 53L58 67H52C54 56 53 46 50 38z','#d8661e')
+# office: a tower at night, one window awake, and somebody in it
+tw='M27 100V22L50 10L76 22V100z'
+A['office']=bg('#0f1a2c','#1a2c48','#294468')+p('M80 12a11 11 0 1 0 8 18a14 14 0 0 1-8-18z','#e6f2ff')+p('M4 100V56H24V100zM80 100V46H98V100z','#16243a')+outline(tw,7)+p(tw,'#5a7690')+p('M50 10L76 22V100H50z','#2f4358')+p('M27 22L50 10V15L31 25V100H27z','#a9c6da')\
+ +''.join(p(f'M{x} {y}h9v9h-9z','#1a2838') for y in(28,43,73,88) for x in(33,59))+p('M59 73h9v9h-9zM33 43h9v9h-9z','#ffd27a')+outline('M31 56h40v13H31z',3)+p('M31 56h40v13H31z','#ffd27a')+p('M46 69c-1-8 2-11 5-12c3 1 6 4 5 12z',INK)+eye(49.500,64,1.200,2.600,0)+eye(53,64,1.200,2.600,0)
+# forge: the crucible tips, and what it pours is gold
+A['forge']=bg('#250d0a','#541a10','#9a3216')+p('M22 100C24 84 40 78 58 80C80 82 92 90 94 100z','#ff8f33')+p('M36 100C40 90 52 86 62 88C74 90 80 94 82 100z','#ffe09a')+outline('M42 52L52 60C49 70 51 80 54 90L44 90C42 78 40 64 42 52z',5)+p('M40 50L54 60C50 70 51 80 54 92L42 92C40 78 37 62 40 50z','#ffc22e')+p('M41 52L46 56C43 68 45 80 46 92L42 92C40 78 38 64 41 52z','#fff0b0')\
+ +'<g transform="rotate(-32 60 36)">'+outline('M34 20H88L82 54C80 62 74 66 61 66C48 66 42 62 40 54z',7)+p('M34 20H88L82 54C80 62 74 66 61 66C48 66 42 62 40 54z','#59565e')+p('M66 20H88L82 54C80 62 74 66 61 66C72 56 74 36 66 20z','#2c2a30')+p('M39 27L46 27L50 58L44 56z','#a09ca6')+outline('M30 14H92V24H30z',4)+p('M30 14H92V24H30z','#8b8791')+p('M34 16H88V22H34z','#ffc22e')+p('M36 38H85L84 44H37z','#a65f3a')+'</g>'
+# bigjob: a crown too heavy for its cushion, one eye in it
+cr2='M12 78L8 28L30 48L50 14L70 48L92 28L88 78C76 86 24 86 12 78z'
+A['bigjob']=bg('#1f1530','#33224d','#52377a',50,56)+outline(cr2,7)+p(cr2,'#ffc22e')+p('M50 14L70 48L92 28L88 78C82 82 70 84 60 84C70 70 66 40 50 14z','#b9791a')+p('M12 78L8 28L14 34L18 74C22 78 28 80 32 82C24 82 16 81 12 78z','#fff0b0')+p('M14 66C30 74 70 74 86 66L87 76C74 84 26 84 13 76z','#8a5510')\
+ +p('M50 40C60 46 64 54 62 62C54 66 46 66 38 62C36 54 40 46 50 40z',INK)+eye(50,54,3.600,8,0)
 if __name__ == '__main__':
     import os
     src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src')

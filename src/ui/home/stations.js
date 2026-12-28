@@ -69,7 +69,7 @@ function map(app) {
     .map((kind) => element('span', { className: 'disc pays', innerHTML: picture(kind), ariaLabel: CHEST[kind] }));
   return [
     row(
-      element('span', { className: 'disc big', innerHTML: picture('job') }),
+      element('span', { className: 'disc big', innerHTML: picture(choice.place) }),
       element('b', { textContent: PLACES[choice.place].name }),
       pays,
     ),

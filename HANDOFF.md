@@ -9,5 +9,9 @@
 
 **Open**: guards' names stay or change per place; licence of 100STYLE; what the user thinks of the difficulty after the first real playtest.
 
-## 28 Dec 2026, evening
-P11, P12, P14 done and archived. Done by the manager: guards strike in corridors, tools that are not ready answer at once, hearts, emblems on the buttons (`tools/tool-art.py`), sound button on the title, job conditions, Budget section in EXECUTOR.md. The user had no sound on the web page; measured here it plays, so a saved mute is the likely cause: ask whether the button on the title helped, else read "sound" in his bug report. Next: P13 and P16 side by side, then P15.
+## 28 Dec 2026, night: handed to Antigravity
+Waves 1 to 3 are done and live. The user is short of Claude quota and gives wave 4 to Antigravity (Gemini Neon); he may come back to Claude at any time. Read `docs/ANTIGRAVITY.md` and `docs/ROADMAP.md`.
+- He said: keep every guard, old and new, no two with the same blow, no guard bound to a role; finish the look first, mechanics can be built by Neon, because the manager's taste is better.
+- So the look of wave 4 exists already: `src/actors/moves.js`, `src/view/{missiles,warnings}.js`, `src/view/dress/`, `tools/tool-art.py`. `guards/moves/quake.js` is the finished example of a new blow.
+- Not answered yet: the six questions in `docs/QUESTIONS.md`, whether his sound works on the web page, what he thinks of the Hideout and the openings. Defaults: leave as it is.
+- Coming back as manager: `git pull`, `phase.py list`, read each Log and Friction, look at one sheet of what was built, answer REQUESTS, archive, plan.

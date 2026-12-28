@@ -3,6 +3,7 @@ Only the current wave has phase files. The rest is direction and will change wit
 
 - **Wave 1**: done. Foundation, sound direction.
 - **Wave 2**: done. P03 hero and motion, P04 guards' brains, P05 rooms and minimap, P06 shell and app, P07 sound in the game; all at once or in any order. P09 lets the guards' bodies show their minds. Then P08 balance and tester pass.
-- **Wave 3 (now)**: P11 Threat and the Warden, P12 growth, P14 tools and gear at once; P13 home and unboxing after P12; P16 the three families of guards after P11; then P15.
-- **Wave 4**: the Big Job of the Vault, the Office with its own rule and dress.
-- **Later**: the Forge, the garden, music files, shop release.
+- **Wave 3**: done. Threat and the Warden, growth, home, tools, families, whole loop.
+- **Wave 4 (now), built by Antigravity**, order: P17; then P18, P19 and P21 side by side; P20 after P18 and P19; P22 after P21; P23 after P20; P24 after P20 and P22; P25 last, by another model than the builder.
+- **Made ahead by the manager, look only**: bodies and warnings for all sixteen blows, thrown things, the Office and the Forge, emblems of the places.
+- **Later**: Big Jobs of the other places, an overgrown garden as fourth place, music files, shop release (own signing key, store page, privacy text).

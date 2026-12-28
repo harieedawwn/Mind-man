@@ -26,3 +26,7 @@ The manager fills this from the Friction part of each Log and changes the workfl
 - Event names needed by several phases were missing in the contract: the manager adds them before the wave.
 - The user found in a minute what 5000 bot jobs did not: guards were harmless in corridors, because the rule asked for the same room. Bots only report faults we thought of. Ask of each rule "and where he is in no room?".
 - Tool pictures that explained the act were too busy as buttons. The plain signs that replaced them were rejected within minutes as low effort. What passed the manager's eye: one emblem with an idea of this world, in the light of the game.
+
+## Wave 3, second half
+- P16 deleted the first four guards because the phase said "the placeholders are gone". The user had grown fond of them. **Nothing the user has seen and not rejected is deleted without asking him**; it moves aside.
+- Sixteen bodies with four blows felt like four guards. Variety is in what they do; look alone does not count.
