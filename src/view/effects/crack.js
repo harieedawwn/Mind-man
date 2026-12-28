@@ -7,7 +7,7 @@ const TOOTH = 0.62;
 export default {
   id: 'crack',
   life: 1.5,
-  on: { 'strike.headsman': () => ({}), 'strike.warden': () => ({}) },
+  on: { 'strike.headsman': () => ({}), 'strike.topple': () => ({}), 'strike.warden': () => ({}) },
   sample: { ang: 0, len: 8, w: 1.15, v: 30 },
   draw(f, k, { decal, rock, puff }) {
     if (f.age < WINDUP || !f.len) return; // his sweep has no lane

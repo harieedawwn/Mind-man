@@ -47,7 +47,7 @@ function mapNow(g) {
   return m;
 }
 const closed = (d) => d.lift < DOOR_OPEN;
-/** Cells that are taken for now: standing seals and closed doors. */
+/** Cells that are taken for now: standing seals, closed doors, and landed slabs. */
 function taken(g, m) {
   const free = m.free.slice();
   const clear = (x, y, rx, ry) => {
@@ -56,6 +56,7 @@ function taken(g, m) {
   };
   for (const s of g.seals) if (s.hp > 0) clear(s.x, s.y, s.r + 0.6, s.r + 0.6);
   for (const d of g.doors) if (closed(d)) clear(d.x, d.y, d.axis === 'x' ? 1 : 2.5, d.axis === 'x' ? 2.5 : 1);
+  if (g.things) for (const o of g.things) if (o.post) clear(o.x, o.y, o.r + 0.6, o.r + 0.6);
   return free;
 }
 /** Everything that comes and goes, in one word. */
@@ -63,6 +64,7 @@ function shutNow(g, m) {
   let key = `${m.fallen}|`;
   for (const d of g.doors) key += closed(d) ? 'x' : 'o';
   for (const s of g.seals) key += s.hp > 0 ? 'x' : 'o';
+  if (g.things) for (const o of g.things) if (o.post) key += `,${Math.round(o.x * 2)}:${Math.round(o.y * 2)}`;
   return key;
 }
 /** Which cells can be walked to from each other now: a number per cell, 0 for taken. */

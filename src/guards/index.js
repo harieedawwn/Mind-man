@@ -7,5 +7,8 @@ import lodestar from './lodestar.js';
 import shade from './shade.js';
 import warden from './warden.js';
 import quake from './moves/quake.js';
+import topple from './moves/topple.js';
+import hurl from './moves/hurl.js';
+import creep from './moves/creep.js';
 
-register(GUARDS, [headsman, ram, lodestar, shade, warden, quake]);
+register(GUARDS, [headsman, ram, lodestar, shade, warden, quake, topple, hurl, creep]);

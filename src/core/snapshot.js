@@ -118,7 +118,21 @@ export function snapshot(g, aim = null) {
     bars: g.bars.map((b) => ({ ...b, life: b.life / b.full })),
     anchor: g.anchor && { ...g.anchor, life: g.anchor.life / g.anchor.full },
     kit: kitView(g),
-    things: g.things || [], // what moves throw or leave: view/missiles.js
+    things: g.things?.length
+      ? g.things.map((o) => ({
+          id: o.id,
+          k: o.k,
+          x: o.x,
+          y: o.y,
+          z: o.z,
+          ang: o.ang,
+          spin: o.spin,
+          x2: o.x2,
+          y2: o.y2,
+          open: o.open,
+          life: o.full ? o.t / o.full : 1,
+        }))
+      : [], // what moves throw or leave: view/missiles.js
     aim: aim ? TOOLS[aim.tool]?.aim?.(g, aim.ang) || [] : [],
   };
 }
@@ -127,7 +141,9 @@ const JUMP = 0.8; // further than anything moves in one tick: a teleport, not a 
 function between(a, b, k) {
   if (Math.abs(b.x - a.x) + Math.abs(b.y - a.y) > JUMP) return b;
   const o = { ...b, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+  if (b.z !== undefined && a.z !== undefined) o.z = a.z + (b.z - a.z) * k;
   if (b.ang !== undefined) o.ang = a.ang + angDiff(b.ang, a.ang) * k;
+  if (b.spin !== undefined && a.spin !== undefined) o.spin = a.spin + (b.spin - a.spin) * k;
   if (b.look !== undefined) o.look = a.look + angDiff(b.look, a.look) * k;
   if (a.blow && b.blow) o.blow = { ...b.blow, x: a.blow.x + (b.blow.x - a.blow.x) * k, y: a.blow.y + (b.blow.y - a.blow.y) * k };
   if (b.walk !== undefined) o.walk = a.walk + (b.walk - a.walk) * k;
@@ -138,11 +154,13 @@ export function blend(a, b, k) {
   if (!a || b.t < a.t || k >= 1) return b;
   const old = new Map(a.guards.map((q) => [q.id, q]));
   const warned = new Map(a.tele.map((w) => [w.id, w]));
+  const items = a.things?.length && b.things?.length ? new Map(a.things.map((o) => [o.id, o])) : null;
   return {
     ...b,
     t: a.t + (b.t - a.t) * k,
     p: between(a.p, b.p, k),
     guards: b.guards.map((q) => (old.has(q.id) ? between(old.get(q.id), q, k) : q)),
     tele: b.tele.map((w) => (warned.get(w.id)?.ph === w.ph ? between(warned.get(w.id), w, k) : w)),
+    things: items ? b.things.map((o) => (items.has(o.id) ? between(items.get(o.id), o, k) : o)) : b.things || [],
   };
 }

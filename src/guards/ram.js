@@ -7,6 +7,7 @@ import { struck } from '../core/director.js';
 import { breakColumn } from '../core/columns.js';
 import { gesture, judge } from '../core/mood.js';
 import { noise, sight } from '../core/senses.js';
+import { breakSlab, tempStone } from '../core/things.js';
 import { ahead, brain, stepped, turn } from './brain.js';
 const tune = {
   idle: 1.7,
@@ -123,7 +124,12 @@ export default brain({
       breakSeal(g, s, q.ang, q);
       return crash(g, q);
     }
-    if (hit === 'post' || hit === 'bar') q.mind.fooled = 'stone';
+    if (hit === 'bar') {
+      const stone = tempStone(g, q.x, q.y, q.x, q.y, q.r + 0.25, q);
+      if (stone?.k === 'pillar') breakGuard(g, stone.ref, q.ang, q);
+      else if (stone?.k === 'slab') breakSlab(g, stone.ref, q.ang, q);
+    }
+    if (hit === 'post' || hit === 'bar') q.mind.fooled ||= 'stone';
     if (hit === 'post') breakColumn(g, q.x, q.y, q.r, q.ang);
     if (hit || q.time <= 0) crash(g, q);
   },

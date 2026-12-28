@@ -9,6 +9,8 @@ export default {
     warden: () => ({ life: 1.1, big: true }),
     barred: () => ({ life: 1.1, big: true }),
     crash: () => ({ life: 1, big: true }),
+    'strike.hurl': () => ({ life: 0.7, big: false }),
+    'strike.creep': () => ({ life: 0.6, big: false }),
   },
   sample: { big: true },
   draw(f, k, { puff }) {

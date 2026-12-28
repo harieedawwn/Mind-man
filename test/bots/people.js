@@ -35,10 +35,42 @@ const seen = (g) =>
 
 /** How to leave a shape on the floor: null when he stands clear of it, else { a: direction, need: metres }. */
 function wayOut(w, x, y) {
+  if (w.k === 'many') {
+    let worst = null;
+    for (const part of w.parts) {
+      const out = wayOut(part, x, y);
+      if (out && (!worst || out.need > worst.need)) worst = out;
+    }
+    return worst;
+  }
   if (w.k === 'circle') {
     const d = Math.hypot(x - w.x, y - w.y);
     const need = w.r + HERO + MARGIN - d;
     return need > 0 ? { a: Math.atan2(y - w.y, x - w.x), need } : null;
+  }
+  if (w.k === 'band') {
+    const d = Math.hypot(x - w.x, y - w.y);
+    const pad = HERO + MARGIN;
+    if (d <= w.inner - pad || d >= w.r + pad) return null;
+    const toIn = d - (w.inner - pad);
+    const toOut = w.r + pad - d;
+    const a = Math.atan2(y - w.y, x - w.x);
+    return toIn < toOut ? { a: a + Math.PI, need: toIn } : { a, need: toOut };
+  }
+  if (w.k === 'fan') {
+    const [dx, dy] = [x - w.x, y - w.y];
+    const d = Math.hypot(dx, dy);
+    const pad = HERO + MARGIN;
+    if (d > w.r + pad) return null;
+    let da = Math.atan2(dy, dx) - w.ang;
+    da -= Math.PI * 2 * Math.round(da / (Math.PI * 2));
+    const half = w.wide / 2;
+    const angPad = d > 0.2 ? Math.min(Math.PI / 2, pad / d) : Math.PI;
+    if (Math.abs(da) > half + angPad) return null;
+    const a = Math.atan2(dy, dx);
+    const needOut = w.r + pad - d;
+    const needSide = (half + angPad - Math.abs(da)) * Math.max(d, 0.5);
+    return needOut <= needSide ? { a, need: needOut } : { a: a + (da >= 0 ? Math.PI / 2 : -Math.PI / 2), need: needSide };
   }
   if (w.k !== 'lane') return null;
   const [c, s] = [Math.cos(w.ang), Math.sin(w.ang)];

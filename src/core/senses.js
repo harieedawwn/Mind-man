@@ -6,6 +6,7 @@ import { quarry } from './lures.js';
 import { angDiff, atan2, dist, segDist } from './math.js';
 import { heardAt } from './worn.js';
 import { alert, rattle } from './threat.js';
+import { tempStone } from './things.js';
 const LOUD = { step: 5, tool: 7, chest: 11, crash: 14, seal: 12, break: 11 }; // metres in the open
 const THROUGH = 0.7; // how much of that is left behind a wall
 const HERO = -1;
@@ -29,12 +30,12 @@ const side = (ax, ay, bx, by, x, y) => (bx - ax) * (y - ay) - (by - ay) * (x - a
 const cross = (a, b, c, d, x1, y1, x2, y2) =>
   side(a, b, c, d, x1, y1) * side(a, b, c, d, x2, y2) < 0 && side(x1, y1, x2, y2, a, b) * side(x1, y1, x2, y2, c, d) < 0;
 
-/** Is there nothing solid between two points? Walls, columns, seals, closed doors and barriers hide; a hole does not, unless he wants to walk. */
+/** Is there nothing solid between two points? Walls, columns, seals, closed doors and temporary stone hide; a hole does not, unless he wants to walk. */
 export function sight(g, x1, y1, x2, y2, onFoot = false) {
   const { isFloor, isHole } = g.level;
   for (const o of g.columns) if (o.hp > 0 && segDist(o.x, o.y, x1, y1, x2, y2) < o.r * 0.95) return false;
   for (const s of g.seals) if (s.hp > 0 && segDist(s.x, s.y, x1, y1, x2, y2) < s.r * 0.9) return false;
-  for (const b of g.bars) if (cross(b.x1, b.y1, b.x2, b.y2, x1, y1, x2, y2)) return false;
+  if (tempStone(g, x1, y1, x2, y2)) return false;
   for (const d of g.doors) {
     if (d.lift >= DOOR_OPEN) continue;
     const [ex, ey] = d.axis === 'x' ? [0, DOOR_REACH] : [DOOR_REACH, 0];

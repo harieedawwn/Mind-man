@@ -8,6 +8,7 @@ import { friendDown } from './mood.js';
 import { noise } from './senses.js';
 import { partner } from './forces.js';
 import { strikeDecoys } from './lures.js';
+import { breakSlabs, tempStone } from './things.js';
 import { grazed, isSpared, wounded } from './worn.js';
 const OPEN = 12; // seconds after a stagger in which the next borrowed blow breaks his armour
 const BODY = 2.3; // metres a fallen guard covers from where he stood
@@ -84,6 +85,7 @@ function crumble(g, s, ang) {
 /** A borrowed blow: the first staggers, one more soon after breaks his armour, the next takes him out of the job. */
 export function breakGuard(g, q, ang, by = null) {
   if (q.felled || (g.scene && q === g.hunt.warden) || (q.broken > 0 && q.hurt < ONCE)) return; // nothing touches the Warden during his entrance: his own time stands still
+  if (by && guardOf(q).impervious?.(g, q)) return;
   if (by) by.mind.fooled = 'friend';
   const last = q.wounds >= 2;
   if (!last) q.wounds = q.open > 0 ? 2 : 1;
@@ -136,21 +138,22 @@ function fell(g, q, ang) {
   for (const s of g.seals) if (s.room === q.home && s.hp > 0) crumble(g, s, ang);
 }
 
-/** How far a ground strike travels before stone or a barrier stops it. */
-export function reach(g, x, y, a, max, w) {
+/** How far a ground strike travels before stone or temporary stone stops it. */
+export function reach(g, x, y, a, max, w, ignore = null) {
   const c = cos(a);
   const s = sin(a);
   const [ex, ey] = [x + c * max, y + s * max];
   const inLane = (o, r) => segDist(o.x, o.y, x, y, ex, ey) < r;
   const posts = g.columns.filter((o) => o.hp > 0 && inLane(o, o.r + w * 0.15)); // only what can stop it is asked at every step
   const seals = g.seals.filter((o) => o.hp > 0 && inLane(o, o.r));
+  const pad = Math.max(0.05, w * 0.15);
   for (let d = 0.6; d < max; d += 0.2) {
     const px = x + c * d;
     const py = y + s * d;
     if (!g.level.isFloor(px, py)) return d;
     for (const o of posts) if (dist(o.x - px, o.y - py) < o.r + w * 0.15) return d;
     for (const o of seals) if (dist(o.x - px, o.y - py) < o.r) return d;
-    for (const b of g.bars) if (segDist(px, py, b.x1, b.y1, b.x2, b.y2) < 0.3) return d;
+    if (tempStone(g, px, py, px, py, pad, ignore)) return d;
   }
   return max;
 }
@@ -170,4 +173,5 @@ export function strike(g, q, { gapTo, cause, ang, heroAng = ang }) {
     if (gapTo(o, o.r * 0.5) < 0) breakGuard(g, o, ang, q);
   }
   for (const s of g.seals) if (s.hp > 0 && gapTo(s, s.r) < 0) breakSeal(g, s, ang, q);
+  breakSlabs(g, gapTo, ang, q);
 }

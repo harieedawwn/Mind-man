@@ -1,11 +1,11 @@
 // The only file that writes a body's x or y (a check greps for it). Walks go through moveBody, jumps through placeSafe.
 // Promise: after either call the body is not inside a wall, column, seal, closed door or barrier.
 import { dist, clamp, cos, sin, segDist, TAU } from './math.js';
+import { BAR_HALF, tempStone } from './things.js';
 const SLACK = 0.02;
 const DOOR_HALF = 0.35;
 const DOOR_REACH = 2.5;
 const DOOR_OPEN = 0.7;
-const BAR_HALF = 0.25;
 
 function pushOffWalls(g, o, r) {
   const { isFloor } = g.level;
@@ -50,14 +50,14 @@ function pushOffDoor(o, r, d) {
   else o.y = d.y + side * (DOOR_HALF + r);
   return true;
 }
-function pushOffBar(o, r, b) {
+function pushOffBar(o, r, b, half = BAR_HALF) {
   const d = segDist(o.x, o.y, b.x1, b.y1, b.x2, b.y2);
-  if (d >= r + BAR_HALF) return false;
+  if (d >= r + half) return false;
   const nx = b.y2 - b.y1;
   const ny = b.x1 - b.x2;
   const l = dist(nx, ny) || 1;
   const side = Math.sign((o.x - b.x1) * nx + (o.y - b.y1) * ny) || 1;
-  const by = side * (r + BAR_HALF - d);
+  const by = side * (r + half - d + 1e-4);
   o.x += (nx / l) * by;
   o.y += (ny / l) * by;
   return true;
@@ -65,14 +65,19 @@ function pushOffBar(o, r, b) {
 /** One pass over everything solid. Walls come last, so they win when a body is squeezed. */
 function pushOut(g, o, r) {
   let hit = null;
-  for (const b of g.bars) if (pushOffBar(o, r, b)) hit = 'bar';
+  for (let k = 0; k < 3; k++) {
+    const s = tempStone(g, o.x, o.y, o.x, o.y, r, o);
+    if (!s) break;
+    const moved = s.k === 'slab' ? pushOffCircle(o, s, s.r + r + 1e-4) : pushOffBar(o, r, s, s.r);
+    if (moved) hit = 'bar';
+  }
   for (const s of g.seals) if (s.hp > 0 && pushOffCircle(o, s, s.r + r)) hit = 'seal';
   for (const d of g.doors) if (pushOffDoor(o, r, d)) hit = 'door';
   for (const c of g.columns) if (c.hp > 0 && pushOffCircle(o, c, c.r + r)) hit = 'post';
   return pushOffWalls(g, o, r) || hit;
 }
 /** What a body at (x, y) would be inside of, or null. slack: overlap that does not count. */
-export function blockedBy(g, x, y, r, slack = SLACK) {
+export function blockedBy(g, x, y, r, slack = SLACK, ignore = null) {
   const R = r - slack;
   const { isFloor } = g.level;
   if (!isFloor(x, y)) return 'wall';
@@ -89,7 +94,7 @@ export function blockedBy(g, x, y, r, slack = SLACK) {
     const along = d.axis === 'x' ? y - d.y : x - d.x;
     if (Math.abs(across) < DOOR_HALF + R && Math.abs(along) < DOOR_REACH) return 'door';
   }
-  for (const b of g.bars) if (segDist(x, y, b.x1, b.y1, b.x2, b.y2) < R + BAR_HALF) return 'bar';
+  if (tempStone(g, x, y, x, y, R, ignore)) return 'bar';
   return null;
 }
 
@@ -101,7 +106,7 @@ export function settle(g, o) {
     if (!h) return hit;
     hit = h;
   }
-  if (blockedBy(g, o.x, o.y, o.r)) placeSafe(g, o, o.x, o.y);
+  if (blockedBy(g, o.x, o.y, o.r, SLACK, o)) placeSafe(g, o, o.x, o.y);
   return hit;
 }
 
@@ -118,10 +123,10 @@ export function moveBody(g, o, dx, dy) {
     if (!h) continue;
     pushOut(g, o, o.r); // a corner needs two pushes
     hit = h;
-    if (!blockedBy(g, o.x, o.y, o.r)) continue;
+    if (!blockedBy(g, o.x, o.y, o.r, SLACK, o)) continue;
     o.x = x; // squeezed: stay where it was
     o.y = y;
-    if (blockedBy(g, x, y, o.r)) placeSafe(g, o, x, y);
+    if (blockedBy(g, x, y, o.r, SLACK, o)) placeSafe(g, o, x, y);
     break;
   }
   return hit;
@@ -132,18 +137,18 @@ export function placeSafe(g, o, x, y) {
   o.x = x;
   o.y = y;
   const r = o.r;
-  if (!blockedBy(g, x, y, r, 1e-6)) return;
+  if (!blockedBy(g, x, y, r, 1e-6, o)) return;
   if (g.level.isFloor(x, y)) {
     for (let k = 0; k < 4; k++) if (!pushOut(g, o, r)) break;
-    if (dist(o.x - x, o.y - y) < r * 2 && !blockedBy(g, o.x, o.y, r)) return;
+    if (dist(o.x - x, o.y - y) < r * 2 && !blockedBy(g, o.x, o.y, r, SLACK, o)) return;
   }
-  const spot = nearestFree(g, x, y, r);
+  const spot = nearestFree(g, x, y, r, o);
   if (!spot) throw new Error(`no free spot near ${x}, ${y}`);
   o.x = spot[0];
   o.y = spot[1];
 }
 /** Walk outward over a half-metre grid from the closest open cell; walls and closed doors stop the walk. */
-function nearestFree(g, x, y, r) {
+function nearestFree(g, x, y, r, ignore = null) {
   const start = nearestOpen(g, x, y);
   if (!start) return null;
   const seen = new Set([start.join()]);
@@ -155,7 +160,7 @@ function nearestFree(g, x, y, r) {
     const px = i / 2 + 0.25;
     const py = j / 2 + 0.25;
     const d = dist(px - x, py - y);
-    if (d < bestD && !blockedBy(g, px, py, r)) {
+    if (d < bestD && !blockedBy(g, px, py, r, SLACK, ignore)) {
       best = [px, py];
       bestD = d;
     }
@@ -188,6 +193,12 @@ function nearestOpen(g, x, y) {
     }
   }
   return null;
+}
+
+/** Move a non-body thing in place (only core/things.js calls it). */
+export function setPos(o, x, y) {
+  o.x = x;
+  o.y = y;
 }
 
 /** Break the promise on purpose, to prove that the bots notice. Only the "shove" dev command calls it. */

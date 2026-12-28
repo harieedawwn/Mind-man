@@ -14,6 +14,7 @@ import { pickUp } from './chests.js';
 import { playScene } from './entrance.js';
 import { tickForces } from './forces.js';
 import { load, tickThreat } from './threat.js';
+import { stepThings } from './things.js';
 import { gait, tickWorn } from './worn.js';
 export const TICK = 1 / 60;
 const SUB = 1 / 90; // longest slice of game time computed at once
@@ -93,6 +94,7 @@ function tickThings(g, dt) {
   for (const id in g.cd) g.cd[id] = g.cheat.cooldown ? 0 : Math.max(0, g.cd[id] - dt);
   for (const b of g.bars) b.life -= dt;
   g.bars = g.bars.filter((b) => b.life > 0);
+  stepThings(g, dt);
   moveDoors(g, dt);
   for (const s of g.seals) if (s.hp <= 0) s.age += dt;
   for (const c of g.columns) if (c.hp <= 0) c.age += dt;

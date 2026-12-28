@@ -11,6 +11,7 @@ import { PI } from './math.js';
 import { placeSafe } from './move.js';
 import { markChests } from './chests.js';
 import { newThreat, resetThreat } from './threat.js';
+import { clearThings } from './things.js';
 /** What he knows of a room: nothing, seen through its open door, been inside. */
 export const [UNSEEN, SEEN, ENTERED] = [0, 1, 2];
 
@@ -95,6 +96,7 @@ const lastingWorn = (w) => w && { saved: w.saved, chests: w.chests, clear: w.cle
 /** Forget everything short-lived: barriers, cooldowns, the hero's trail. */
 export function clearRoom(g) {
   g.bars = [];
+  clearThings(g);
   g.trail = [];
   resetThreat(g);
   g.stop = 0;
@@ -132,6 +134,7 @@ const LATER = [
     'hit',
     'hurt',
     'still',
+    'stone',
     'shove',
     'x',
     'y',
@@ -151,7 +154,7 @@ export function addGuard(g, who, room, hx, hy) {
 }
 export function resetGuard(g, q) {
   Object.assign(q, { st: 'sleep', p: 0, time: 0.8 + (q.id % 3) * 0.9, ang: PI / 2, broken: 0, crash: 0, v: 0, walk: 0 });
-  Object.assign(q, { tx: q.hx, ty: q.hy, reach: 0, front: 0, away: 0, hit: false, hurt: 9, still: 0, shove: null });
+  Object.assign(q, { tx: q.hx, ty: q.hy, reach: 0, front: 0, away: 0, hit: false, hurt: 9, still: 0, stone: false, shove: null });
   placeSafe(g, q, q.hx, q.hy);
 }
 
