@@ -1,4 +1,4 @@
-Status: CLAIMED 2026-12-28T01:45Z
+Status: DONE
 Needs: none
 Touches: src/tools/**, src/content/gear/**, src/core/loadout.js, src/core/perks.js, src/core/state.js, src/core/replay.js, src/core/commands.js, src/core/combat.js, src/view/setpieces.js, src/view/pieces.js, src/view/aim*, src/ui/hud.js, src/ui/input.js, src/dev/index.js, test/scenes/tools*, test/scenes/gear*, test/unit/replay*
 Model: Opus 5.6 · medium — the skill set replaces a dash: depth of play depends on it
@@ -60,6 +60,8 @@ Three slots, eight tools that play with each other and with the guards' minds, t
 - `Touches` left out `mood.js`, `senses.js` and `people.js`, without which nobody can be fooled or a decoy drawn.
 - P12 landed with `slot` where I had `place`; found at merge, cheap to change. The contract could have said it.
 - `node_modules` came without the dev packages here; `npm ci --include=dev` fixed it.
+- CI had five minutes for everything; with P11 the 1000 bot jobs alone took longer, so nothing was deployed (P11's own run was cut off too). Guards now have one shape in memory (about 10 % faster) and the workflow plays the same 1000 jobs in two halves.
+- `phase.py` takes any `P##-*.md` in `docs/phases` for a phase: a table saved there took the DONE meant for this file.
 - Share of effort: reading 30 %, building 45 %, testing 25 %.
 
 ### Report

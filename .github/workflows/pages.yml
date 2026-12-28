@@ -20,7 +20,19 @@ jobs:
       - run: npm ci
       - run: npm run unit
       - run: node tools/clipcheck.mjs hero
-      - run: npm run bots 1000 # each failure prints a replay code for ?dev&replay=
+  bots: # 1000 jobs in two halves side by side: with Threat in the game one machine needs longer than five minutes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [0, 500]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run bots 500 ${{ matrix.first }} # each failure prints a replay code for ?dev&replay=
   page:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -40,7 +52,7 @@ jobs:
         run: node test/smoke/speed.js dist/index.html low 20
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [rules, page]
+    needs: [rules, bots, page]
     runs-on: ubuntu-latest
     permissions:
       contents: read

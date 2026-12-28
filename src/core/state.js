@@ -112,9 +112,36 @@ export function resetHero(g, x, y, inv) {
   placeSafe(g, g.p, x, y);
 }
 
+// Fields that some guards get later. Named at birth, so that all guards have one shape: the engine reads them much faster then.
+const LATER = [
+  ...[
+    'st',
+    'p',
+    'time',
+    'ang',
+    'broken',
+    'crash',
+    'v',
+    'walk',
+    'tx',
+    'ty',
+    'reach',
+    'front',
+    'away',
+    'hit',
+    'hurt',
+    'still',
+    'shove',
+    'x',
+    'y',
+  ],
+  ...['home', 'wounds', 'open', 'mind', 'felled', 'blind', 'near', 'grazed', 'outsider', 'mate'],
+  ...['cds', 'learning', 'knows', 'mark', 'close', 'fixed', 'back', 'swept', 'ox', 'oy', 'throwAng', 'throws', 'second', 'took', 'paid'],
+];
 export function addGuard(g, type, room, hx, hy) {
   if (!GUARDS[type]) throw new Error(`unknown guard ${type}`);
   const q = { id: g.nextId++, type, room, hx, hy, r: GUARDS[type].r };
+  for (const k of LATER) q[k] = undefined;
   g.guards.push(q);
   resetGuard(g, q);
   return q;
