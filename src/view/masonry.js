@@ -45,21 +45,23 @@ function layBlocks(isFloor, rnd) {
   });
   return blocks;
 }
-export function masonry(kind, S) {
+/** S: CEL.masonry with the changes of a dress; blocks(kind, rnd): its own stones instead of these. */
+export function masonry(kind, S, blocks = null) {
   const rnd = seeded(kind === 'floor' ? 11 : 5);
   const noise = makeNoise(rnd);
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = Z;
   const cx = canvas.getContext('2d');
   const img = cx.createImageData(Z, Z);
-  for (const b of layBlocks(kind === 'floor', rnd)) {
+  for (const b of blocks ? blocks(kind, rnd) : layBlocks(kind === 'floor', rnd)) {
     for (let j = 0; j < b.h; j++) {
       for (let i = 0; i < b.w; i++) {
         const x = (b.x + i) & 511;
         const y = (b.y + j) & 511;
         const n = noise(x, y);
         const edge = Math.min(i, b.w - i, j, b.h - j) + (n - 0.5) * S.wear;
-        const flat = Math.min(1, Math.max(0, (edge - 1.5) / S.bevel));
+        const nail = b.rivets && Math.hypot(Math.min(i, b.w - i) - 15, Math.min(j, b.h - j) - 15) < 4.5; // in every corner
+        const flat = nail ? 0.15 : Math.min(1, Math.max(0, (edge - 1.5) / S.bevel));
         const height = flat * (1 + (b.tilt - 0.5) * 0.35 * (i / b.w)) + n * S.rough;
         const tone = (0.3 + 0.7 * flat) * (1 - S.tone + b.tone * S.tone * 2) * (1 - S.dirt + n * S.dirt * 2);
         const k = (y * Z + x) * 4;

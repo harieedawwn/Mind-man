@@ -12,7 +12,7 @@ export function makeLevel(place, seed = 1, asked = []) {
   const id = drawn ? drawn.id : [place.id, seed, ...asked].join(':');
   if (!built.has(id)) {
     if (built.size >= KEPT) built.delete(built.keys().next().value);
-    built.set(id, survey(id, drawn || drawPlan(place, seed, asked)));
+    built.set(id, { ...survey(id, drawn || drawPlan(place, seed, asked)), dress: place.dress });
   }
   return built.get(id);
 }

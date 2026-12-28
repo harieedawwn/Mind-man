@@ -80,7 +80,7 @@ function banner(add, x, y, paint) {
   add(box(1.45, 0.07, 0.07), x, CEL.wallHigh - 0.18, y + 0.1, CEL.iron);
   add(new T.CircleGeometry(0.24, 6), x, CEL.wallHigh - 1.05, y + 0.17, CEL.sigil);
 }
-function banners(add, { isFloor, lamps, cold, exit }, room, k) {
+function banners(own, { isFloor, lamps, cold, exit }, room, k, dress) {
   const n = Math.floor(room.w / 5);
   for (let i = 0; i < n; i++) {
     const x = room.x + ((i + 0.5) * room.w) / n;
@@ -88,16 +88,21 @@ function banners(add, { isFloor, lamps, cold, exit }, room, k) {
       (l) => Math.abs(l.x - x) < 0.9 && Math.abs(l.y - room.y) < 1.5,
     );
     const opening = [x - 1, x, x + 1].some((at) => isFloor(at, room.y - 1));
-    if (!taken && !opening && isFloor(x - 1, room.y)) banner(add, x, room.y, CEL.banners[k % CEL.banners.length]);
+    if (!taken && !opening && isFloor(x - 1, room.y)) {
+      if (dress.hanging) dress.hanging(own, x, room.y, k + i);
+      else banner(own.add, x, room.y, CEL.banners[k % CEL.banners.length]);
+    }
   }
 }
 /** The way out: a lit doorway in the north wall, or two pillars beside an opening in the west one. */
-function gate(add, e) {
+function gate(own, e, dress) {
+  const { add } = own;
   if (e.h > e.w) {
     for (const k of [0, 1]) add(box(0.7, 2.2, 0.5), e.x + 0.1, 1.1, e.y + k * e.h, CEL.stoneLight);
     return;
   }
   const mid = e.x + e.w / 2;
+  if (dress.gate) return dress.gate(own, mid, e.y, e.w);
   for (const k of [-1, 1]) {
     add(box(0.5, 2.9, 0.6), mid + k * (e.w / 2 + 0.1), 1.45, e.y + 0.1, CEL.stoneLight);
     add(box(0.66, 0.24, 0.76), mid + k * (e.w / 2 + 0.1), 0.12, e.y + 0.1, CEL.stone);
@@ -106,25 +111,29 @@ function gate(add, e) {
   add(box(0.5, 0.62, 0.8), mid, 3.1, e.y + 0.12, CEL.gold, { light: 0.6 });
 }
 /** Returns props: part of the building -> geometry, and spans: the vertices [part, from, to] of every column, in the order of level.posts. */
-export function buildProps(level, lightAt, rnd) {
+export function buildProps(level, lightAt, rnd, dress) {
   const { parts, add, at, mark } = collector(lightAt);
-  const spans = level.posts.map((p) => {
+  const own = { add, box, tube, T, rnd };
+  const spans = level.posts.map((p, i) => {
     at(level.zoneAt(p.x, p.y));
     const from = mark();
-    (p.kind === 'plinth' ? plinth : column)(add, p, rnd);
+    if (p.kind === 'plinth') plinth(add, p, rnd);
+    else if (dress.column) dress.column(own, p, i);
+    else column(add, p, rnd);
     return [...from, mark()[1]];
   });
   for (const p of [...level.lamps, ...level.cold]) {
     at(level.zoneAt(p.x, p.y));
-    brazier(add, p);
+    if (dress.stand) dress.stand(own, p);
+    else brazier(add, p);
   }
   level.rooms.forEach((room, k) => {
     at(level.roomZone[k]);
-    banners(add, level, room, k);
+    banners(own, level, room, k, dress);
     for (const [x, y] of [...(room.big || []), ...(room.prize ? [room.prize] : [])])
-      add(tube(1.5, 1.6, 0.12, 8), x, 0.06, y, CEL.stoneDark);
+      add(tube(1.5, 1.6, 0.12, 8), x, 0.06, y, dress.dais || CEL.stoneDark);
   });
   at(level.roomZone[0]);
-  if (level.exit.h) gate(add, level.exit);
+  if (level.exit.h) gate(own, level.exit, dress);
   return { props: new Map([...parts].map(([zone, list]) => [zone, mergeGeometries(list)])), spans };
 }

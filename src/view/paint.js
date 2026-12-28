@@ -10,17 +10,17 @@ const glslVec = (c) =>
     .join(',')})`;
 
 /** Lambert plus the torch light baked into the vertices (attribute "bake"). */
-export function building(kind) {
-  const map = kind === 'floor' || kind === 'wall' ? masonry(kind, CEL.masonry) : null;
+export function building(kind, dress) {
+  const map = kind === 'floor' || kind === 'wall' ? masonry(kind, { ...CEL.masonry, ...dress.texture[kind] }, dress.blocks) : null;
   const m = new T.MeshLambertMaterial({
-    color: CEL.paint[kind],
+    color: dress.paint[kind],
     vertexColors: true,
     map,
     side: kind === 'prop' ? T.DoubleSide : T.FrontSide,
   });
   const steps = CEL.lampSteps.toFixed(1);
   m.onBeforeCompile = (s) => {
-    s.uniforms.uLamp = { value: colour(CEL.lamp, CEL.lampPower) };
+    s.uniforms.uLamp = { value: colour(dress.lamp, dress.lampPower) };
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float bake; varying float vBake;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBake = bake;');
@@ -89,14 +89,17 @@ const line = new T.ShaderMaterial({
   defines: { LINE: CEL.lineWidth },
   uniforms: { uAspect: aspect },
 });
+const lampOnBodies = { value: colour(CEL.lamp, CEL.body.lampPower) };
+/** The lamps of a place shine on everyone in it. */
+export const lampsFor = (dress) => lampOnBodies.value.copy(colour(dress.lamp, (CEL.body.lampPower * dress.lampPower) / CEL.lampPower));
 function body() {
-  const { key, keyPower, sky, shade, lampPower } = CEL.body;
+  const { key, keyPower, sky, shade } = CEL.body;
   const uniforms = {
     uKey: { value: new T.Vector3(...CEL.sun.dir).normalize() },
     uKeyC: { value: colour(key, keyPower) },
     uSky: { value: colour(sky) },
     uShade: { value: colour(shade) },
-    uLampC: { value: colour(CEL.lamp, lampPower) },
+    uLampC: lampOnBodies,
     uProbe: { value: new T.Vector4() },
     uFlash: { value: 0 },
     uCalm: flash,

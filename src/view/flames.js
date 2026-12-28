@@ -1,6 +1,5 @@
 // The fire on every brazier: one instanced draw of flat, moving flames with a soft glow.
 import * as T from 'three';
-import { CEL } from './palette.js';
 const VS = `varying vec2 q; varying float s, w; uniform vec2 uWind;
 void main(){
   q = uv * 2. - 1.;
@@ -11,7 +10,7 @@ void main(){
   v.xy += position.xy * 2.6;
   gl_Position = projectionMatrix * v;
 }`;
-const FS = `varying vec2 q; varying float s, w; uniform float uT, uHigh; uniform vec3 uC;
+const FS = `varying vec2 q; varying float s, w; uniform float uT, uHigh, uTube; uniform vec3 uC;
 void main(){
   vec2 p = q;
   p.y += .12;
@@ -21,10 +20,22 @@ void main(){
   float body = 1. - abs(p.x) / max(.001, .17 * sqrt(max(y, 0.)) * (1. - y) * 2.4);
   float f = step(0., y) * step(y, 1.) * smoothstep(0., .5, body);
   float glow = pow(max(0., 1. - length(q)), 2.4) * (.5 + .05 * sin(uT * 11. + s * 3.));
+  if (uTube > .5) { // a cold tube: no flame, a flat halo, and now and then one of them blinks
+    f = 0.;
+    float bad = step(.8, fract(s * 3.7)) * step(.93, fract(uT * .37 + s)) * step(.5, fract(uT * 9.));
+    glow = pow(max(0., 1. - length(q * vec2(.8, 1.5))), 2.) * .5 * (1. - bad);
+  }
   gl_FragColor = vec4(mix(uC, vec3(1., .93, .7), smoothstep(.2, .9, body) * (1. - y * .6)) * f + uC * glow * uHigh, 1.);
 }`;
-export function makeFlames(scene, lamps) {
-  const uniforms = { uT: { value: 0 }, uC: { value: new T.Color(CEL.lamp) }, uHigh: { value: 1 }, uWind: { value: new T.Vector2() } };
+export function makeFlames(scene, lamps, dress) {
+  const tube = dress.flame?.kind === 'tube';
+  const uniforms = {
+    uT: { value: 0 },
+    uC: { value: new T.Color(dress.lamp) },
+    uHigh: { value: 1 },
+    uWind: { value: new T.Vector2() },
+    uTube: { value: tube ? 1 : 0 },
+  };
   const mat = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,

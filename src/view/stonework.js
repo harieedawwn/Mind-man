@@ -118,14 +118,16 @@ export function floorCell(level, { floor, wall }, light, x, y) {
   }
   for (const [dx, dy] of AROUND) if (level.isHole(x + dx, y + dy)) rim(wall, sideOf(x, y, dx, dy), dx, dy, 0.012);
 }
-/** Stone sides that go down into the dark. */
-export function holeCell(level, { wall }, x, y) {
+/** Sides that go down: into the dark, or in another dress (pit) to something that shines. */
+export function holeCell(level, { wall }, x, y, pit = null) {
+  const deep = pit?.deep || DEEP;
+  const mid = Math.min(0.9, deep * 0.6);
   for (const [dx, dy] of AROUND) {
     if (level.isHole(x + dx, y + dy)) continue;
     const side = sideOf(x + dx, y + dy, -dx, -dy);
     for (const [lo, hi, dim, bright] of [
-      [-0.9, 0, 0.2, 0.62],
-      [-DEEP, -0.9, 0, 0.2],
+      [-mid, 0, 0.2, 0.62],
+      [-deep, -mid, 0, 0.2],
     ]) {
       const P = upright(side, lo, hi);
       wall.add(
@@ -133,19 +135,39 @@ export function holeCell(level, { wall }, x, y) {
         [-dx, 0, -dy],
         P.map((p) => [(dx ? p[2] : p[0]) / 3, p[1] / 3]),
         [dim, dim, bright, bright],
-        NONE,
+        pit ? PLAIN : NONE,
+        pit && tinted(pit, lo < -mid ? 0.55 : 0.85),
       );
     }
   }
-  const P = flat(x, y, 1, -DEEP);
+  const P = flat(x, y, 1, -deep);
   wall.add(
     P,
     [0, 1, 0],
     P.map(() => [0, 0]),
     1,
     PLAIN,
-    BLACK,
+    pit ? tinted({ side: pit.bottom }, 1) : BLACK,
   );
+  if (pit) inPit(wall, pit, x, y, deep);
+}
+const tinted = (pit, k) => new T.Color(pit.side).multiplyScalar(k).toArray();
+/** What floats on it, or what is seen down there: crooked flat pieces, always the same ones. */
+function inPit(wall, pit, x, y, deep) {
+  const n = Math.abs((x * 73 + y * 151) % 11);
+  const up = -deep + 0.02;
+  const put = (cx, cy, a, b, turn, c, lift = 0) => {
+    const [u, v] = [Math.cos(turn), Math.sin(turn)];
+    const corner = (i, k) => [x + cx + u * i * a - v * k * b, up + lift, y + cy + v * i * a + u * k * b];
+    const P = [corner(-1, 0.7), corner(0.6, 1), corner(1, -0.6), corner(-0.7, -1)];
+    wall.add(P, [0, 1, 0], P.map(() => [0, 0]), 1, PLAIN, new T.Color(c).toArray()); // prettier-ignore
+  };
+  if (pit.crust) {
+    if (n % 2) put(0.5, 0.5, 0.62, 0.3, n * 0.5, pit.stir);
+    if (n % 3 === 0) put(0.45, 0.55, 0.42, 0.24, n * 0.9, pit.crust, 0.02);
+    if (n % 5 === 0) put(0.6, 0.4, 0.2, 0.05, n, pit.spark, 0.04);
+  }
+  if (pit.lights && n < 4) put(0.2 + n * 0.2, 0.3 + n * 0.12, 0.09, 0.1, 0, pit.lights);
 }
 function wallSide(level, { wall }, light, rnd, x, y, h, dx, dy) {
   const faces = isOpen(level, x + dx, y + dy);

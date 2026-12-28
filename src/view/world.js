@@ -3,7 +3,8 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { seeded } from './curves.js';
-import { building } from './paint.js';
+import { dressOf } from './dress/index.js';
+import { building, lampsFor } from './paint.js';
 import { buildProps } from './props.js';
 import { makeFlames } from './flames.js';
 import { Quads, floorCell, holeCell, wallCell } from './stonework.js';
@@ -23,8 +24,8 @@ const shared = {
 };
 /** Adds to a building material: the reveal of each part, in a blackout the light he carries (uOwn = x, z, reach, darkness), the cold of
  *  a place that woke (uGloom), and the pool of light of the Warden's entrance (uPool = where the Warden and the hero stand, uStage = how much of it). */
-function lit(kind) {
-  const m = building(kind);
+function lit(kind, dress) {
+  const m = building(kind, dress);
   const inner = m.onBeforeCompile;
   m.onBeforeCompile = (s, gl) => {
     inner(s, gl);
@@ -55,11 +56,8 @@ function lit(kind) {
   };
   return m;
 }
-let materials = null; // made once: the stone textures take a moment
-function paints() {
-  if (materials) return materials;
-  return (materials = { floor: lit('floor'), wall: lit('wall') });
-}
+const materials = {}; // made once per dress: the stone textures take a moment
+const paints = (dress) => (materials[dress.id] ||= { floor: lit('floor', dress), wall: lit('wall', dress) });
 const SHADOW = { floor: [false, true], wall: [true, true] };
 
 /** Which part a wall or hole belongs to: that of the nearest floor. -1 = too far from any. */
@@ -89,6 +87,8 @@ function owners(level) {
 
 export function buildWorld(level, lightAt) {
   if (level.zoneCount > MOST) throw new Error(`${level.zoneCount} parts, the shader knows ${MOST}`);
+  const dress = dressOf(level);
+  lampsFor(dress);
   const group = new T.Group();
   const rnd = seeded(9);
   const L = [0, 0, 0, 0];
@@ -104,16 +104,16 @@ export function buildWorld(level, lightAt) {
       const part = parts[owner[y * level.w + x]];
       if (!part) continue;
       if (level.isFloor(x, y)) floorCell(level, part.quads, light, x, y);
-      else if (level.isHole(x, y)) holeCell(level, part.quads, x, y);
+      else if (level.isHole(x, y)) holeCell(level, part.quads, x, y, dress.pit);
       else wallCell(level, part.quads, light, rnd, x, y);
     }
   }
-  const { props, spans } = buildProps(level, lightAt, rnd);
+  const { props, spans } = buildProps(level, lightAt, rnd, dress);
   const columns = spans.map(([part, from, to]) => ({ part, from, to, down: false, at: null, was: null }));
   const clocks = [];
   parts.forEach((part, i) => {
     const add = (kind, geo) => {
-      const o = new T.Mesh(geo, paints()[kind]);
+      const o = new T.Mesh(geo, paints(dress)[kind]);
       [o.castShadow, o.receiveShadow] = SHADOW[kind];
       o.matrixAutoUpdate = false;
       part.group.add(o);
@@ -134,7 +134,7 @@ export function buildWorld(level, lightAt) {
     add('wall', wall);
     const lamps = level.lamps.filter((p) => Math.max(0, level.zoneAt(p.x, p.y)) === i);
     if (lamps.length) {
-      clocks.push(makeFlames(part.group, lamps));
+      clocks.push(makeFlames(part.group, lamps, dress));
       const mesh = part.group.children.at(-1);
       mesh.computeBoundingSphere();
       mesh.boundingSphere.radius += 2; // the flame is drawn larger than its plane
