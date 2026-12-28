@@ -1,3 +1,4 @@
+@import './home/home.css';
 /* All of the page around the picture. Colours are variables at the top. Landscape only; layers are listed at #stick. */
 @font-face {
   font-family: 'Barlow Condensed';
@@ -101,6 +102,10 @@ svg .s {
 svg .l {
   fill: #fff6cf;
   stroke: none;
+}
+svg.full {
+  border-radius: 50%;
+  overflow: hidden;
 }
 /* a picture that is the whole button */
 .disc svg.full {
@@ -411,23 +416,37 @@ kbd {
   font-weight: 600;
   padding-right: 10px;
 }
-#tally {
+/* the chests that are gone: seen once in full, then only their shape is left */
+#lost {
   display: flex;
-  gap: 22px;
-  padding-right: 12px;
-  font-size: 26px;
+  gap: 4px;
+  padding-top: 6px;
 }
-#tally span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+#lost svg {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  filter: grayscale(1) brightness(0.55);
+  animation: fade-out 1.1s calc(0.25s + 0.12s * var(--i)) both;
 }
-#tally svg {
-  width: 28px;
+@keyframes fade-out {
+  from {
+    filter: none;
+  }
 }
-#tally span:first-child svg {
-  color: var(--gold);
-  --tone: var(--goldtone);
+.disc > em {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  min-width: 22px;
+  padding: 0 5px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--gold);
+  border-radius: 11px;
 }
 #panel .disc {
   --size: 52px;
@@ -487,6 +506,13 @@ kbd {
 .titled #corner,
 .titled #minimap,
 .titled #hint,
+.home #hud,
+.home #tools,
+.home #corner,
+.home #minimap,
+.home #hint,
+.home #vig,
+.home #stick,
 .ended #tools,
 .ended #hint,
 .paused #tools,

@@ -40,12 +40,13 @@
     <div id="tools">
       <button id="focus" class="disc" aria-label="Focus: slows time"></button>
     </div>
+    <section id="home" hidden></section>
     <section id="panel" hidden>
       <div>
         <h1 id="cause"></h1>
-        <p id="tally"></p>
+        <p id="lost" role="img"></p>
       </div>
-      <button id="alt" class="disc"></button><button id="main" class="disc go"></button>
+      <button id="alt" class="disc"></button><button id="other" class="disc"></button><button id="main" class="disc go"></button>
     </section>
     <div id="count" aria-hidden="true" hidden><i></i><i></i><i></i></div>
     <section id="title" hidden>
@@ -58,6 +59,7 @@
     </section>
     <section id="pause" hidden>
       <button id="over" class="disc" aria-label="Start over"></button>
+      <button id="go-home" class="disc" aria-label="Give up and go home"></button>
       <button id="mute" data-mute class="disc" aria-label="Mute" aria-pressed="false"></button>
       <button id="resume" class="disc go" aria-label="Go on"></button>
       <button data-open="settings" class="disc" aria-label="Settings"></button>

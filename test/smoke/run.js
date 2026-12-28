@@ -1,5 +1,5 @@
 // Opens the built page on three screen shapes, presses real buttons, plays a recorded job, checks the drawing budget.
-// node test/smoke/run.js [phone-landscape|phone-small|desktop] [playAsPerson|watchReplay|devPage|shell|settingsWork|oldSave|hostile]
+// node test/smoke/run.js [phone-landscape|phone-small|desktop] [playAsPerson|homeRound|watchReplay|devPage|shell|settingsWork|oldSave|hostile]
 // Needs dist/ (npm run build) and a Chrome; without one it is skipped, except in CI.
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync } from 'node:fs';
@@ -7,6 +7,7 @@ import { chromium } from 'playwright-core';
 import { decode } from '../../src/rules.js';
 import { jobAt, runJob } from '../bots/job.js';
 import { FLAGS, PAGE, SHAPES, frames, layoutProblems, open, shots, waitReady } from './page.js';
+import { homeRound } from './home.js';
 import { hostile } from './hostile.js';
 import { oldSave, settingsWork, shell } from './shell.js';
 const BUDGET = { calls: 90, triangles: 120000, script: process.env.CI ? 4 : 8 }; // script: median ms per frame. CI judges; other machines are slower and uneven
@@ -49,37 +50,9 @@ async function playAsPerson(browser, shape) {
   await page.click('#resume');
   await frames(page, 100);
   if (shots) await page.screenshot({ path: `${shots}/${shape}-play.png` });
-  await endings(page);
   assert.deepEqual(errors, []);
   await context.close();
 }
-/** Dying, looking back, trying again; then getting out and starting over. */
-async function endings(page) {
-  const title = () =>
-    page.evaluate(() =>
-      document.getElementById('panel').hidden ? null : document.getElementById('panel').textContent.trim().replace(/\\s+/g, ' '),
-    );
-  await page.evaluate(() => Object.assign(window.__mm.game.g, { state: 'dead', cause: 'Test death' }));
-  await frames(page, 70);
-  assert.equal(await title(), 'Test death');
-  await page.click('#alt');
-  await frames(page, 30);
-  await page.click('#main');
-  await frames(page, 3);
-  assert.deepEqual([await title(), await page.evaluate(() => window.__mm.game.g.state)], [null, 'play']);
-  await page.evaluate(() => {
-    const { g } = window.__mm.game;
-    Object.assign(g, { prize: true, bag: 500, value: 500 });
-    const { exit } = g.level;
-    Object.assign(g.p, { x: exit.x + exit.w / 2, y: exit.y + exit.h / 2 });
-  });
-  await frames(page, 5);
-  assert.match(await title(), /^5000:0\d0$/, 'bag, time and guards broken');
-  await page.click('#main');
-  await frames(page, 3);
-  assert.deepEqual(await page.evaluate(() => [window.__mm.game.g.heat, window.__mm.game.g.bag]), [1, 0]);
-}
-
 /** A bot's job, watched on the page: it must end the same, inside the budget, with nothing compiled on the way. */
 async function watchReplay(browser, shape) {
   const n = { 'phone-small': 1, 'phone-landscape': 12, desktop: 3 }[shape];
@@ -173,7 +146,7 @@ const browser = await chromium.launch(local ? { executablePath: local, args: FLA
 });
 let failed = 0;
 for (const shape of wanted) {
-  for (const part of [playAsPerson, shell, settingsWork, oldSave, hostile, watchReplay, devPage].filter(
+  for (const part of [playAsPerson, homeRound, shell, settingsWork, oldSave, hostile, watchReplay, devPage].filter(
     (f) => !process.argv[3] || f.name === process.argv[3],
   )) {
     const t = performance.now();

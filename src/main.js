@@ -21,7 +21,8 @@ import { makeSettings } from './ui/settings.js';
 import { makeMute } from './ui/mute.js';
 import { facing, makeMeasure, makeTitle } from './ui/start.js';
 import { copyText, reportText } from './ui/report.js';
-import { hidePanel, makeStory, panel } from './ui/words.js';
+import { makeEvening } from './evening.js';
+import { hidePanel, makeStory } from './ui/words.js';
 import { startDev } from './dev/index.js';
 const MAP_EVERY = 1 / 20; // seconds between two drawings of the small map
 const query = new URLSearchParams(location.search);
@@ -40,6 +41,7 @@ let pause = null;
 let title = null;
 let full = null;
 let settings = null;
+let evening = null; // home, and what he owns
 let measuring = null; // finds the quality for this device, on the title
 let quality = null; // the name of the level in use
 let last = 0;
@@ -51,7 +53,7 @@ const entrance = makeEntrance(deviceStorage(), (all) => input.act('hurry', all))
 const lookBack = makeLookBack(game, () => view);
 /** android/try.sh listens for these. */
 const tellApp = (text) => inApp && console.log(`app: ${text}`);
-const running = () => game.g.state === 'play' && !title.on;
+const running = () => game.g.state === 'play' && !title.on && !evening.home.on;
 /** Every new beginning goes through here: new job, retry, jump. */
 function fresh(change) {
   change?.();
@@ -69,40 +71,22 @@ function fresh(change) {
     view.warm(game.picture());
   }
 }
-const restart = (harder) => fresh(() => game.start({ heat: harder ? game.g.heat + 1 : 0 }));
-function retry() {
-  fresh(() => game.tick({ move: 0, focus: false, acts: [['retry']] }));
-}
 function end() {
-  const { g } = game;
   ended = true;
   story.hide();
-  if (g.state === 'dead') {
-    panel({ cause: g.cause, main: ['again', 'Try again', retry], alt: ['look', 'See it again', () => lookBack.start(210, false)] });
-    return;
-  }
-  save.set({ best: Math.max(save.data.best, g.bag) });
-  const time = `${Math.floor(g.t / 60)}:${String(Math.floor(g.t % 60)).padStart(2, '0')}`;
-  panel({
-    tally: [
-      ['bag', g.bag, 'Bag'],
-      ['time', time, 'Time'],
-      ['felled', g.stats.breaks, 'Guards broken'],
-    ],
-    main: ['play', 'Go again, harder', () => restart(true)],
-    alt: ['again', 'Start over', () => restart(false)],
-  });
-  lookBack.start(360, true);
+  evening.end();
 }
 /** Nothing moves: the last picture stays, drawn again only when the screen or the quality changed. */
 function still(dt) {
   pause.tick(dt);
-  if (stale) view.draw(title.on ? facing(game.picture()) : game.picture(), 0);
+  if (stale && evening.home.on) view.den.draw(0, 0);
+  else if (stale) view.draw(title.on ? facing(game.picture()) : game.picture(), 0);
   stale = false;
 }
 function frame(dt) {
   if (pause.frozen) return still(dt);
   if (title.on) return view.draw(facing(game.picture()), dt);
+  if (evening.home.on) return evening.home.frame(dt);
   const { g } = game;
   const events = game.advance(dt, { read: input.read, waiting: () => input.waiting, aim: input.aiming });
   if (g.state !== 'play') input.cancelAim();
@@ -186,6 +170,7 @@ const copyReport = () => copyText(reportText(game.g, game.code(), screen.fps, au
 /** Escape and the phone's back button: closes what is open, else pauses. Returns 'ask' when the next step would be to leave. */
 function back() {
   if (settings.on) settings.close();
+  else if (evening.home.on) return evening.home.back() ? 'done' : 'ask';
   else if (running() && !pause.open) pause.enter();
   else return 'ask';
   return 'done';
@@ -197,6 +182,7 @@ function onKey(code) {
   if (code !== 'Enter' || settings.on) return;
   if (title.on) return title.start();
   if (pause.open) return pause.resume();
+  if (evening.home.on) return;
   if (game.g.state === 'play' || game.tape) return;
   if (!ended) end();
   $('main').click();
@@ -212,6 +198,7 @@ function buildShell() {
   $('stop').innerHTML = svg(ICONS.pause);
   $('play').innerHTML = $('resume').innerHTML = svg(ICONS.play);
   $('over').innerHTML = svg(ICONS.again);
+  $('go-home').innerHTML = svg(ICONS.den);
   title = makeTitle(() => {
     if (measuring) measuring.stop();
     measuring = null;
@@ -219,6 +206,7 @@ function buildShell() {
     tellApp('play');
     view.reset();
     if (screen.touch) full.enter();
+    evening.begin();
   });
   pause = makePause({
     playing: running,
@@ -237,7 +225,11 @@ function buildShell() {
   $('resume').onclick = pause.resume;
   $('over').onclick = () => {
     pause.drop();
-    restart(false);
+    evening.go();
+  };
+  $('go-home').onclick = () => {
+    pause.drop();
+    evening.goHome();
   };
   document.addEventListener('visibilitychange', () => document.hidden && running() && !game.tape && pause.enter());
   addEventListener('resize', onSize);
@@ -249,7 +241,8 @@ function buildShell() {
 function start() {
   const code = query.has('dev') && query.get('replay');
   let problem = null;
-  game.start();
+  evening = makeEvening({ save, game, audio, fresh, look: () => lookBack.start(210, false) });
+  query.has('dev') ? game.start() : evening.prepare();
   try {
     if (code) game.load(code);
   } catch (e) {
@@ -257,6 +250,7 @@ function start() {
   }
   view = makeView(game.g.level);
   $('stage').append(view.el);
+  evening.open(view);
   screen = makeScreen(view.resize);
   buildTools(game.g.loadout.tools);
   buildShell();
@@ -284,7 +278,7 @@ function start() {
     if (settings.values.quality === 'auto' && !save.data.measured) measure();
   }
   onSize();
-  window.__mm = { game, view, input, screen, frame, settings, pause, title, full, save, diary, hold: false }; // for tests and the console
+  window.__mm = { game, view, input, screen, frame, settings, pause, title, full, save, diary, evening, hold: false }; // for tests and the console
   if (query.has('dev')) dev = startDev({ game, view, input, audio, fresh, copyReport, problem, diary });
   const last = Number(query.get('last')); // ?dev&replay=<code>&last=8 opens the code eight seconds before its end
   if (game.tape && last > 0) fresh(() => game.skipTo(game.tape.ticks - last * 60));

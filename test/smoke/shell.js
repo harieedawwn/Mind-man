@@ -34,7 +34,10 @@ export async function shell(browser, shape) {
   assert.equal(await time(page), 30, 'the game runs at once');
   if (phone) assert.deepEqual(await words(page), [], 'words on the play screen');
   await page.evaluate(() => {
-    const { g } = window.__mm.game;
+    const { game, view } = window.__mm;
+    game.start({ seed: 5 }); // the first job has no strongroom
+    view.build(game.g.level);
+    const { g } = game;
     const room = g.strong.findIndex(Boolean);
     const r = g.level.rooms[room];
     window.__mm.game.tick({ move: 0, focus: false, acts: [['jump', room]] });

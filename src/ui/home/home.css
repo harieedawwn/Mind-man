@@ -1,0 +1,348 @@
+/* The hideout: a room, and round its edge the few things a thumb needs. The sheet of a station covers the right side only. */
+#home {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  touch-action: none;
+}
+.emblem .thing path {
+  fill: var(--b);
+}
+.emblem .thing .t {
+  fill: var(--n);
+}
+.emblem .thing .d,
+.emblem .edge path {
+  fill: #0b0e13;
+}
+.emblem .edge path {
+  stroke: #0b0e13;
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+}
+#home .disc {
+  --size: 48px;
+}
+#home .disc.big {
+  --size: 58px;
+}
+#home .disc[aria-pressed='true'],
+#home .disc.gold {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+#home .dim svg {
+  filter: grayscale(1) brightness(0.42);
+}
+.pips {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.pips u {
+  width: 9px;
+  height: 9px;
+  background: var(--gold);
+  border: 2px solid var(--ink);
+  transform: rotate(45deg);
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+#purse {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 30px;
+  font-weight: 700;
+  color: #fff6cf;
+  text-shadow: 0 2px 0 var(--ink);
+  pointer-events: none;
+}
+#purse svg {
+  width: 40px;
+  height: 40px;
+}
+/* what he is saving for: the ring is how much of it he has */
+#home #next {
+  --size: 46px;
+  position: absolute;
+  left: var(--left);
+  top: calc(var(--top) + 54px);
+  border-color: transparent;
+}
+#next::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(var(--gold) calc(360deg * var(--fill, 0)), var(--rim) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
+#next.full::after,
+.now#leave::after,
+.spot.now::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  animation: breathe 2.2s ease-out infinite;
+  pointer-events: none;
+}
+.spot {
+  position: absolute;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+.spot.now::after {
+  inset: auto;
+  left: calc(50% - 30px);
+  top: calc(50% - 30px);
+  width: 60px;
+  height: 60px;
+}
+.spot em {
+  position: absolute;
+  left: calc(50% - 13px);
+  top: 0;
+  min-width: 26px;
+  font: inherit;
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--ink);
+  background: var(--gold);
+  border: 2px solid var(--ink);
+  border-radius: 15px;
+}
+.spot em.pay {
+  background: none;
+  border: 0;
+}
+.spot em svg {
+  width: 26px;
+  height: 26px;
+}
+#kit {
+  position: absolute;
+  left: var(--left);
+  bottom: var(--bottom);
+  display: flex;
+  gap: 22px;
+}
+#home #leave {
+  --size: 78px;
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+}
+#home #back {
+  --size: 48px;
+  position: absolute;
+  left: var(--left);
+  bottom: var(--bottom);
+}
+#leave svg,
+.price svg {
+  translate: none;
+}
+#home[data-at]:not([data-at='room']) :is(#spots, #kit, #next, #home-corner),
+#home[data-at='opening'] :is(#back, #leave) {
+  visibility: hidden;
+}
+#station {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: calc(var(--bottom) + 84px); /* the door stays free */
+  width: min(46vw, 440px);
+  padding: 12px calc(var(--right) + 4px) 26px 34px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: linear-gradient(90deg, transparent, rgb(9 11 15 / 0.88) 34px);
+  mask: linear-gradient(#000 calc(100% - 26px), transparent);
+}
+#station button {
+  touch-action: pan-y;
+}
+#station h2 {
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.said,
+.told p,
+.find span {
+  font-size: 16px;
+  line-height: 1.2;
+}
+.said b,
+.told b {
+  display: block;
+  font-size: 18px;
+}
+.told {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.told p {
+  flex: 1;
+}
+.wish {
+  display: grid;
+  gap: 10px;
+}
+.price {
+  position: relative;
+  flex: none;
+  min-width: 82px;
+  height: 46px;
+  padding: 0 12px 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--gold);
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  cursor: pointer;
+}
+.price svg {
+  width: 30px;
+  height: 30px;
+}
+/* not enough yet: the bar is what he has */
+.price.short {
+  color: var(--text);
+  background: linear-gradient(90deg, #5b4417 calc(100% * var(--has)), #1a2026 0);
+  border-color: var(--rim);
+}
+.price.short svg {
+  filter: brightness(0.7);
+}
+.three {
+  gap: 0;
+}
+.three > span:not(:first-child) {
+  margin-left: -10px;
+}
+.three > button {
+  margin-left: 16px;
+}
+.outfit {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.word {
+  min-width: 48px;
+  height: 36px;
+  font: inherit;
+  color: var(--text);
+  background: #1a2026;
+  border: 2px solid var(--rim);
+  border-radius: 6px;
+}
+/* one of the three things: the thing itself floats above its words */
+.find {
+  --mark: #cf8f4e;
+  position: absolute;
+  top: 12vh;
+  bottom: max(10px, var(--bottom));
+  transform: translateX(-50%);
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 3px;
+  padding: 0 0 8px;
+  font: inherit;
+  color: var(--text);
+  text-align: center;
+  background: linear-gradient(transparent 52%, rgb(9 11 15 / 0.9) 66%);
+  border: 0;
+  border-bottom: 5px solid var(--mark);
+  border-radius: 6px;
+  cursor: pointer;
+  animation: find 0.28s ease-out;
+}
+@keyframes find {
+  from {
+    opacity: 0;
+  }
+}
+.find.r1 {
+  --mark: #ffc22e;
+}
+.find.r2 {
+  --mark: #b78cff;
+}
+.find.r3 {
+  --mark: #c8fff4;
+}
+.find:active,
+.find[aria-pressed='true'] {
+  background: linear-gradient(transparent 40%, rgb(60 52 30 / 0.92) 66%);
+}
+.find b {
+  font-size: 20px;
+  line-height: 1.1;
+}
+.find span {
+  min-height: 2.4em;
+  padding: 0 6px;
+}
+.find em {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 17px;
+  color: #e9cf86;
+}
+.find em svg {
+  width: 20px;
+  height: 20px;
+}
+.find .pips {
+  position: static;
+  order: -1;
+}
+.extra {
+  position: absolute;
+  right: var(--right);
+  top: var(--top);
+}
+@media (min-height: 560px) {
+  #station {
+    gap: 20px;
+    padding-top: 24px;
+  }
+  .find b {
+    font-size: 24px;
+  }
+  .find span {
+    font-size: 18px;
+  }
+}

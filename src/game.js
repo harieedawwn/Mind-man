@@ -18,9 +18,9 @@ export function makeGame({ place = 'vault' } = {}) {
     game.forget();
   }
   /** Start a new job. Every job has its own seed. */
-  game.start = ({ heat = 0, seed = (Math.random() * 1e6) | 0 } = {}) => {
+  game.start = ({ heat = 0, seed = (Math.random() * 1e6) | 0, conditions = [], loadout = game.loadout } = {}) => {
     game.tape = null;
-    begin({ place: game.place, seed, heat, loadout: makeLoadout(game.loadout) });
+    begin({ place: game.place, seed, heat, ...(conditions.length && { conditions }), loadout: makeLoadout(loadout) });
   };
   /** Clears what the picture remembers, after a new run, a retry or a jump. */
   game.forget = () => {

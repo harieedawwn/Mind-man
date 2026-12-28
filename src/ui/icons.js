@@ -2,7 +2,11 @@
 // The tools and Focus are pictures of their own kind, drawn by tools/tool-art.py: they fill the whole button.
 // Box 32 x 32. No line under 3 units. The tools bring their own (src/tools), drawn with the same rules.
 
+import crate from './art/crate.js';
+import den from './art/den.js';
 import focus from './art/focus.js';
+import reliquary from './art/reliquary.js';
+import strongbox from './art/strongbox.js';
 
 /** Wraps shapes of a 32 x 32 box. */
 export const svg = (inner) =>
@@ -16,6 +20,10 @@ const SPEAKER = '<path d="M3 11h6l8-7v24l-8-7H3z"/>';
 
 export const ICONS = {
   focus,
+  den,
+  crate,
+  strongbox,
+  reliquary,
   play: '<path d="M8 3.500 28 16 8 28.500z"/><path class="t" d="M8 16h20L8 28.500z"/>',
   pause: '<path d="M6 4h8v24H6zM18 4h8v24h-8z"/>',
   full: `<path d="${CORNERS}"/>`,

@@ -49,7 +49,13 @@ export const layoutProblems = (page) =>
     );
     const boxes = all.map((b) => ({ name: b.id || b.dataset.tool || b.textContent, r: b.getBoundingClientRect(), b }));
     const touch = document.documentElement.dataset.touch === 'true';
+    /** Further down in a list that scrolls. */
+    const below = (b, r) => {
+      const list = b.closest('#station')?.getBoundingClientRect();
+      return list && (r.top < list.top || r.bottom > list.bottom);
+    };
     for (const { name, r, b } of boxes) {
+      if (below(b, r)) continue;
       if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) out.push(`${name} is off the screen`);
       if (touch && Math.min(r.width, r.height) < 36) out.push(`${name} is too small`);
       if (r.top > innerHeight && b.closest('#settings')) continue; // further down in the list

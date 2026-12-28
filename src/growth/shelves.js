@@ -1,4 +1,5 @@
 // Everything that can turn up in a chest or be bought: the registries as growth sees them, and what a thing is worth in coin.
+import { changeArt } from '../content/change-art.js';
 import { GOODS } from '../content/goods/index.js';
 import { HIDEOUT } from '../content/hideout/index.js';
 import { RELICS } from '../content/relics/index.js';
@@ -26,6 +27,12 @@ export function entry(type, id) {
   if (type !== 'change') return Object.hasOwn(SHELVES[type] || {}, id) ? SHELVES[type][id] : null;
   const [tool, change] = String(id).split('.');
   return Object.values((Object.hasOwn(TOOLS, tool) && TOOLS[tool].changes) || {}).find((c) => c.id === change) || null;
+}
+/** The picture of an item. A change shows its tool, set in a ring. */
+export function pictureOf(type, id) {
+  if (type !== 'change') return entry(type, id).icon;
+  const [tool, change] = id.split('.');
+  return changeArt(TOOLS[tool].icon, TOOLS[tool].changes.findIndex((c) => c.id === change) + 1);
 }
 export const ofSet = (set) => GOODS.filter((e) => e.set === set).map((e) => e.id);
 

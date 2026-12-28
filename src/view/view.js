@@ -13,6 +13,7 @@ import { drawWarnings } from './warnings.js';
 import { drawBlows, makeMood } from './duel.js';
 import { setAspect, setFlash } from './paint.js';
 import { LEVELS, makeBlobs, makeCasting, makeThin } from './quality.js';
+import { makeDen } from './home/index.js';
 import { Cloth } from '../actors/cloth.js';
 
 function makeRenderer() {
@@ -69,6 +70,7 @@ export function makeView(first) {
   const effects = makeEffects(thin);
   const blobs = makeBlobs(scene);
   let level = null; // of quality
+  const den = makeDen(gl); // his home: a scene of its own in the same picture
   const stats = { calls: 0, triangles: 0, programs: 0, size: [0, 0], shadow: 0 };
   /** Stronger warnings: a dark edge beneath, a fuller colour on top. */
   function warning(kind, x, y, ang, w, h, o) {
@@ -88,6 +90,7 @@ export function makeView(first) {
     thin.share = level.share;
     stats.shadow = level.shadow;
     Cloth.rounds = level.cloth;
+    den.quality(level);
   }
   /** Puts up another building. Loading screen only. */
   function build(next) {
@@ -156,6 +159,7 @@ export function makeView(first) {
       people.calm = comfort.calm;
     },
     el: gl.domElement,
+    den,
     get level() {
       return built;
     },
@@ -170,6 +174,7 @@ export function makeView(first) {
       camera.resize(w, h);
       gl.setPixelRatio(dpr);
       gl.setSize(w, h, false);
+      den.resize(w, h);
       stats.size = [Math.round(w * dpr), Math.round(h * dpr)];
     },
     /** Loading screen only: build every character and draw everything once, so nothing compiles during play. */
@@ -183,6 +188,7 @@ export function makeView(first) {
         kit: { ...S.kit, decoys: [0, 1].map(() => ({ ...S.p, v: 0 })), rope: { x, y, x2: x + 2, y2: y, len: 3, life: 1 }, bell: { x, y } },
       };
       people.warm(S);
+      den.warm();
       last = null;
       draw(all, 0, 0, true);
       draw(all, 0, 0, true); // the first picture has no shadows yet: their shaders come with the second

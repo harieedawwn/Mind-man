@@ -112,11 +112,36 @@ A['stasis']=bg('#142036','#1f3558','#325487')+outline('M22 34L31 52L33 82L22 86L
 # --- focus: his eye, and time in it
 ey='M5 52C18 28 34 19 52 19C70 19 85 30 95 47C84 70 68 81 50 81C31 81 15 71 5 52z'
 A['focus']=bg('#0f2226','#163a3c','#1f5552')+outline(ey,7)+p(ey,'#f7fbf6')+p('M5 52C18 28 34 19 52 19C70 19 85 30 95 47C83 36 68 30 52 30C34 30 18 38 5 52z','#a9c9c4')+f'<circle cx="51" cy="51" r="25" fill="{INK}"/><circle cx="51" cy="51" r="22" fill="#2f9d86"/>'+p('M51 29a22 22 0 0 1 0 44a26 26 0 0 0 0-44z','#1b6558')+''.join(p(poly([pol(51,51,21,a-5),pol(51,51,21,a+5),pol(51,51,15,a)]),'#8be0c4') for a in(0,90,180))+f'<circle cx="51" cy="51" r="11" fill="{INK}"/>'+p('M47.500 55L51 24L54.500 55z','#ffc22e')+p('M51 24L54.500 55H51z','#b9791a')+p('M47 48L66 57L49 54z','#ffc22e')+f'<circle cx="51" cy="52" r="4.500" fill="#fff0b0"/><circle cx="40" cy="39" r="4" fill="#fff"/>'
+# --- home: coin, the three chests, his den, the way out. They live in src/ui/art
+UI={'focus','coin','crate','strongbox','reliquary','den','job'}
+def ell(x,y,a,b,f): return f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="{f}"/>'
+# coin: struck with his own mask, the edge clipped by thieves before him
+rim='M50 8L64 10L78 18L89 32L92 50L88 68L77 82L70 80L62 90L50 92L34 89L20 80L11 67L8 50L12 32L23 18L36 10z'
+A['coin']=outline(rim,7)+p(rim,'#ffc22e')+p('M89 32L92 50L88 68L77 82L70 80L62 90L50 92L34 89L20 80L30 78L46 82L62 77L76 64L82 48L80 34z','#b9791a')+p('M12 32L23 18L36 10L50 8L64 10L60 15L46 15L32 21L20 33L16 48L8 50z','#fff0b0')\
+ +p('M50 22C46 24 38 28 33 35C27 43 26 54 29 63C33 72 41 77 50 78C59 77 67 72 71 63C74 54 73 43 67 35C62 28 54 24 50 22z','#8a5510')+p('M50 38C41 39 36 46 36 55C36 64 42 70 50 70C58 70 64 64 64 55C64 46 59 39 50 38z',INK)+eye(44,55,3.6,7.5,-4,'#fff6cf')+eye(56,55,3.6,7.5,4,'#fff6cf')
+# crate: planks pulled round something by a rope, the knot in front
+cr='M10 38L22 22L82 20L92 36L90 82L12 84z'
+A['crate']=bg('#241a12','#3d2a18','#5d4022')+outline(cr,7)+p(cr,'#9a6434')+p('M10 38L22 22L82 20L92 36z','#d09a58')+p('M10 38L92 36L91 41L10 43z','#5d3819')+p('M11 57L91 55L91 59L11 61z','#5d3819')+p('M72 37L92 36L90 82L74 82z','#6e4321')+p('M14 45L68 44L68 47L14 49z','#c98d4e')+p('M28 21L38 21L30 38L31 84L21 84L20 38z','#e6cc92')+p('M31 38L31 84L27 84L26 38z','#a88650')\
+ +p('M10 62L92 60L92 70L11 72z','#e6cc92')+p('M11 68L92 66L92 70L11 72z','#a88650')+outline('M52 52C62 48 72 56 70 66C68 78 52 82 45 73C38 64 42 55 52 52z',5)+p('M52 52C62 48 72 56 70 66C68 78 52 82 45 73C38 64 42 55 52 52z','#e6cc92')+p('M46 66C52 72 62 70 69 61C70 74 58 80 49 76z','#a88650')+p('M53 80L46 95L52 96L59 81zM62 78L70 92L75 89L67 75z','#e6cc92')
+# strongbox: iron, and one lock that looks back
+sb='M8 34L18 22L84 21L93 33L92 84L9 85z'
+lock=smooth([pol(50,57,25,a) for a in range(0,360,30)])
+A['strongbox']=bg('#171b22','#262d38','#3a4553')+outline(sb,7)+p(sb,'#59626f')+p('M8 34L18 22L84 21L93 33z','#929dab')+p('M8 34L93 33L93 39L8 40z','#2a3038')+p('M76 39L93 39L92 84L78 84z','#383f4a')+''.join(p(f'M{x} {y}h9v9h-9z','#c79a4a')+p(f'M{x} {y}h9v3h-9z','#ffe09a') for x,y in((13,44),(13,71),(78,44),(78,71)))\
+ +outline(lock,6)+p(lock,'#c79a4a')+p(crescent(50,57,22,150,300,6),'#ffe9ae')+p(crescent(50,57,22,-30,120,6),'#7d5520')+f'<circle cx="50" cy="57" r="16" fill="{INK}"/>'+p('M50 44L55 57L52 71L48 71L45 57z','#ffc22e')+p('M50 44L55 57L52 71z','#b9791a')
+# reliquary: a gilded house, somebody is home
+hs='M20 46L50 8L80 46L78 86L22 86z'
+A['reliquary']=bg('#1f1530','#33224d','#52377a')+outline(hs,7)+outline('M12 86H88V94H12z',5)+p(hs,'#e0ad45')+p('M50 8L80 46L78 86L62 86L62 46z','#a9741f')+p('M14 47L50 5L86 47L78 50L50 18L22 50z','#ffe09a')+p('M50 5L86 47L78 50L50 18z','#c58a2b')+p('M12 86H88V94H12z','#c79a4a')+p('M12 86H88V89H12z','#ffe9ae')\
+ +p('M36 82V56C36 46 42 40 50 40C58 40 64 46 64 56V82z',INK)+eye(44,60,3.8,8,-3,'#fff0b0')+eye(56,60,3.8,8,3,'#fff0b0')+p('M47 82V72H53V82z','#e0ad45')
+# den: the hole in the vault wall, a candle in it
+A['den']=bg('#1b1c28','#2b2c3e','#3f4058')+outline('M14 92V48C14 24 30 10 50 10C70 10 86 24 86 48V92z',7)+p('M14 92V48C14 24 30 10 50 10C70 10 86 24 86 48V92z','#8a8078')+p('M50 10C70 10 86 24 86 48V92H72V50C72 34 62 24 50 24z','#4f4a4c')+p('M14 48C14 24 30 10 50 10V16C34 16 22 30 21 50V70H14z','#c9bdae')+p('M28 92V52C28 36 38 27 50 27C62 27 72 36 72 52V92z','#3a1c0c')+p('M34 92V58C34 46 41 38 50 38C59 38 66 46 66 58V92z','#8a4312')+p('M40 92V66C40 57 44 51 50 51C56 51 60 57 60 66V92z','#d98322')\
+ +outline('M44 74H56V94H44z',4)+p('M44 74H56V94H44z','#f3e6c4')+p('M51 74H56V94H51z','#b9a27a')+p('M50 48C57 58 57 64 55 68C53 72 47 72 45 68C43 64 44 58 50 48z','#ffc22e')+p('M50 58C53 63 53 66 52 68C51 70 49 70 48 68C47 66 47 63 50 58z','#fff6cf')
+# job: the vault door, ajar, his way in
+A['job']=bg('#14222c','#1d3a45','#2a5a60')+outline('M20 90V14H80V90z',7)+p('M20 90V14H80V90z','#0b0e13')+p('M58 90V22L80 14V90z','#c9efe6')+p('M20 90V14L60 24V84z','#5b6673')+p('M20 14L60 24V29L26 20V89L20 90z','#a9b6c4')+p('M52 22L60 24V84L52 86z','#333b46')+f'<circle cx="40" cy="54" r="13" fill="{INK}"/><circle cx="40" cy="54" r="10.500" fill="#ffc22e"/>'+p(crescent(40,54,8,-40,110,4),'#b9791a')+p('M37.500 40h5v28h-5zM26 51.500h28v5H26z','#ffe9ae')+f'<circle cx="40" cy="54" r="4" fill="{INK}"/>'
 if __name__ == '__main__':
     import os
     src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src')
     for k, d in A.items():
-        here = os.path.join(src, 'ui' if k == 'focus' else 'tools', 'art')  # Focus is no tool
+        here = os.path.join(src, 'ui' if k in UI else 'tools', 'art')  # these are no tools
         os.makedirs(here, exist_ok=True)
         open(os.path.join(here, k + '.js'), 'w').write(f"// Drawn by tools/tool-art.py: change it there.\nexport default '<g class=\"art\">{d}</g>';\n")
     print(len(A), 'pictures')

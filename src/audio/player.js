@@ -90,6 +90,8 @@ export function makeAudio() {
       const state = musicFor(g);
       if (state !== song) music((song = state));
     },
+    /** At home: a cue by its id, close by. */
+    say: (k) => play({ k }, { dx: 0, dy: 0, wall: false, slow: false }),
     /** 'press' or 'confirm'. */
     ui(id) {
       if (running()) graph.run([uiOrder(UI_CUES[id], ctx.currentTime)]);
