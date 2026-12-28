@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-28T01:45Z
 Needs: none
 Touches: src/core/threat.js, src/core/step.js, src/core/rooms.js, src/core/attention.js, src/core/director.js, src/core/blueprint.js, src/core/snapshot.js, src/content/rooms/**, src/content/tuning.js, src/guards/**, src/view/camera.js, src/view/effects/**, src/view/world.js, src/audio/cues.js, test/scenes/threat*, test/scenes/warden*, test/scenes/rooms*
 Model: Opus 5.6 · medium — pacing of the whole job and its one big scene
