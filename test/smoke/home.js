@@ -25,7 +25,16 @@ const finish = (page, state, chests) =>
     [state, chests],
   );
 const chest = (kind, seed, v = 60) => ({ kind, seed, v });
-const press = (page, what) => page.click(what, { timeout: 3000 });
+/** Without a graphics card the pictures pile up: wait for the last one, or the next step pays for all of them. */
+const drain = (page) =>
+  page.evaluate(() => {
+    const gl = window.__mm.view.el.getContext('webgl2');
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  });
+const press = async (page, what) => {
+  await drain(page);
+  await page.click(what, { timeout: 15000 });
+};
 const reopen = async (page) => {
   await page.goto(PAGE);
   await waitReady(page);
@@ -55,6 +64,7 @@ export async function homeRound(browser, shape) {
   assert.equal(await page.textContent('#cause'), 'Test death');
   assert.equal((await page.$$('#lost span')).length, 2);
   assert.deepEqual(await layoutProblems(page), []);
+  await drain(page);
   const slow = await page.evaluate(() => {
     const t = performance.now();
     document.getElementById('other').click();
@@ -66,6 +76,7 @@ export async function homeRound(browser, shape) {
 
   // out: home with three more
   await finish(page, 'out', [chest('crate', 5), chest('strongbox', 6), chest('reliquary', 77, 500)]);
+  await drain(page);
   const home = await page.evaluate(() => {
     const t = performance.now();
     window.__mm.frame(1 / 60);
