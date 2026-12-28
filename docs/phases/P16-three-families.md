@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-28T04:56Z
 Needs: P11
 Touches: src/actors/**, src/view/people.js, src/view/palette.js, src/guards/**, src/core/blueprint.js, src/core/state.js, src/core/snapshot.js, src/core/threat.js, src/content/rooms/**, src/audio/cues.js, src/dev/look.js, lab/guards/**, test/actors/**, test/scenes/families*
 Model: Opus 5.6 · medium — first look of all enemies in the game, plus a new Warden
