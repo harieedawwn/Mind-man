@@ -7,6 +7,8 @@
     "unit": "node --test --test-reporter=dot \"test/unit/*.test.js\" \"test/scenes/*.test.js\" \"test/actors/*.test.js\"",
     "bots": "node test/bots/run.js",
     "balance": "node test/bots/balance.js",
+    "sim:economy": "node tools/economy/run.js",
+    "sim:record": "node tools/economy/record.js",
     "test": "npm run -s unit && npm run -s bots 40",
     "smoke": "node test/smoke/run.js",
     "lint": "node tools/lint.mjs",

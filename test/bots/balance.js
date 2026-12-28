@@ -28,7 +28,7 @@ export function play(group, seed) {
   const act = person(LEVELS[level], PLANS[plan]);
   const m = { tick: 0 };
   const rnd = dice(seed);
-  const o = { group, seed, rooms: {}, tools: {}, emptied: 0, killer: null, with: [], ring: false, t: 0 };
+  const o = { group, seed, rooms: {}, tools: {}, emptied: 0, got: [], killer: null, with: [], ring: false, t: 0 };
   let move = 0;
   let focus = 0;
   let pulled = -9;
@@ -43,6 +43,7 @@ export function play(group, seed) {
     if (g.guards.some((q) => q.type === 'lodestar' && q.st === 'fire' && q.hit)) pulled = g.t;
     for (const e of g.ev) {
       if (['swap', 'barrier', 'plant'].includes(e.k)) o.tools[e.k === 'plant' ? 'anchor' : e.k] = 1;
+      if (e.k === 'loot' || e.k === 'prize') o.got.push({ kind: e.kind, prize: e.k === 'prize', v: e.v });
       if (e.k === 'shut') o.rooms[e.room].shut = g.t;
       if (r && e.k === 'hurt') r.blows++;
       if (r && (e.k === 'loot' || e.k === 'prize')) r.took++;
@@ -130,7 +131,7 @@ function measures(all) {
   return rows;
 }
 
-if (!isMainThread) parentPort.postMessage(workerData.map(([group, seed]) => play(group, seed)));
+if (!isMainThread && Array.isArray(workerData)) parentPort.postMessage(workerData.map(([group, seed]) => play(group, seed)));
 else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const t = performance.now();
   const per = Math.ceil(Number(process.argv[2] || 1000) / Object.keys(GROUPS).length);

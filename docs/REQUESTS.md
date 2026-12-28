@@ -1,2 +1,12 @@
 # Requests to change a contract
 Three lines each: what, why, what you did meanwhile. The manager answers between waves.
+
+**P12, for P14 and P11: how gear and chests reach home.**
+- What: `GEAR` in `core/registry.js`; `register(GEAR, list)` must be called where tools are registered. Each piece has `slot: 'cloak' | 'pack' | 'boots' | 'charm'`. In `result`, `chests` is what was on his back at the end in the order taken, also when `out` is false. `job.conditions` holds only what the player asked for; `[]` leaves the choice to the seed.
+- Why: `content/` may not import core, so gear cannot register itself; pocket and rescue need to know what was lost.
+- Meanwhile: `tools/economy/fixtures.js` stands in for missing gear, tools and changes; a test in `growth.test.js` fails when `src/content/gear/index.js` exists and nothing is registered.
+
+**P12, for P13: the bag of a rescue job.**
+- What: a field in `job` for the bag that lies in the next job, if it should be seen and picked up there.
+- Why: progression.md says it waits in the job; the contract has no place for it.
+- Meanwhile: getting out of the next job brings it home by itself (`settle`).

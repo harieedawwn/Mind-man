@@ -10,13 +10,14 @@ const MAY = {
   core: ['content', 'core'],
   guards: ['content', 'core', 'guards'],
   tools: ['content', 'core', 'tools'],
+  growth: ['content', 'core', 'tools', 'growth'],
   actors: ['actors', 'three'],
-  view: ['content', 'core', 'actors', 'view', 'three'],
-  ui: ['content', 'core', 'ui'],
+  view: ['content', 'core', 'growth', 'actors', 'view', 'three'],
+  ui: ['content', 'core', 'growth', 'ui'],
   audio: ['content', 'core', 'audio'],
-  dev: ['content', 'core', 'actors', 'view', 'ui', 'audio', 'dev', 'three'],
+  dev: ['content', 'core', 'growth', 'actors', 'view', 'ui', 'audio', 'dev', 'three'],
 };
-const RULES = ['content', 'core', 'guards', 'tools']; // must run without a browser and give the same bits everywhere
+const RULES = ['content', 'core', 'guards', 'tools', 'growth']; // must run without a browser and give the same bits everywhere
 const problems = [];
 const say = (file, line, what) => problems.push(`${file}${line ? `:${line}` : ''}  ${what}`);
 const walk = (dir) =>

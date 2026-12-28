@@ -16,7 +16,7 @@ test/          unit/, scenes/, bots/    tools/   lab/ (throwaway pages)   docs/
 ```
 
 ## Rules
-- **Direction**: content ← core ← guards, tools ← view, ui, audio. `core` never imports three.js or the DOM. A check enforces it.
+- **Direction**: content ← core ← guards, tools, growth ← view, ui, audio. `core` never imports three.js or the DOM. A check enforces it.
 - **Talk through events, not calls.** Core pushes `{k, x, y, ...}`; view, ui and audio listen. All event names and fields live in `src/core/events.js`, with one line of meaning each. No other channel between areas.
 - **Registries**: a guard, tool, effect, room, gear piece or cue is one file exporting one object with `id`; `src/<area>/index.js` lists them. The dev page and tests read the registries, so a new thing appears in both by itself.
 - **Deterministic**: `step(state, input, dt)` with fixed 1/60 s ticks and one seeded rng inside state. No `Math.random`, `Date`, `performance` in core, guards or tools.

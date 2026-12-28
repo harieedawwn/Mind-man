@@ -55,17 +55,17 @@ test('the save migrates from the style test, survives a bad record and a blocked
   const store = (data) => ({ getItem: (k) => data[k] ?? null, setItem: (k, v) => (data[k] = v), data });
   const old = store({ 'mm2.best': '750', 'mm2.mute': '1' });
   const save = openSave(old);
-  assert.deepEqual(save.data, { v: VERSION, best: 750, mute: true, measured: null, settings: SETTINGS });
+  assert.deepEqual(save.data, { v: VERSION, best: 750, mute: true, measured: null, owned: null, settings: SETTINGS });
   save.set({ best: 900 });
   assert.equal(openSave(old).data.best, 900);
   assert.equal(openSave(store({ 'mindman.save': '{broken' })).data.best, 0);
   const first = openSave(store({ 'mindman.save': '{"v":1,"best":420,"mute":true}' }));
-  assert.deepEqual(first.data, { v: VERSION, best: 420, mute: true, measured: null, settings: SETTINGS }, 'version 1 opens');
+  assert.deepEqual(first.data, { v: VERSION, best: 420, mute: true, measured: null, owned: null, settings: SETTINGS }, 'version 1 opens');
   const some = openSave(store({ 'mindman.save': '{"v":2,"best":1,"settings":{"size":1.15}}' })).data.settings;
   assert.deepEqual(some, { ...SETTINGS, size: 1.15 }, 'a setting added later gets its default');
   const spoiled = '{"v":2,"best":"many","measured":"gone","settings":{"quality":"ultra","sound":null,"size":-5,"shake":"x","music":0.3}}';
   const mended = openSave(store({ 'mindman.save': spoiled })).data;
-  assert.deepEqual(mended, { v: VERSION, best: 0, mute: false, measured: null, settings: { ...SETTINGS, music: 0.3 } });
+  assert.deepEqual(mended, { v: VERSION, best: 0, mute: false, measured: null, owned: null, settings: { ...SETTINGS, music: 0.3 } });
   for (const odd of ['{"v":-3}', '[]', 'null', '{"v":99}'])
     assert.deepEqual(openSave(store({ 'mindman.save': odd })).data.settings, SETTINGS);
   const blocked = {

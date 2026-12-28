@@ -1,6 +1,7 @@
 // What is kept on the device, in one versioned record. Give it localStorage or anything with getItem and setItem.
 const KEY = 'mindman.save';
-export const VERSION = 2;
+const ASIDE = 'mindman.save.unread';
+export const VERSION = 3;
 /** What the player can set. quality: auto, low, medium or high. fps: 0 = as the quality says. Volumes, shake: 0 to 1. */
 export const SETTINGS = Object.freeze({
   quality: 'auto',
@@ -16,14 +17,17 @@ export const SETTINGS = Object.freeze({
   calm: false,
   contrast: false,
 });
-/** measured: the quality this device was found good for, null until then. */
-const fresh = () => ({ v: VERSION, best: 0, mute: false, measured: null, settings: { ...SETTINGS } });
+/** measured: the quality this device was found good for, null until then.
+ *  owned: what he owns, kept as it comes; src/growth makes it (begin) and checks it (mend). null until he has been home once. */
+const fresh = () => ({ v: VERSION, best: 0, mute: false, measured: null, owned: null, settings: { ...SETTINGS } });
 /** MIGRATE[n] turns a version n record into n + 1. Add one here and a test whenever the shape changes. */
 const MIGRATE = {
   // version 0: the style test kept loose keys
   0: (old) => ({ v: 1, best: Number(old.best) || 0, mute: old.mute === '1' }),
   // version 1 knew no settings
   1: (old) => ({ ...old, v: 2, measured: null, settings: { ...SETTINGS } }),
+  // version 2 knew no home
+  2: (old) => ({ ...old, v: 3, owned: null }),
 };
 /** What each setting may be: a level that no longer exists or a number from nowhere must not stop the game from starting. */
 const ALLOWED = {
@@ -46,6 +50,15 @@ const read = (storage, key) => {
     return null; // private mode or blocked
   }
 };
+/** A record this game cannot read (broken, or from a newer game) is put aside before a new one is written over it. */
+function putAside(storage) {
+  try {
+    storage.setItem(ASIDE, read(storage, KEY));
+  } catch {
+    // no room for it: the new game matters more
+  }
+  return fresh();
+}
 function load(storage) {
   let data = null;
   try {
@@ -53,14 +66,16 @@ function load(storage) {
   } catch {
     data = null;
   }
+  if ((!data || typeof data.v !== 'number') && read(storage, KEY)) putAside(storage);
   if (!data || typeof data.v !== 'number') data = { v: 0, best: read(storage, 'mm2.best'), mute: read(storage, 'mm2.mute') };
-  if (data.v > VERSION) return fresh(); // written by a newer game
+  if (data.v > VERSION) return putAside(storage); // written by a newer game
   while (data.v < VERSION) {
-    if (!MIGRATE[data.v]) return fresh(); // no version that ever was
+    if (!MIGRATE[data.v]) return putAside(storage); // no version that ever was
     data = MIGRATE[data.v](data);
   }
   const measured = ALLOWED.quality.slice(1).includes(data.measured) ? data.measured : null;
-  return { ...fresh(), best: Number(data.best) || 0, mute: data.mute === true, measured, settings: sound(data.settings) };
+  const owned = data.owned && typeof data.owned === 'object' && !Array.isArray(data.owned) ? data.owned : null;
+  return { ...fresh(), best: Number(data.best) || 0, mute: data.mute === true, measured, owned, settings: sound(data.settings) };
 }
 export function openSave(storage) {
   const known = !!read(storage, KEY);
