@@ -31,6 +31,8 @@ const drain = (page) =>
     const gl = window.__mm.view.el.getContext('webgl2');
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   });
+/** A picture of a sixteenth of the pixels: these tests look at the page, and CI draws without a graphics card. */
+const coarse = (page) => page.evaluate(() => window.__mm.view.resize(innerWidth, innerHeight, 0.25));
 const press = async (page, what) => {
   await drain(page);
   await page.click(what, { timeout: 15000 });
@@ -39,6 +41,7 @@ const reopen = async (page) => {
   await page.goto(PAGE);
   await waitReady(page);
   await page.evaluate(() => (window.__mm.hold = true));
+  await coarse(page);
   await press(page, '#play');
   await frames(page, 5);
 };
@@ -54,6 +57,7 @@ async function openOne(page, keep) {
 
 export async function homeRound(browser, shape) {
   const { page, context, errors } = await open(browser, shape, '');
+  await coarse(page);
   await press(page, '#play');
   await frames(page, 5);
   assert.equal(await page.evaluate(() => window.__mm.game.g.seed), 0, 'the first job is the one built by hand');
@@ -215,6 +219,7 @@ async function spend(page) {
 /** Somebody who reads nothing: he presses only what is ringed or gold. From the end of the first job he must get into the second. */
 export async function noReading(browser, shape) {
   const { page, context, errors } = await open(browser, shape, '');
+  await coarse(page);
   await press(page, '#play');
   await frames(page, 5);
   await finish(page, 'out', [chest('crate', 5), chest('strongbox', 6)]);

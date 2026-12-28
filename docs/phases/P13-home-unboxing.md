@@ -53,6 +53,8 @@ He comes home, drops the bag, and the player leans forward. Opening a chest is t
 - `npm run fmt` prints every file name: 300 lines each time. `prettier --log-level warn` would be better there.
 - A shell `rm` with a variable path was refused once by the safety check and rewritten; nothing was lost.
 
+- After the push: CI was red. The round took too long on desktop without a graphics card (its test now draws coarsely), and bot job 811 called the Warden stuck: he was struck during his own entrance, 1.7 s in which everybody stands still. `test/bots/watch.js` no longer counts that time.
+
 ### Report
 Đã làm: vòng chơi trọn vẹn có nhà; mở ba loại rương; phòng đầy dần theo 30 món mua; ghép, mặc đồ, bàn bản đồ, sổ; 20 âm thanh mới từ bản thu thật.
 Đã kiểm tra: smoke cả vòng trên ba cỡ màn hình, đóng trang giữa chừng, một lượt chơi không đọc chữ, ngân sách vẽ.

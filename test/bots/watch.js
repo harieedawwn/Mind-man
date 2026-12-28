@@ -55,6 +55,7 @@ export function watch() {
       const was = since.get(q.id);
       const again = was && q.broken > was.broken; // struck once more in the moment he got up
       if (was) was.broken = q.broken;
+      if (was && g.scene) was.t = g.t; // the entrance of the Warden holds everybody, also one who is down
       if (!was || again || was.now !== now || was.hold !== q.time > was.time)
         since.set(q.id, { broken: q.broken, now, t: g.t, time: q.time, hold: q.time > (was?.time ?? 0) });
       else if (now !== 'away' && now !== 'sleep' && g.t - was.t > STUCK) return `${q.type} stuck in ${now} for ${STUCK}s`;
