@@ -141,6 +141,9 @@ async function devPage(browser, shape) {
         if (s.options.length < 20 || o.index % 9 === 0) window.__mm.frame(1 / 60);
       }
     }
+    // without a graphics card the pictures pile up: wait for the last one here, or leaving the page has to
+    const gl = window.__mm.view.el.getContext('webgl2');
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   }, skip.source);
   assert.deepEqual(await layoutProblems(page), []);
   if (shots) await page.screenshot({ path: `${shots}/${shape}-dev.png` });
