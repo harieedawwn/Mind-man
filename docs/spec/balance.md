@@ -6,7 +6,7 @@ The game is balanced when decisions are, not when numbers are equal. The user ca
 |---|---|
 | First job ever, careful new player | gets out with something 60 to 70% of the time |
 | Usual job at the player's level | 45 to 55% get out; strongroom 60% of those who enter |
-| Common room | 15 to 30 s, 0 to 1 blow taken by an average player |
+| Common room | 10 to 15 s, 0 to 1 blow taken by an average player |
 | Strongroom | 40 to 75 s; Warden 40 to 60 s |
 | Armour | 3; mistakes end a job, one mistake never does |
 | Focus | empty about once per strongroom; risk refills most of it |

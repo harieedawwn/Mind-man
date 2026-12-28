@@ -1,6 +1,9 @@
 # What the work taught us
 The manager fills this from the Friction part of each Log and changes the workflow accordingly. Newest first. Keep it under 40 lines; drop what is settled.
 
+- Wave 2, P08: bots were wrong as often as the rules; a balance bot needs a sceptic. "Two rounds" beat "one": critics may be asked again when everything changed.
+- `check.sh | tail` hides a red result. Use `tools/q.sh scripts/check.sh`, whose exit code is real.
+- P10: an idea in one sentence first, then outlines, then models gave the first cast that is not stock. Use this order for every new look.
 - Wave 2: P09 found guards standing still for good in 98 of 300 jobs, after "measured once, none stuck". When one phase changes the ground of another, measure again after the merge. Never carry an old measurement forward.
 - Judge acting on moving figures, not on standing ones.
 - Wave 2: P03, P04, P05 delivered well. A time budget measured on uneven cloud machines blocked P04 for nothing: CI judges time, elsewhere it only catches disasters.

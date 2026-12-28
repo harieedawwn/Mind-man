@@ -1,4 +1,4 @@
-Status: PARTIAL
+Status: DONE
 Needs: none
 Touches: src/ui/hud*, src/ui/input*, src/ui/page*, src/ui/style*, src/ui/words*, src/ui/report*, src/ui/screen*, src/ui/dom*, src/ui/settings*, src/ui/pause*, src/ui/icons*, src/ui/start*, src/main.js, src/game.js, src/core/save.js, src/view/view.js, src/view/paint.js, src/view/particles.js, src/view/quality.js, android/**, assets/icon/**, build.mjs, .github/**, test/smoke/**, README.md
 Model: Opus 5.6 · medium — first look of everything the player touches, plus platform work

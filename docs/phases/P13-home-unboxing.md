@@ -1,0 +1,31 @@
+Status: TODO
+Needs: P12
+Touches: src/ui/home/**, src/ui/unbox/**, src/view/home/**, src/main.js, src/game.js, src/ui/words.js, src/ui/page*, src/ui/style*, src/ui/icons*, src/audio/cues.js, assets/sfx/**, test/smoke/**
+Model: Opus 5.6 · medium — first look of the most rewarding minute of the game
+Chain: no
+Deploy: yes
+Read: docs/spec/progression.md, docs/spec/contracts.md, docs/spec/shell.md, docs/DESIGN.md#the-hero-approved-by-the-user-docsrefherojpg, docs/spec/sound.md
+
+# P13 · Home, and the moment the lid opens
+
+## Goal
+He comes home, drops the bag, and the player leans forward. Opening a chest is the best ten seconds of the evening; spending what came out is quick, clear and changes the room he lives in.
+
+## Fixed
+- Home is a small real room in the game's look with him in it, not a menu with cards. Stations are things in the room: bench, tool wall, merge table, map table, shelf, wardrobe, ledger. Tap one, the camera goes there. What is bought is seen in the room for good.
+- **Unboxing**: chests set on the bench with their weight; he works the lock, a different one per kind; rarity is told by light at the edge, the length of the sound and how the lid moves, before anything is seen; three things rise; one is kept, two become coin that is counted by ear. Tap to hurry, hold to open many. No slot machine, no confetti, no flashing.
+- Choosing tools, gear and place takes at most three taps from the door; "same again" is one tap. From death to a new job under 2 seconds.
+- Dying: what was lost is shown once, honestly, without mocking.
+- Words only for names and one-line effects; everything else pictures. Phone landscape first, thumb reach, 44 px.
+- Uses `src/growth/` only through its functions. Sounds in the manner of the Quarry, made from recordings.
+
+## Done when
+- [ ] smoke test on three screens: job, home, open three kinds, keep, merge, buy, equip, next job; page closed in the middle and opened again
+- [ ] film sheet of the three openings and of home at the start, after 10 and after 40 purchases; a `critic` pass; one fix round
+- [ ] a new player reaches the second job without reading more than ten words
+- [ ] budgets kept; home is ready within 0.5 s after a job
+
+## Not now
+- the Big Job, new places, music
+
+## Log
