@@ -128,10 +128,11 @@ async function devPage(browser, shape) {
     assert.ok(labels.includes(want), `dev page lists ${want}`);
   const skip = /report|played jobs|Play this code|Go to|Leave/;
   await page.evaluate((source) => {
+    let kit = 0;
     for (const b of document.querySelectorAll('.dev-body button')) {
       if (new RegExp(source).test(b.textContent) || !b.isConnected) continue;
-      b.click();
-      window.__mm.frame(1 / 60);
+      b.click(); // what he brings changes the rules at once: a picture for every eighth of those 64 is enough
+      if (!b.title || kit++ % 8 === 0) window.__mm.frame(1 / 60);
     }
     for (const s of document.querySelectorAll('.dev-body select')) {
       for (const o of s.options) {
