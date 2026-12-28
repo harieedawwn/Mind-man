@@ -8,6 +8,7 @@ import { CEL } from './palette.js';
 import { clamp } from './curves.js';
 import { bodyPaint } from './paint.js';
 const ATTACKS = ['lock', 'commit', 'fire'];
+const MOST_SHAPES = 2; // running shapes drawn at once: they are built while loading
 const STARE = 0.9; // seconds his eyes stay wide after someone goes for him
 
 /** The job is done: he stands in the way out with the great chest. */
@@ -79,13 +80,22 @@ export function makePeople(scene, level, lightAt) {
     show(a, api.calm || !(blinking && Math.floor(clock * 7) % 2));
     return a;
   }
+  /** His running shape: himself, paler. */
+  function decoy(d, i, dt) {
+    const a = actor(`decoy${i}`, 'hero');
+    show(a, true);
+    a.def.pose(a, { ...d, inv: 0, act: null, actT: 9, alarm: null }, d.still ? 0 : dt, 0);
+    light(a, d.x, d.y);
+    a.mat.uniforms.uFlash.value = 0.42;
+  }
   function guard(q, dt, clock, puff) {
+    if (q.still) dt = 0;
     const a = actor(q.id, q.type);
     show(a, true);
     a.def.pose(a, q, dt);
     light(a, q.x, q.y);
     if (a.armour?.piece.g.visible) light(a.armour.piece, a.armour.piece.at.x, a.armour.piece.at.z);
-    a.mat.uniforms.uFlash.value = q.hurt < 0.06 ? 0.9 : 0;
+    a.mat.uniforms.uFlash.value = q.hurt < 0.06 ? 0.9 : q.still ? 0.45 : 0;
     if (q.hurt < 0.12) a.g.position.x += Math.sin(clock * 90) * 0.05;
     if (dt) a.def.aura?.(q, clock, puff);
   }
@@ -146,6 +156,7 @@ export function makePeople(scene, level, lightAt) {
     warm(S) {
       hero(S.p, 0, 0, 0);
       for (const q of [...S.guards, ...S.waiting]) guard(q, 0, 0, null);
+      for (const i of [0, 1]) decoy(S.p, i, 0);
     },
     /** near(q): worth drawing. Returns what the great chest hangs on. */
     draw(S, { dt, heroDt, dead, clock, near, puff }) {
@@ -160,6 +171,10 @@ export function makePeople(scene, level, lightAt) {
         seen.add(q.id);
         guard(q, dt, clock, puff);
       }
+      S.kit.decoys.slice(0, MOST_SHAPES).forEach((d, i) => {
+        seen.add(`decoy${i}`);
+        decoy(d, i, dt);
+      });
       for (const [key, o] of cast) {
         if (!seen.has(key)) {
           show(o, false);

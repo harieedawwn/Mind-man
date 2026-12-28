@@ -20,6 +20,8 @@ export const freshMind = (q) => ({
   unseen: 99,
   heard: 0,
   met: false,
+  lured: false, // he takes something else for the hero (lures.js)
+  rung: false,
   ax: q.x, // where he believes the hero is
   ay: q.y,
   mx: 0, // and how the hero was moving

@@ -4,6 +4,8 @@ import { $, element } from './dom.js';
 import { ICONS, STICK, svg } from './icons.js';
 const ARMOUR = 3;
 const HINT = 9; // seconds
+/** One key per slot, whatever tool is in it. */
+export const SLOT_KEYS = ['KeyQ', 'KeyE', 'KeyR'];
 const keyName = (code) => code.replace(/^Key/, '');
 const said = {}; // what the page shows now
 
@@ -13,18 +15,26 @@ function tell(key, value, write) {
   said[key] = value;
   write(value);
 }
-/** One button per tool in the registry, before the Focus button. Call before makeInput. */
-export function buildTools() {
-  for (const t of Object.values(TOOLS)) {
-    const b = element('button', { className: 'disc', innerHTML: svg(t.icon) });
-    b.dataset.tool = t.id;
-    b.setAttribute('aria-label', t.name);
-    b.append(element('kbd', { textContent: keyName(t.key) }));
-    $('tools').insertBefore(b, $('focus'));
-  }
+const slots = [];
+/** One button per slot, before the Focus button. Call before makeInput. drawHud puts the tools in. */
+export function buildTools(tools) {
+  SLOT_KEYS.forEach((_, slot) => {
+    slots[slot] = element('button', { className: 'disc' });
+    $('tools').insertBefore(slots[slot], $('focus'));
+  });
+  fillSlots(tools);
   $('focus').innerHTML = `${svg(ICONS.focus)}<kbd>Space</kbd>`;
   $('armor').innerHTML = svg(ICONS.armour).repeat(ARMOUR);
   $('bag').innerHTML = `<span>${svg(ICONS.bag)}</span><span>${svg(ICONS.bag)}</span>`;
+}
+function fillSlots(tools) {
+  tools.forEach((id, slot) => {
+    const b = slots[slot];
+    b.innerHTML = svg(TOOLS[id].icon);
+    b.dataset.tool = id;
+    b.setAttribute('aria-label', TOOLS[id].name);
+    b.append(element('kbd', { textContent: keyName(SLOT_KEYS[slot]) }));
+  });
 }
 /** What to do now, as pictures: the stones that still stand, the great chest, the way out. */
 function goal(g) {
@@ -53,7 +63,6 @@ function worth(g) {
   return whole.get(g.level) || 1;
 }
 const KEYS = '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>';
-const buttons = {};
 
 export function drawHud(g, aimTool, touch) {
   tell('armour', Math.max(0, g.armor), (n) => ($('armor').dataset.n = n));
@@ -67,15 +76,17 @@ export function drawHud(g, aimTool, touch) {
     $('focus').classList.toggle('on', on);
     document.body.classList.toggle('slow', on);
   });
-  for (const t of Object.values(TOOLS)) {
-    const b = (buttons[t.id] ||= document.querySelector(`[data-tool=${t.id}]`));
+  tell('tools', g.loadout.tools.join(), () => fillSlots(g.loadout.tools));
+  g.loadout.tools.forEach((id, slot) => {
+    const b = slots[slot];
+    const t = TOOLS[id];
     const left = Math.ceil((g.cd[t.id] / t.cd) * 60) / 60;
-    tell(`${t.id} cools`, left, (k) => {
+    tell(`${slot} cools`, left, (k) => {
       b.style.setProperty('--cd', k);
       b.classList.toggle('cool', k > 0);
     });
-    tell(`${t.id} on`, aimTool === t.id || !!t.active?.(g), (on) => b.classList.toggle('on', on));
-  }
+    tell(`${slot} on`, aimTool === t.id || !!t.active?.(g), (on) => b.classList.toggle('on', on));
+  });
   tell('goal', goal(g), showGoal);
   const starting = g.room === 0 && !g.value && g.t < HINT && g.state === 'play';
   tell('hint', starting && (touch ? 'touch' : 'keys'), (kind) => {

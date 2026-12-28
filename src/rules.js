@@ -9,5 +9,6 @@ export { packMove, IDLE } from './core/input.js';
 export { Recorder, playback, decode, encode } from './core/replay.js';
 export { hashState } from './core/hash.js';
 export { blockedBy } from './core/move.js';
-export { GUARDS, TOOLS } from './core/registry.js';
+export { GEAR, GUARDS, TOOLS } from './core/registry.js';
+export { makeLoadout } from './core/loadout.js';
 export { PLACES } from './content/rooms/index.js';

@@ -54,3 +54,7 @@ good: worth brought home, greedy / usual       over 1    1.46    1.48
 - **No set of three tools** can be compared: there are three tools.
 - 2 of 2100 never finished: one is the weak bot, who cannot open a strongroom; in the other (building 10) the guards have lost him and the bot stands silent behind a wall instead of showing himself.
 
+## P14, sets of three tools
+- `tools/swap.js` cooldown 5 to 7 s: with Swap 8.8 points more got out than without; after it 6.9, in the last sample level with the rest.
+- `tools/push.js` cooldown 6 to 5 s: with Push 5.1 points fewer got out; in the last sample 62 %, like the others.
+- Bots use Barrier and Stasis on a fixed aim also when walking would do (`answer` in `test/bots/people.js`): Barrier 24 to 60 %, Stasis 22 to 42 % of jobs that carry them.

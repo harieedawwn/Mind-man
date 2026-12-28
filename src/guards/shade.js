@@ -7,7 +7,7 @@ import { brain, toHero } from './brain.js';
 const tune = { idle: 1.6, lock: 1, commit: 0.7, fire: 0.45, rest: 1.7, radius: 1.75, back: 1.7 };
 
 /** Where the hero was `back` seconds ago, if this guard saw it; else where he believes him to be. The trail is kept by this guard only. */
-const past = (g, q) => (q.mind.unseen < tune.back && g.trail[0]) || { x: q.mind.ax, y: q.mind.ay };
+const past = (g, q) => (q.mind.unseen < tune.back && !q.mind.lured && g.trail[0]) || { x: q.mind.ax, y: q.mind.ay };
 function remember(g) {
   const last = g.trail.at(-1);
   if (!last || last.t !== g.t) g.trail.push({ t: g.t, x: g.p.x, y: g.p.y });

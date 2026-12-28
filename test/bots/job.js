@@ -1,14 +1,30 @@
 // One bot job: a character plays a whole building, the watcher looks on. A failure carries its replay code.
-import { newRun, step, packMove, Recorder, playback, decode, hashState, PLACES } from '../../src/rules.js';
+import { GEAR, TOOLS, makeLoadout, newRun, step, packMove, Recorder, playback, decode, hashState, PLACES } from '../../src/rules.js';
 import { BOTS, dice } from './brains.js';
 import { watch } from './watch.js';
 const JOB_LIMIT = 1500; // seconds; a finishing bot that needs longer has found a dead end
 const PLAY_TIME = 60; // seconds for characters that never finish
 
+/** What the n-th job brings: any three tools, mostly with a change, any gear of any grade. The same n, the same things. */
+export function loadoutAt(n) {
+  const rnd = dice(n * 31 + 7);
+  const any = (list) => list[Math.floor(rnd() * list.length)];
+  const tools = Object.keys(TOOLS).sort(() => rnd() - 0.5).slice(0, 3); // prettier-ignore
+  const changes = Object.fromEntries(tools.filter(() => rnd() < 0.7).map((id) => [id, any(TOOLS[id].changes).id]));
+  const pieces = Object.values(GEAR).sort(() => rnd() - 0.5).slice(0, 6); // prettier-ignore
+  return makeLoadout({ tools, changes, gear: pieces.map(({ id }) => ({ id, grade: 1 + Math.floor(rnd() * 4) })) });
+}
 /** The n-th job of a set: every seed is another building; every heat and every character come round. Job 0 is the building made by hand. */
 export function jobAt(n) {
   const names = Object.keys(BOTS);
-  return { place: 'vault', seed: n, heat: Math.floor(n / 5) % 3, bot: n ? names[n % 5] : 'wanderer', room: 0 };
+  return {
+    place: 'vault',
+    seed: n,
+    heat: Math.floor(n / 5) % 3,
+    bot: n ? names[n % 5] : 'wanderer',
+    room: 0,
+    loadout: n ? loadoutAt(n) : undefined,
+  };
 }
 /** Counts seconds and blows per room, for the table of test/bots/run.js. */
 function stopwatch() {
@@ -28,7 +44,7 @@ function stopwatch() {
 
 /** job.room > 0 begins in that room and stays there. plant: acts to add at a tick, for tests that break something on purpose. */
 export function runJob(job, plant = {}) {
-  const setup = { place: job.place, seed: job.seed, heat: job.heat };
+  const setup = { place: job.place, seed: job.seed, heat: job.heat, ...(job.loadout && { loadout: job.loadout }) };
   const g = newRun({ ...setup, place: PLACES[job.place] });
   const rec = new Recorder(setup);
   const watchTime = stopwatch();

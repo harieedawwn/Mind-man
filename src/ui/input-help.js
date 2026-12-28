@@ -5,14 +5,17 @@ import { isAwake, isHidden } from '../core/combat.js';
 const REACH = 13; // metres
 const WIDE = 0.95; // radians off that still count as meant
 
-/** Turns a dragged direction toward what he most likely means. Only for Swap: the others point at a place, not at someone. */
+/** Tools that mean someone. The others point at a place. */
+const MEANS = { swap: 'both', tether: 'both', stasis: 'guards' };
+
+/** Turns a dragged direction toward what he most likely means. */
 export function helpAim(g, tool, dx, dy) {
   const long = Math.hypot(dx, dy);
-  if (tool !== 'swap' || long < 0.2) return [dx, dy];
+  if (!MEANS[tool] || long < 0.2) return [dx, dy];
   const ang = Math.atan2(dy, dx);
   let best = null;
   let least = WIDE;
-  for (const o of [...g.guards.filter((q) => q.room === g.room && isAwake(q) && !isHidden(q)), ...g.loot]) {
+  for (const o of [...g.guards.filter((q) => q.room === g.room && isAwake(q) && !isHidden(q)), ...(MEANS[tool] === 'both' ? g.loot : [])]) {
     const [x, y] = [o.x - g.p.x, o.y - g.p.y];
     const far = Math.hypot(x, y);
     if (far > REACH || far < 0.5) continue;
@@ -37,6 +40,7 @@ const BUZZ = {
   loot: 10,
   prize: 45,
   graze: 8,
+  tool: 12,
 };
 export const canBuzz = !!navigator.vibrate && matchMedia('(pointer: coarse)').matches;
 export function buzz(events) {

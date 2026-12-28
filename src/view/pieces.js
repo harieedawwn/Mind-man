@@ -178,6 +178,15 @@ export function barrier() {
   contour(g, 3, 1.7, 0.34, 0.65);
   return g;
 }
+/** One turn of the rope: thick enough to be seen from the camera. */
+export const twist = () => group([[box(0.3, 0.13, 0.13), pale, 0, 0, 0, [0.6, 0, 0.25]]]);
+/** The bell Ping leaves on the floor. */
+export const bell = () =>
+  group([
+    [new T.CylinderGeometry(0.1, 0.24, 0.34, 7), pale, 0, 0.32, 0],
+    [new T.CylinderGeometry(0.29, 0.29, 0.07, 7), pale, 0, 0.14, 0],
+    [new T.IcosahedronGeometry(0.09, 0), iron, 0, 0.08, 0],
+  ]);
 export const spike = () =>
   group([
     [new T.ConeGeometry(0.1, 0.9, 5).rotateX(Math.PI), pale, 0, 0.45, 0],

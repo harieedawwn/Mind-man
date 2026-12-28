@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../../src/core/math.js';
-import { newRun, packMove, blockedBy, PLACES, GUARDS, TOOLS } from '../../src/rules.js';
+import { newRun, packMove, blockedBy, PLACES, GEAR, GUARDS, TOOLS } from '../../src/rules.js';
 import { unpackMove } from '../../src/core/input.js';
 import { moveBody, placeSafe } from '../../src/core/move.js';
 import { openSave, SETTINGS, VERSION } from '../../src/core/save.js';
@@ -90,7 +90,9 @@ test('registry entries have what others read', () => {
     for (const st of ['idle', 'lock', 'commit', 'fire', 'rest']) assert.ok(q.tune[st] > 0, `${q.id} ${st}`);
   }
   for (const t of Object.values(TOOLS))
-    assert.ok(t.name && /^Key[A-Z]$/.test(t.key) && t.icon && t.cd > 0 && typeof t.held === 'boolean', t.id);
-  const keys = Object.values(TOOLS).map((t) => t.key);
-  assert.equal(new Set(keys).size, keys.length, 'two tools share a key');
+    assert.ok(t.name && t.icon && t.cd > 0 && typeof t.held === 'boolean' && t.changes.length === 3, t.id);
+  const words = [...Object.values(TOOLS), ...Object.values(TOOLS).flatMap((t) => t.changes), ...Object.values(GEAR)];
+  for (const o of words) assert.ok(o.id && o.name.split(' ').length < 3 && o.line.length < 60, `${o.id}: ${o.line}`);
+  assert.equal(Object.keys(GEAR).length, 32);
+  for (const o of Object.values(GEAR)) assert.ok(GEAR[o.second] && o.second !== o.id && o.icon && o.sizes.length === 2, o.id);
 });

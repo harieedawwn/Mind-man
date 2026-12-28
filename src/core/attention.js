@@ -2,6 +2,7 @@
 // senses, mood, director, then intent and body in guards/brain.js.
 import { isAwake } from './combat.js';
 import { direct } from './director.js';
+import { isHeld } from './forces.js';
 import { angDiff, approach, dist } from './math.js';
 import { alarm, freshMind, moods, react, reactions } from './mood.js';
 import { placeSafe } from './move.js';
@@ -42,6 +43,7 @@ const loud = (g, q) => g.wits.noises.some((n) => dist(n.x - q.x, n.y - q.y) < n.
 
 export function tickGuard(g, q, dt) {
   room(g, dt);
+  if (isHeld(g, q, dt)) return;
   if (q.felled) {
     q.hurt += dt; // the flash of the blow fades
     if (q.x !== q.felled.x || q.y !== q.felled.y) {

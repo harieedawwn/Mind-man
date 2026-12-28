@@ -2,7 +2,7 @@
 //   scene('A ram stuns himself on a column', (s) => s.room('two-columns').guard('ram', 41, 6).hero(41, 14).run(6).saw('crash'));
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newRun, step, packAim, packMove, Recorder, PLACES, IDLE } from '../../src/rules.js';
+import { newRun, step, packAim, packMove, Recorder, PLACES, IDLE, TOOLS } from '../../src/rules.js';
 import { watch } from '../bots/watch.js';
 
 class Scene {
@@ -52,8 +52,18 @@ class Scene {
     return this;
   }
   do(...act) {
+    const [what, id] = act;
+    if (what === 'cast' && TOOLS[id] && !this.g.loadout.tools.includes(id)) this.acts.push(['carry', 2, id]); // he has what the scene needs
     this.acts.push(act);
     return this;
+  }
+  /** Carry a tool with a change on it. */
+  change(tool, change) {
+    if (!this.g.loadout.tools.includes(tool)) this.do('carry', 2, tool);
+    return this.do('fit', tool, change).tick();
+  }
+  wear(id, grade = 1) {
+    return this.do('wear', id, grade).tick();
   }
   /** Use a tool, aimed at a point if one is given. */
   tool(id, x, y) {
@@ -92,8 +102,8 @@ class Scene {
   saw(k, type) {
     return this.events.some((e) => e.k === k && (!type || e.type === type)) ? this : this.fail(`no event ${k}${type ? ` of ${type}` : ''}`);
   }
-  didNotSee(k) {
-    return this.events.some((e) => e.k === k) ? this.fail(`event ${k} happened`) : this;
+  didNotSee(k, type) {
+    return this.events.some((e) => e.k === k && (!type || e.type === type)) ? this.fail(`event ${k} happened`) : this;
   }
   expect(what) {
     return what(this) ? this : this.fail(`expected ${what}`);

@@ -11,7 +11,9 @@ import { moveBody, settle } from './move.js';
 import { isAwake } from './combat.js';
 import { pickUp } from './chests.js';
 import { playScene } from './entrance.js';
+import { tickForces } from './forces.js';
 import { load, tickThreat } from './threat.js';
+import { gait, tickWorn } from './worn.js';
 export const TICK = 1 / 60;
 const SUB = 1 / 90; // longest slice of game time computed at once
 
@@ -94,6 +96,8 @@ function tickThings(g, dt) {
   for (const s of g.seals) if (s.hp <= 0) s.age += dt;
   for (const c of g.columns) if (c.hp <= 0) c.age += dt;
   for (const id in TOOLS) TOOLS[id].tick?.(g, dt);
+  tickForces(g, dt);
+  tickWorn(g, dt);
   const p = g.p;
   p.inv = Math.max(0, p.inv - dt);
   p.actT += dt;
@@ -105,8 +109,9 @@ function tickThings(g, dt) {
 function walk(g, mx, my, ml, dt) {
   const p = g.p;
   const weight = load(g);
-  const speed = TUNE.speed * (1 - TUNE.slowed * weight);
-  const k = approach(ml > 0.1 ? TUNE.accel : TUNE.accel * (0.8 - 0.3 * weight), dt); // a full bag pushes on
+  const own = gait(g); // what he wears and does
+  const speed = own.speed * (1 - TUNE.slowed * weight);
+  const k = approach(ml > 0.1 ? own.accel : own.accel * (0.8 - 0.3 * weight), dt); // a full bag pushes on
   p.vx += (mx * speed - p.vx) * k;
   p.vy += (my * speed - p.vy) * k;
   if (ml > 0.15) p.ang += angDiff(atan2(my, mx), p.ang) * approach(TUNE.turn, dt);

@@ -7,6 +7,7 @@ const ONE = 1; // decimals of a second are enough
 
 const round = (v) => Number(v.toFixed(ONE));
 const TOOL_OF = { swap: 'swap', barrier: 'barrier', plant: 'anchor' };
+const KIT = { decoy: 'decoy', tie: 'tether', push: 'push', ping: 'ping', still: 'stasis' }; // by type of the event "tool"
 
 export function openDiary(storage) {
   let jobs = [];
@@ -48,7 +49,8 @@ export function openDiary(storage) {
       before = g.t;
       for (const e of events) {
         if (e.k === 'hurt') r.blows++;
-        if (TOOL_OF[e.k]) job.tools[TOOL_OF[e.k]] = (job.tools[TOOL_OF[e.k]] || 0) + 1;
+        const tool = e.k === 'tool' ? KIT[e.type] : TOOL_OF[e.k];
+        if (tool) job.tools[tool] = (job.tools[tool] || 0) + 1;
         if (e.k === 'dead') job.deaths.push({ room: here.id, cause: g.cause, value: g.value });
         if (e.k !== 'dead' && e.k !== 'out') continue;
         Object.assign(job, { end: e.k, t: round(g.t), value: g.value });

@@ -1,10 +1,11 @@
 // Puts seals, doors, chests, barriers and the anchor where the snapshot says, with their own small motions.
 import { CEL } from './palette.js';
-import { overshoot, scatter } from './curves.js';
+import { clamp, overshoot, scatter } from './curves.js';
 import * as pieces from './pieces.js';
 import { makeChests } from './chests.js';
 const MANY = 32; // doors near him at once
 const DAYLIGHT = '#ffd58a';
+const TWIST = 0.27; // metres of rope per piece
 
 export function makeSetpieces(scene, kit) {
   const { decal, rock, puff } = kit;
@@ -19,7 +20,9 @@ export function makeSetpieces(scene, kit) {
   const carried = pieces.chest(true);
   carried.scale.setScalar(0.4);
   const day = pieces.daylight();
-  scene.add(spike, day, carried); // carried: only until the first picture, so the quality rules see it
+  const bell = pieces.bell();
+  const twists = pieces.flock(scene, pieces.twist(), 64);
+  scene.add(spike, bell, day, carried); // carried: only until the first picture, so the quality rules see it
   const piece = (list, i, make) => {
     if (!list[i]) scene.add((list[i] = make()));
     list[i].visible = true;
@@ -103,6 +106,50 @@ export function makeSetpieces(scene, kit) {
     spike.position.set(S.anchor.x, 0, S.anchor.y);
     decal('ring', S.anchor.x, S.anchor.y, 0, 2, 2, { size: [0.62], p: S.anchor.life, fill: 1, c: CEL.tool });
   }
+  /** Straight when it pulls, on the floor in between when it is slack. */
+  function rope({ rope: r }) {
+    twists.begin();
+    if (r) {
+      const [dx, dy] = [r.x2 - r.x, r.y2 - r.y];
+      const d = Math.hypot(dx, dy);
+      const slack = clamp(1 - d / r.len, 0, 1);
+      const n = Math.min(60, Math.ceil(d / TWIST));
+      for (let i = 0; i <= n; i++) {
+        const k = i / n;
+        const sag = 4 * k * (1 - k);
+        const aside = Math.sin(k * Math.PI * 2) * slack * 0.8;
+        twists.put(
+          r.x + dx * k - (dy / (d || 1)) * aside,
+          0.75 - sag * Math.min(0.68, slack * 2.5),
+          r.y + dy * k + (dx / (d || 1)) * aside,
+          -Math.atan2(dy, dx),
+        );
+      }
+      const thin = r.life < 0.2 ? r.life * 5 : 1; // it says when it is about to end
+      for (const [x, y] of [[r.x, r.y], [r.x2, r.y2]]) decal('ring', x, y, 0, 3, 3, { size: [0.8], p: thin, fill: 0.8, c: CEL.tool }); // prettier-ignore
+    }
+    twists.end();
+  }
+  function leftByTools(S, clock) {
+    rope(S.kit);
+    const b = S.kit.bell;
+    bell.visible = !!b;
+    if (b) {
+      bell.position.set(b.x, 0, b.y);
+      bell.rotation.z = b.waits ? 0 : Math.sin(clock * 26) * 0.25;
+      decal('ring', b.x, b.y, 0, 2, 2, { size: [0.5], p: 1, fill: 0.7, c: CEL.tool });
+    }
+    for (const q of S.guards) if (q.still) stopped(q, clock);
+    if (S.kit.held) stopped(S.p, clock);
+  }
+  /** Time does not pass here: a pale disc under him, broken into hours. */
+  function stopped({ x, y, r = 0.4 }, clock) {
+    decal('ring', x, y, 0, 5, 5, { size: [r + 0.75], p: 1, fill: 1, c: CEL.tool });
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2 + Math.floor(clock * 2) * 0.13;
+      decal('bar', x + Math.cos(a) * (r + 0.75), y + Math.sin(a) * (r + 0.75), a, 0.45, 1, { c: CEL.tool });
+    }
+  }
   /** The way out glows: faintly while he has nothing to carry out. */
   function wayOut(S, near) {
     const e = level.exit;
@@ -136,6 +183,7 @@ export function makeSetpieces(scene, kit) {
       chests(S, clock, near);
       barriers(S);
       anchor(S);
+      leftByTools(S, clock);
     },
   };
 }

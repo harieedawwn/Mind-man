@@ -180,6 +180,7 @@ export function makeView(first) {
         bars: [{ x1: x, y1: y, x2: x + 1, y2: y, life: 0.5, full: 5 }],
         loot: [...S.loot, ...['crate', 'strongbox', 'reliquary'].map((kind) => ({ x, y, kind }))],
         anchor: { x, y, life: 1 },
+        kit: { ...S.kit, decoys: [0, 1].map(() => ({ ...S.p, v: 0 })), rope: { x, y, x2: x + 2, y2: y, len: 3, life: 1 }, bell: { x, y } },
       };
       people.warm(S);
       last = null;

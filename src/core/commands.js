@@ -2,6 +2,8 @@
 // They travel inside the input, so a replay repeats them too. Shape: [name, ...strings and whole numbers].
 import { TUNE } from '../content/tuning.js';
 import { TOOLS } from './registry.js';
+import { carries, carry, fit, wear } from './loadout.js';
+import { spent } from './worn.js';
 import { placeSafe, forceInto } from './move.js';
 import { addGuard, clearRoom, resetGuard, resetHero, retry } from './state.js';
 import { TAU, atan2 } from './math.js';
@@ -18,9 +20,11 @@ const unpackAim = (n) => (n < 0 ? null : (n / AIMS) * TAU);
 
 function useTool(g, id, aim) {
   const tool = TOOLS[id];
-  if (!tool || g.state !== 'play' || g.scene) return false;
+  if (!tool || g.state !== 'play' || g.scene || !carries(g, id) || g.worn.held > 0) return false;
   if (g.cd[id] > 0 && !tool.ready?.(g)) return false;
-  return tool.use(g, unpackAim(aim)) !== false;
+  if (tool.use(g, unpackAim(aim)) === false) return false;
+  spent(g, id);
+  return true;
 }
 const COMMANDS = {
   cast(g, id, aim) {
@@ -59,6 +63,16 @@ const COMMANDS = {
   move(g, id, cmX, cmY) {
     const o = id < 0 ? g.p : g.guards.find((q) => q.id === id);
     if (o) placeSafe(g, o, cmX / 100, cmY / 100);
+  },
+  /** Another tool in a slot, another change on a tool ('' takes it off), another piece on him (grade 0 takes it off). Dev page only. */
+  carry(g, slot, id) {
+    carry(g.loadout, slot, id);
+  },
+  fit(g, tool, change) {
+    fit(g.loadout, tool, change);
+  },
+  wear(g, id, grade) {
+    wear(g.loadout, id, grade);
   },
   /** As if he carried this much, for the dev page and for scenes. */
   worth: fill,

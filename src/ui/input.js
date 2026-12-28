@@ -3,16 +3,18 @@ import { TOOLS } from '../core/registry.js';
 import { packAim } from '../core/commands.js';
 import { packMove } from '../core/input.js';
 import { $ } from './dom.js';
+import { SLOT_KEYS } from './hud.js';
 const STICK = 50; // px from the middle to full speed
 const PAD = 40; // px of drag on a tool button for a full aim
 const PAD_DEAD = 0.35;
+const HOLD = 180; // ms: a shorter press is a tap, the tool then chooses by itself and time does not slow
 
-/** toWorld(x, y) and hero() turn the mouse into an aim. playing(): are tools allowed now. help(tool, dx, dy): a kinder direction. */
-export function makeInput({ toWorld, hero, playing, help, onTouch, onKey, onGesture }) {
+/** toWorld(x, y) and job(), the running game, turn the mouse into an aim. playing(): are tools allowed now. help(tool, dx, dy): a kinder direction. */
+export function makeInput({ toWorld, job, playing, help, onTouch, onKey, onGesture }) {
   const keys = new Set();
   const stick = { id: null, x: 0, y: 0, dx: 0, dy: 0 };
   const mouse = { x: 0, y: 0 };
-  let aim = null; // { tool, by: 'key' or 'pad', id, dx, dy, sx, sy }
+  let aim = null; // { tool, by: 'key' or 'pad', id, dx, dy, sx, sy, t }
   let focusHeld = null; // pointer id
   let acts = [];
   let move = 0;
@@ -21,9 +23,14 @@ export function makeInput({ toWorld, hero, playing, help, onTouch, onKey, onGest
   function press(tool, by, e) {
     if (!playing()) return;
     if (!TOOLS[tool].held) acts.push(['cast', tool, -1]);
-    else aim = { tool, by, id: e.pointerId, dx: 0, dy: 0, sx: e.clientX, sy: e.clientY };
+    else aim = { tool, by, id: e.pointerId, dx: 0, dy: 0, sx: e.clientX, sy: e.clientY, t: performance.now() };
   }
-  const pointing = () => (aim.by === 'pad' ? help(aim.tool, aim.dx, aim.dy) : [aim.dx, aim.dy]);
+  const isHeld = () => performance.now() - aim.t > HOLD || (aim.by === 'pad' && !!(aim.dx || aim.dy));
+  /** Where he points, or [0, 0]: a tap, the tool finds its own way. */
+  function pointing() {
+    if (!isHeld()) return [0, 0];
+    return aim.by === 'pad' ? help(aim.tool, aim.dx, aim.dy) : [aim.dx, aim.dy];
+  }
   function release() {
     acts.push(['cast', aim.tool, packAim(...pointing())]);
     aim = null;
@@ -42,18 +49,19 @@ export function makeInput({ toWorld, hero, playing, help, onTouch, onKey, onGest
     if (/^(Arrow|Space|Tab)/.test(e.code)) e.preventDefault();
     keys.add(e.code);
     onGesture();
-    const tool = Object.values(TOOLS).find((t) => t.key === e.code);
-    if (tool && playing()) press(tool.id, 'key', e);
+    const tool = job().loadout.tools[SLOT_KEYS.indexOf(e.code)];
+    if (tool && playing()) press(tool, 'key', e);
     else onKey(e.code);
   });
   addEventListener('keyup', (e) => {
     keys.delete(e.code);
-    if (aim?.by === 'key' && TOOLS[aim.tool].key === e.code) release();
+    if (aim?.by === 'key' && job().loadout.tools[SLOT_KEYS.indexOf(e.code)] === aim.tool) release();
   });
   addEventListener('mousemove', (e) => Object.assign(mouse, { x: e.clientX, y: e.clientY }));
   addEventListener('blur', clear);
   addEventListener('contextmenu', (e) => e.preventDefault());
 
+  // the buttons stay, the tools in them change
   for (const b of document.querySelectorAll('[data-tool]')) {
     b.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -118,8 +126,8 @@ export function makeInput({ toWorld, hero, playing, help, onTouch, onKey, onGest
   function followMouse() {
     if (aim?.by !== 'key') return;
     const at = toWorld(mouse.x, mouse.y);
-    aim.dx = at.x - hero().x;
-    aim.dy = at.y - hero().y;
+    aim.dx = at.x - job().p.x;
+    aim.dy = at.y - job().p.y;
   }
   return {
     clear,
@@ -145,7 +153,7 @@ export function makeInput({ toWorld, hero, playing, help, onTouch, onKey, onGest
       const x = stick.dx + (down('KeyD', 'ArrowRight') ? 1 : 0) - (down('KeyA', 'ArrowLeft') ? 1 : 0);
       const y = stick.dy + (down('KeyS', 'ArrowDown') ? 1 : 0) - (down('KeyW', 'ArrowUp') ? 1 : 0);
       move = packMove(x, y, move);
-      const now = { move, focus: !!aim || focusHeld !== null || down('Space', 'ShiftLeft'), acts };
+      const now = { move, focus: (!!aim && isHeld()) || focusHeld !== null || down('Space', 'ShiftLeft'), acts };
       acts = [];
       return now;
     },

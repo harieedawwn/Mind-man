@@ -4,9 +4,11 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { GUARDS, IDLE, PLACES, Recorder, newRun, packMove, step } from '../../src/rules.js';
+import { GUARDS, IDLE, PLACES, Recorder, makeLoadout, newRun, packMove, step } from '../../src/rules.js';
 import { dice } from './brains.js';
+import { FIRST } from '../../src/core/loadout.js';
 import { LEVELS, PLANS, TOOL_IDS, person } from './people.js';
+import { setsTable } from './sets.js';
 const LAST = 'docs/balance-last.json';
 const LIMIT = 600; // seconds of play; nobody stays longer
 /** Who plays what. The heat is the one a player of that level has reached. */
@@ -21,8 +23,8 @@ const GROUPS = {
 };
 
 export function play(group, seed) {
-  const [level, plan, heat] = GROUPS[group] || group.split(','); // or three words, for a question of the moment
-  const setup = { place: 'vault', seed, heat: Number(heat) };
+  const [level, plan, heat, tools] = GROUPS[group] || group.split(','); // or three words, for a question of the moment; a fourth: swap+push+ping
+  const setup = { place: 'vault', seed, heat: Number(heat), ...(tools && { loadout: makeLoadout({ tools: tools.split('+') }) }) };
   const g = newRun({ ...setup, place: PLACES.vault });
   const rec = new Recorder(setup);
   const act = person(LEVELS[level], PLANS[plan]);
@@ -38,11 +40,14 @@ export function play(group, seed) {
     const input = { ...IDLE, move, focus: !!want.focus, acts: want.acts };
     rec.add(input);
     const was = g.t;
+    const before = { ...g.cd };
+    const spike = !!g.anchor;
     step(g, input);
+    for (const id of g.loadout.tools) if (g.cd[id] > before[id]) o.tools[id] = 1;
+    if (spike !== !!g.anchor) o.tools.anchor = 1;
     const r = g.room >= 0 && g.level.rooms[g.room].depth ? (o.rooms[g.room] ||= room(g)) : null;
     if (g.guards.some((q) => q.type === 'lodestar' && q.st === 'fire' && q.hit)) pulled = g.t;
     for (const e of g.ev) {
-      if (['swap', 'barrier', 'plant'].includes(e.k)) o.tools[e.k === 'plant' ? 'anchor' : e.k] = 1;
       if (e.k === 'loot' || e.k === 'prize') o.got.push({ kind: e.kind, prize: e.k === 'prize', v: e.v });
       if (e.k === 'shut') o.rooms[e.room].shut = g.t;
       if (r && e.k === 'hurt') r.blows++;
@@ -75,8 +80,8 @@ const room = (g) => {
   return { id, strong, pressure, t: 0, blows: 0, took: 0, shut: 0, open: 0 };
 };
 
-async function playAll(per) {
-  const list = Object.keys(GROUPS).flatMap((group) => Array.from({ length: per }, (_, i) => [group, i + 1]));
+async function playAll(per, groups = Object.keys(GROUPS), first = 1) {
+  const list = groups.flatMap((group) => Array.from({ length: per }, (_, i) => [group, i + first]));
   const every = availableParallelism();
   const file = fileURLToPath(import.meta.url);
   const parts = await Promise.all(
@@ -121,7 +126,7 @@ function measures(all) {
     const says = spaced ? `deaths by the ${id} where he is` : `deaths in the pull of the ${id}`;
     rows.push([says, 'over 10 %', 10, 100, (100 * own.filter((o) => o.with.includes(id)).length) / (where.length || 1)]);
   }
-  for (const id of TOOL_IDS) rows.push([`${id} used, average player`, 'over 25 %', 25, 100, share(usual, (o) => o.tools[id])]);
+  for (const id of FIRST) rows.push([`${id} used, average player`, 'over 25 %', 25, 100, share(usual, (o) => o.tools[id])]);
   for (const [who, a, b, lowest, highest] of [
     ['weak', 'weakGreed', 'weakMore', 0, 1],
     ['good', 'goodGreed', 'goodMore', 1, 9],
@@ -134,7 +139,9 @@ function measures(all) {
 }
 
 if (!isMainThread && Array.isArray(workerData)) parentPort.postMessage(workerData.map(([group, seed]) => play(group, seed)));
-else if (process.argv[1] === fileURLToPath(import.meta.url)) {
+else if (process.argv[2] === 'sets' && process.argv[1] === fileURLToPath(import.meta.url)) {
+  console.log(await setsTable(playAll, TOOL_IDS, Number(process.argv[3] || 100)));
+} else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const t = performance.now();
   const per = Math.ceil(Number(process.argv[2] || 1000) / Object.keys(GROUPS).length);
   const all = await playAll(per);

@@ -3,6 +3,9 @@ import { TUNE } from '../content/tuning.js';
 import { GUARDS, TOOLS } from './registry.js';
 import { columnLimits, makeColumns } from './columns.js';
 import { makeLevel } from './level.js';
+import { makeLoadout } from './loadout.js';
+import { PLACES } from '../content/rooms/index.js';
+import { freshWorn } from './worn.js';
 import { PI } from './math.js';
 import { placeSafe } from './move.js';
 import { markChests } from './chests.js';
@@ -10,12 +13,15 @@ import { newThreat, resetThreat } from './threat.js';
 /** What he knows of a room: nothing, seen through its open door, been inside. */
 export const [UNSEEN, SEEN, ENTERED] = [0, 1, 2];
 
-export function newRun({ place, seed = 1, heat = 0 }) {
-  const level = makeLevel(place, seed);
+/** job: docs/spec/contracts.md. place: an id or a place itself. Without a loadout: the three first tools, nothing worn. */
+export function newRun({ place, seed = 1, heat = 0, conditions = [], loadout }) {
+  const level = makeLevel(typeof place === 'string' ? PLACES[place] : place, seed);
   const g = {
     level,
     seed,
     heat,
+    conditions, // wished for on the map table; the building does not obey them yet
+    loadout: makeLoadout(loadout),
     rng: seed | 0,
     state: 'play', // play, dead, out
     t: 0, // game seconds: stands still in a hit stop, runs slow in Focus
@@ -83,12 +89,16 @@ function reinforce(g) {
   });
 }
 
+/** What gear remembers for the whole job. */
+const lastingWorn = (w) => w && { saved: w.saved, chests: w.chests, clear: w.clear };
 /** Forget everything short-lived: barriers, cooldowns, the hero's trail. */
 export function clearRoom(g) {
   g.bars = [];
   g.trail = [];
   resetThreat(g);
   g.stop = 0;
+  g.fallen = null; // the bag guards look at (Loose Strap)
+  g.worn = { ...freshWorn(g), ...lastingWorn(g.worn) };
   g.cause = '';
   g.buffer = null;
   g.cd = {};
@@ -98,7 +108,7 @@ export function clearRoom(g) {
   }
 }
 export function resetHero(g, x, y, inv) {
-  Object.assign(g.p, { vx: 0, vy: 0, inv, act: null, actT: 9 });
+  Object.assign(g.p, { vx: 0, vy: 0, inv, act: null, actT: 9, shove: null });
   placeSafe(g, g.p, x, y);
 }
 
@@ -111,7 +121,7 @@ export function addGuard(g, type, room, hx, hy) {
 }
 export function resetGuard(g, q) {
   Object.assign(q, { st: 'sleep', p: 0, time: 0.8 + (q.id % 3) * 0.9, ang: PI / 2, broken: 0, crash: 0, v: 0, walk: 0 });
-  Object.assign(q, { tx: q.hx, ty: q.hy, reach: 0, front: 0, away: 0, hit: false, hurt: 9 });
+  Object.assign(q, { tx: q.hx, ty: q.hy, reach: 0, front: 0, away: 0, hit: false, hurt: 9, still: 0, shove: null });
   placeSafe(g, q, q.hx, q.hy);
 }
 

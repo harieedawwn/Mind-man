@@ -71,6 +71,30 @@ function errorFor(m, q, level, rnd) {
     Object.assign(m, { errorKey: key, error: (rnd() + rnd() - 1) * 2 * level.aim, comes: rnd(), misread: rnd() < level.lapse });
   return m.error;
 }
+const ready = (g, id) => g.loadout.tools.includes(id) && !g.cd[id];
+const to = (g, o) => packAim(o.x - g.p.x, o.y - g.p.y);
+/** The aim is fixed: what gets him out? One thought per tool, the surest first. other: somebody else to use. late: walking is not enough. */
+function answer(g, { q, other, late, baiting, quick }) {
+  const { p } = g;
+  const near = Math.hypot(q.x - p.x, q.y - p.y);
+  const lane = q.warn.k === 'lane';
+  if (late && g.anchor && Math.hypot(g.anchor.x - p.x, g.anchor.y - p.y) > 2.5) return ['cast', 'anchor', -1];
+  if (other && ready(g, 'swap') && quick) return ['cast', 'swap', to(g, other)];
+  if (q.type === 'ram' && ready(g, 'tether') && !baiting) return ['cast', 'tether', to(g, q)];
+  if (baiting) return null; // the others would save the stone too
+  if ((late || quick) && ready(g, 'barrier') && lane) return ['cast', 'barrier', to(g, q)];
+  if ((late || quick) && ready(g, 'stasis')) return ['cast', 'stasis', -1];
+  if (near < 3.6 && lane && ready(g, 'push')) return ['cast', 'push', to(g, q)];
+  return null;
+}
+/** He still follows: give him something else to follow. a: the way he runs himself. */
+function mislead(g, q, a) {
+  const { p } = g;
+  if (ready(g, 'decoy')) return ['cast', 'decoy', packAim(-Math.cos(a), -Math.sin(a))];
+  if (ready(g, 'ping')) return ['cast', 'ping', packAim(-Math.cos(a), -Math.sin(a))];
+  if (ready(g, 'push') && Math.hypot(q.x - p.x, q.y - p.y) < 3.4) return ['cast', 'push', to(g, q)];
+  return null;
+}
 function defend(g, m, level, rnd, list) {
   const { p } = g;
   for (const q of list) {
@@ -85,11 +109,13 @@ function defend(g, m, level, rnd, list) {
     if (sure && !m.used && m.comes < level.nerve) {
       const late = out.need > 0.55 || !free(g, a, out.need);
       const other = g.guards.find((o) => o.room === g.room && o.id !== q.id && !o.felled && Math.hypot(o.x - p.x, o.y - p.y) < 9);
-      const at = (o) => packAim(o.x - p.x, o.y - p.y);
-      if (late && g.anchor && Math.hypot(g.anchor.x - p.x, g.anchor.y - p.y) > 2.5) acts.push(['cast', 'anchor', -1]);
-      else if (other && !g.cd.swap && m.comes < level.nerve * 0.6) acts.push(['cast', 'swap', at(other)]);
-      else if (late && !g.cd.barrier && q.warn.k === 'lane' && !m.baiting) acts.push(['cast', 'barrier', at(q)]);
+      const act = answer(g, { q, other, late, baiting: m.baiting, quick: m.comes < level.nerve * 0.6 });
+      if (act) acts.push(act);
       m.used = acts.length > 0;
+    } else if (!sure && !m.lied && !m.baiting && m.comes < level.nerve * 0.7) {
+      const act = mislead(g, q, a);
+      if (act) acts.push(act);
+      m.lied = acts.length > 0;
     }
     return { x: Math.cos(a), y: Math.sin(a), focus: sure && g.focus > (g.focusOn ? 0 : 12) && m.comes < level.nerve + 0.25, acts };
   }
@@ -163,7 +189,7 @@ export function person(level, plan) {
     while (m.eyes.length > level.react * 60) m.eyes.shift();
     if (m.tick % 90 === 0) m.lurch = (rnd() - 0.5) * 2.4; // people are not exact, and it frees them from corners
     const list = dangers(g, m, level);
-    if (!list.length) Object.assign(m, { blow: (m.blow || 0) + 1, used: false, misread: false });
+    if (!list.length) Object.assign(m, { blow: (m.blow || 0) + 1, used: false, lied: false, misread: false });
     if (g.room >= 0 && !(m.read ||= new Set()).has(g.room)) {
       m.read.add(g.room);
       m.readT = g.t + level.look * (g.room ? 1 : 0.5);
@@ -178,7 +204,7 @@ export function person(level, plan) {
     if (act) return act;
     const acts = [];
     if (spot) {
-      if (!g.anchor && !g.cd.anchor && rnd() < level.nerve * 0.01) acts.push(['cast', 'anchor', -1]);
+      if (!g.anchor && ready(g, 'anchor') && rnd() < level.nerve * 0.01) acts.push(['cast', 'anchor', -1]);
       return { ...steer(g, m, spot), focus: false, acts };
     }
     if (g.t < m.readT && g.strong[g.room] !== 'shut') return { x: 0, y: 0, focus: false, acts };
@@ -191,7 +217,7 @@ export function person(level, plan) {
       if (g.t > (m.roamT ?? -1)) Object.assign(m, { roamT: g.t + 2, roam: [r.x + 1.5 + rnd() * (r.w - 3), r.y + 1.5 + rnd() * (r.h - 3)] });
       return { ...steer(g, m, m.roam), focus: false, acts };
     }
-    if (chest && !g.cd.swap && list.length && Math.hypot(chest.x - g.p.x, chest.y - g.p.y) > 4 && rnd() < level.nerve * 0.04)
+    if (chest && ready(g, 'swap') && list.length && Math.hypot(chest.x - g.p.x, chest.y - g.p.y) > 4 && rnd() < level.nerve * 0.04)
       acts.push(['cast', 'swap', packAim(chest.x - g.p.x, chest.y - g.p.y)]);
     return { ...steer(g, m, chest ? [chest.x, chest.y] : rooms[target].entry), focus: false, acts };
   };

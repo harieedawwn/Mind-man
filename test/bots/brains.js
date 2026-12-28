@@ -1,5 +1,5 @@
 // Five players with different habits. Each is (g, job, memory, dice) -> { x, y, focus, acts }. They see the state, never change it.
-import { GUARDS, TOOLS, packAim } from '../../src/rules.js';
+import { GUARDS, packAim } from '../../src/rules.js';
 import { toward } from './path.js';
 
 /** Small seeded generator of its own: bots never touch the game's rng. */
@@ -67,7 +67,7 @@ function walk(g, m, [tx, ty, straight], rnd) {
   const a = Math.atan2(y - p.y, x - p.x) + shake;
   return { x: Math.cos(a), y: Math.sin(a) };
 }
-const anyTool = (rnd) => ['cast', Object.keys(TOOLS)[Math.floor(rnd() * Object.keys(TOOLS).length)], Math.floor(rnd() * 257) - 1];
+const anyTool = (g, rnd) => ['cast', g.loadout.tools[Math.floor(rnd() * g.loadout.tools.length)], Math.floor(rnd() * 257) - 1];
 
 export const BOTS = {
   /** Straight to the deepest strongroom and out, hardly any tools. */
@@ -76,7 +76,7 @@ export const BOTS = {
     play: (g, job, m, rnd) => ({
       ...walk(g, m, goal(g, job, m, { strong: 'only' }), rnd),
       focus: false,
-      acts: rnd() < 0.001 ? [anyTool(rnd)] : [],
+      acts: rnd() < 0.001 ? [anyTool(g, rnd)] : [],
     }),
   },
   /** Every chest of the building, and swaps with them from afar. */
@@ -89,13 +89,14 @@ export const BOTS = {
       return { ...walk(g, m, goal(g, job, m, { rooms: 99, strong: true }), rnd), focus: hot, acts };
     },
   },
-  /** Two rooms near the gate and home. Slow time at every threat, a barrier in every face, an anchor before every risk. */
+  /** Two rooms near the gate and home. Slow time at every threat, a tool in every face, an anchor before every risk. */
   coward: {
     finishes: true,
     play(g, job, m, rnd) {
       const threat = g.guards.find((q) => q.room === g.room && q.st === 'commit');
       const acts = [];
-      if (threat && rnd() < 0.02) acts.push(['cast', 'barrier', packAim(threat.x - g.p.x, threat.y - g.p.y)]);
+      const own = g.loadout.tools.find((id) => id !== 'anchor');
+      if (threat && rnd() < 0.02) acts.push(['cast', own, packAim(threat.x - g.p.x, threat.y - g.p.y)]);
       if (rnd() < 0.003) acts.push(['cast', 'anchor', -1]);
       return { ...walk(g, m, goal(g, job, m, { rooms: 2, strong: false }), rnd), focus: !!threat, acts };
     },
@@ -111,7 +112,7 @@ export const BOTS = {
         const o = things[Math.floor(rnd() * things.length)];
         m.to = o ? [o.x, o.y, true] : [g.p.x + rnd() * 8 - 4, g.p.y + rnd() * 8 - 4, true];
       }
-      return { ...walk(g, m, m.to, rnd), focus: m.tick % 400 < 30, acts: rnd() < 0.004 ? [anyTool(rnd)] : [] };
+      return { ...walk(g, m, m.to, rnd), focus: m.tick % 400 < 30, acts: rnd() < 0.004 ? [anyTool(g, rnd)] : [] };
     },
   },
   /** Every button at the worst time, several in one tick. */
@@ -121,7 +122,7 @@ export const BOTS = {
       if (rnd() < 0.05) m.dir = rnd() * 7;
       const worst = g.stop > 0 || g.p.act === 'hurt' || g.guards.some((q) => q.room === g.room && q.st === 'fire');
       const acts = [];
-      while (rnd() < (worst ? 0.35 : 0.06)) acts.push(anyTool(rnd));
+      while (rnd() < (worst ? 0.35 : 0.06)) acts.push(anyTool(g, rnd));
       return { x: Math.cos(m.dir || 0), y: Math.sin(m.dir || 0), focus: rnd() < 0.5, acts };
     },
   },

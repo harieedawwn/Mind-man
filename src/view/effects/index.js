@@ -9,11 +9,12 @@ import fell from './fell.js';
 import gold from './gold.js';
 import graze from './graze.js';
 import hit from './hit.js';
+import kit from './kit.js';
 import rubble from './rubble.js';
 import slam from './slam.js';
 import warp from './warp.js';
 
-export const EFFECTS = [crack, column, slam, rubble, hit, dust, fell, warp, gold, graze];
+export const EFFECTS = [crack, column, slam, rubble, hit, dust, fell, warp, gold, graze, kit];
 
 export function makeEffects(kit) {
   let live = [];

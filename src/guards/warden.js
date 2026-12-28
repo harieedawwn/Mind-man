@@ -5,6 +5,7 @@ import { PI, angDiff, approach, atan2, cos, dist, segDist, sin } from '../core/m
 import { breakGuard, breakSeal, graze, hurt, isHidden, reach } from '../core/combat.js';
 import { spill } from '../core/chests.js';
 import { emit } from '../core/events.js';
+import { strikeDecoys } from '../core/lures.js';
 import { gesture, setMood } from '../core/mood.js';
 import { blockedBy, placeSafe } from '../core/move.js';
 import { isSure, sight } from '../core/senses.js';
@@ -97,6 +98,7 @@ function learn(g, q) {
 /* ---------- the blow ---------- */
 /** Everyone the blow passes in this slice. mine: it is still his, so it can hurt the hero; thrown back it hurts whoever is there, him too. */
 function hits(g, q, gapTo, ang, { mine, self }) {
+  if (mine) strikeDecoys(g, q, gapTo);
   if (mine && !q.hit) {
     const d = gapTo(g.p, TUNE.radius * 0.6);
     if (d < 0) {

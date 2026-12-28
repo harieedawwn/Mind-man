@@ -6,6 +6,9 @@ import { blockedBy } from './move.js';
 import { emit } from './events.js';
 import { friendDown } from './mood.js';
 import { noise } from './senses.js';
+import { partner } from './forces.js';
+import { strikeDecoys } from './lures.js';
+import { grazed, isSpared, wounded } from './worn.js';
 const OPEN = 12; // seconds after a stagger in which the next borrowed blow breaks his armour
 const BODY = 2.3; // metres a fallen guard covers from where he stood
 const ONCE = 0.6; // one blow counts once
@@ -19,6 +22,7 @@ export const addFocus = (g, n) => {
 export function hurt(g, cause, ang) {
   const p = g.p;
   if (p.inv > 0 || g.state !== 'play' || g.cheat.god) return;
+  if (isSpared(g, ang)) return graze(g);
   g.armor--;
   g.stop = 0.13;
   g.cause = cause;
@@ -28,7 +32,7 @@ export function hurt(g, cause, ang) {
   p.vx += cos(ang) * 7;
   p.vy += sin(ang) * 7;
   emit(g, 'hurt', p.x, p.y, { ang });
-  if (g.armor > 0) return;
+  if (g.armor > 0) return wounded(g);
   g.state = 'dead';
   p.act = 'dead';
   emit(g, 'dead', p.x, p.y);
@@ -36,6 +40,7 @@ export function hurt(g, cause, ang) {
 export function graze(g) {
   addFocus(g, TUNE.graze);
   g.stats.grazes++;
+  grazed(g);
   emit(g, 'graze', g.p.x, g.p.y, { ang: g.p.ang });
 }
 
@@ -95,6 +100,11 @@ export function breakGuard(g, q, ang, by = null) {
   noise(g, 'break', q.x, q.y, q.id);
   emit(g, 'break', q.x, q.y, { ang, type: q.type, id: q.id, wounds: q.wounds });
   friendDown(g, q);
+  const tied = partner(g, q);
+  if (tied) {
+    g.rope = null; // it is felt once
+    breakGuard(g, tied, ang, by);
+  }
   if (last) fell(g, q, ang);
 }
 /** How far his body can lie in a direction before it meets something solid. */
@@ -154,6 +164,7 @@ export function strike(g, q, { gapTo, cause, ang, heroAng = ang }) {
     if (d >= 0) graze(g);
     else hurt(g, cause, heroAng);
   }
+  strikeDecoys(g, q, gapTo);
   for (const o of g.guards) {
     if (o === q || o.felled || isHidden(o)) continue;
     if (gapTo(o, o.r * 0.5) < 0) breakGuard(g, o, ang, q);

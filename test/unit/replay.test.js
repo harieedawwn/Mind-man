@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newRun, step, packMove, Recorder, decode, encode, hashState, PLACES } from '../../src/rules.js';
 import { BOTS, dice } from '../bots/brains.js';
-import { jobAt, replay, runJob } from '../bots/job.js';
+import { jobAt, loadoutAt, replay, runJob } from '../bots/job.js';
 const MINUTES = 60 * 60;
 
 /** Someone who plays on for a fixed time, whatever happens. */
@@ -69,4 +69,17 @@ test('a planted bug is caught by a bot, and its code brings back the same moment
   assert.ok(again.same);
   assert.equal(again.g.p.x, r.g.p.x);
   assert.equal(again.g.guards[4].y, 26.4);
+});
+test('a code holds the whole job, loadout included', () => {
+  const setup = { place: 'bench', seed: 3, heat: 1, conditions: ['blackout'], loadout: loadoutAt(12) };
+  setup.loadout.relics = ['key'];
+  assert.deepEqual(decode(encode({ setup, ticks: 0, changes: [] })).setup, setup);
+});
+test('a code from before the loadout still plays, one from a newer game says so', () => {
+  // prettier-ignore
+  const old = 'MM1.KJeO1ycltsbiLUABZL8A4XLp36tw9qDJC460PfbhnHnVrACe0WFG02pEI6IwphMPq7jKo62jKTJtSmaj3rpY4gJwLt0r2RQGRepbsWYsgvSilCxwSoo6MEO8tdPfYImuxbSwC-1YFP1_Va-rxrNirJduS60ZqiGWjTeVBNuDSbN4cL2RIsYBsxAQ9MXBEoUjLD6u2jD8Pj6BR6Peo0GdUOxkO19Bji3tGFLbdvSHbtwJ99fTIdsEjQDrXFxutzcA-50gTRrsBlat5pnk8qtIK3R2h3FKNBkriQver0_8XCNc0tiVYVz3ku603BLorE1Jph5T3k4QjCwQQ2wx363GQsYJeqv0weLoGf6v7LFkrISDEx1g21Xr578KmIvWHiuyZQCyDy80G3vgwDab15uOrAP9vQoyItw_3nteepOockprHy67CwvTRh7g2YPZ7EG0X138ynFeyeL-MBjWT4BdsMFKy-XR8gInWpxfIeUxzCq1lVqJ3Hq7mEs-M62B31CZrpYeAYGI-qfw2rle5JA3RTv57L6l7fwg6i6YkE3dAmvd2w6oCnylAv17Rvh-Wi9hGPYX005rhIJ0XtJ_opotFj9KGZT3Dnno6gutVMuEfS6QOaDjBxQoFYY0y8NDQndkXmwRnK6skDV-twVvFwQwNIZ6WrL7TpXb-5hxGwq6caRc89iv5ngLKNC7WDNohbI7YyKFG2RVE5Uup3ezlOaylTUS5MZzJvE6gMtECOBJdVzhIyONMFbTW1Q5oKxF5C7BlVrxEmJ41RDnSaEiA4BRoe2aeWwpS0DrGiePC63meW-NL9YZQbMm1eV0T8hxkBkAY3JBnJ1mJ3P7RzmgvP2gs486UhNuCC_fkkqt0UdA7uKBgYUsrpe3Y1KbcaD93xl7dljgIdKM9boYNd1Ttk4NI_6T4_6d9P_6VXN4uNRJ3SaxRnjoW5zarIYX2FZM9bdyCpereFpVcvdlx5YpUYF76I5cfTk-DmXW09JHwSJX8AFGozY6';
+  const { g } = replay(old);
+  assert.deepEqual(g.loadout.tools, ['swap', 'barrier', 'anchor']);
+  assert.ok(g.t > 20);
+  assert.throws(() => decode('MM9.abc'), /newer version/);
 });

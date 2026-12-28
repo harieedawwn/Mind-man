@@ -7,6 +7,7 @@ import { button, row, section, slider, toggle } from './parts.js';
 import { makeOverlay, LAYERS } from './overlay.js';
 import { lookSection } from './look.js';
 import { diarySection } from './diary.js';
+import { kitSection } from './kit.js';
 import { replaySection } from './replay.js';
 import css from './dev.css';
 const CHEATS = { god: 'No damage', focus: 'Endless Focus', cooldown: 'No cooldowns', peace: 'No attacks' };
@@ -69,6 +70,7 @@ export function startDev(app) {
     play,
     section('Rooms', [row(live().level.rooms.map((r, i) => button(r.name, () => jump(i))))]),
     guards,
+    kitSection({ act, game }),
     section('Show', [row(Object.entries(LAYERS).map(([k, label]) => toggle(label, false, (on) => (overlay.on[k] = on))))]),
     lookSection(app),
     section('Effects', [row(effects)]),

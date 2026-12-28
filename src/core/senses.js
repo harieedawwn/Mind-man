@@ -2,7 +2,9 @@
 // Noises are read from the state, not from g.ev, because whoever listens to events empties that list at any time.
 import { TUNE } from '../content/tuning.js';
 import { TOOLS } from './registry.js';
+import { quarry } from './lures.js';
 import { angDiff, atan2, dist, segDist } from './math.js';
+import { heardAt } from './worn.js';
 import { alert, rattle } from './threat.js';
 const LOUD = { step: 5, tool: 7, chest: 11, crash: 14, seal: 12, break: 11 }; // metres in the open
 const THROUGH = 0.7; // how much of that is left behind a wall
@@ -57,16 +59,21 @@ export function noise(g, kind, x, y, by = HERO, strength = 1) {
   const w = wits(g);
   w.noises.push({ n: ++w.seq, t: g.t, kind, x, y, by, loud: LOUD[kind] * strength });
 }
+/** A noise of his own, where and how loud his gear lets it be heard. */
+function loud(g, kind, strength = 1) {
+  const [x, y, share] = heardAt(g, kind);
+  noise(g, kind, x, y, HERO, strength * share);
+}
 /** What the hero did in this slice of time that can be heard. Once per slice. */
 export function gather(g, dt) {
   const w = wits(g);
   const { p } = g;
   if (w.noises.length) w.noises = w.noises.filter((n) => g.t - n.t < KEEP);
   if (Math.floor(w.walk / TUNE.stepLength) !== Math.floor(p.walk / TUNE.stepLength))
-    noise(g, 'step', p.x, p.y, HERO, (dist(p.vx, p.vy) / TUNE.speed) * rattle(g));
-  if ((p.act === 'cast' || p.act === 'plant') && p.actT <= dt * 1.01) noise(g, 'tool', p.x, p.y);
-  if (w.anchor && !g.anchor && g.cd.anchor > (TOOLS.anchor?.cd ?? 0) * 0.8) noise(g, 'tool', p.x, p.y);
-  if (g.bag > w.bag) noise(g, 'chest', p.x, p.y);
+    loud(g, 'step', (dist(p.vx, p.vy) / TUNE.speed) * rattle(g));
+  if ((p.act === 'cast' || p.act === 'plant') && p.actT <= dt * 1.01) loud(g, 'tool');
+  if (w.anchor && !g.anchor && g.cd.anchor > (TOOLS.anchor?.cd ?? 0) * 0.8) loud(g, 'tool');
+  if (g.bag > w.bag) loud(g, 'chest');
   w.walk = p.walk;
   w.anchor = !!g.anchor;
   w.bag = g.bag;
@@ -82,7 +89,7 @@ export function believe(m, x, y) {
 /** One slice of seeing and hearing. Returns null, or what he should react to: { kind: notice or spot, by, x, y }. */
 export function sense(g, q, dt) {
   const m = q.mind;
-  const { p } = g;
+  const p = quarry(g, q); // the hero, or what this guard takes for him
   const d = dist(p.x - q.x, p.y - q.y);
   const [half, far] = CONE[m.mood];
   const inCone = d < FEEL || (d < far && Math.abs(angDiff(atan2(p.y - q.y, p.x - q.x), m.look)) < half);
@@ -90,7 +97,7 @@ export function sense(g, q, dt) {
     m.clear = sight(g, q.x, q.y, p.x, p.y);
     m.clearT = g.t + BLINK;
   }
-  const clear = inCone && m.clear;
+  const clear = (inCone && m.clear) || m.rung;
   const kept = m.sees;
   m.sees = clear && isSure(m);
   m.unseen = m.sees ? 0 : m.unseen + dt;

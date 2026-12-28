@@ -84,3 +84,14 @@ scene('Focus slows the game while a guard is awake', (s) => {
     .saw('focus');
   s.hold(false).run(0.1).saw('unfocus');
 });
+scene('A guard outside of time cannot be stopped again before time goes on for him', (s) => {
+  s.room('empty').do('cheat', 'peace', 1).do('cheat', 'cooldown', 1).guard('headsman', 13, 5).hero(13, 12).tool('stasis', 13, 5).run(2);
+  s.tool('stasis', 13, 5)
+    .run(0.8)
+    .expect((x) => !(x.q.still > 0));
+});
+scene('The Warden, too, strikes at his running shape and not at him', (s) => {
+  s.room('empty').guard('warden', 13, 5).hero(18, 12);
+  s.until((x) => x.q.st === 'lock' && x.q.p > 0.3, 30).tool('decoy', 23, 12);
+  s.until((x) => x.events.some((e) => e.type === 'pop'), 4).didNotSee('hurt');
+});

@@ -24,7 +24,7 @@ export function replaySection(app, say) {
     box,
     row([
       button('Play this code', () => {
-        const found = /MM1\.[\w-]+/.exec(box.value);
+        const found = /MM\d+\.[\w-]+/.exec(box.value);
         if (found) go(found[0]);
         else say('There is no replay code in that text.');
       }),

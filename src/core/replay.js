@@ -2,7 +2,8 @@
 // Packed with a small adaptive coder: common things (keep running straight) cost a fraction of a bit.
 import { hashState } from './hash.js';
 import { IDLE } from './input.js';
-const PREFIX = 'MM1.';
+const PREFIX = 'MM';
+const VERSION = 2; // 1: without the loadout. It still plays: three first tools, nothing worn
 const MOVE = 1;
 const FOCUS = 2;
 const ACT = 3;
@@ -11,7 +12,7 @@ const LEVELS = 8;
 
 /* ---------- recording ---------- */
 export class Recorder {
-  /** setup: { place (id), seed, heat } */
+  /** setup: the job, { place (id), seed, heat, conditions?, loadout? } */
   constructor(setup) {
     this.setup = setup;
     this.ticks = 0;
@@ -123,11 +124,12 @@ class Coder {
 }
 
 /** The same walk through the data writes or reads, so the two can never disagree. */
-function run(c, rec) {
+function run(c, rec, version = VERSION) {
   const out = { setup: {}, changes: [] };
   out.setup.place = c.text(rec?.setup.place);
   out.setup.seed = c.count('seed', rec?.setup.seed);
   out.setup.heat = c.count('heat', rec?.setup.heat);
+  if (version > 1) kit(c, out.setup, rec?.setup);
   out.ticks = c.count('ticks', rec?.ticks);
   out.hash = c.bits('hash', 16, rec && rec.hash >>> 16) * 65536 + c.bits('hash2', 16, rec && rec.hash & 65535);
   const n = c.count('n', rec?.changes.length);
@@ -151,6 +153,22 @@ function run(c, rec) {
   }
   return out;
 }
+/** A list of any length: each(value) reads or writes one entry. */
+function list(c, values, each) {
+  const n = c.count('list', values?.length);
+  return Array.from({ length: n }, (_, i) => each(values?.[i]));
+}
+/** Conditions and loadout, when the job had them. */
+function kit(c, out, setup) {
+  const word = (v) => c.text(v);
+  if (c.bit('conditions', !!setup?.conditions)) out.conditions = list(c, setup?.conditions, word);
+  if (!c.bit('loadout', !!setup?.loadout)) return;
+  const l = setup?.loadout;
+  const tools = list(c, l?.tools, word);
+  const pairs = list(c, l && Object.entries(l.changes), (v) => [c.text(v?.[0]), c.text(v?.[1])]);
+  const gear = list(c, l?.gear, (v) => ({ id: c.text(v?.id), grade: c.bits('grade', 3, v?.grade) }));
+  out.loadout = { tools, changes: Object.fromEntries(pairs), gear, relics: list(c, l?.relics, word) };
+}
 function act(c, names, value) {
   const size = c.count('args', value?.length);
   const out = [];
@@ -171,12 +189,14 @@ export function encode(rec, hash = 0) {
   const c = new Coder();
   run(c, { ...rec, setup: rec.setup, changes: rec.changes, ticks: rec.ticks, hash });
   const text = btoa(String.fromCharCode(...c.finish()));
-  return PREFIX + text.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  return `${PREFIX}${VERSION}.${text.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}`;
 }
 /** Finds the code inside any pasted text. Returns { setup, ticks, hash, changes }. */
 export function decode(text) {
-  const found = /MM1\.([\w-]+)/.exec(text);
+  const found = /MM(\d+)\.([\w-]+)/.exec(text);
   if (!found) throw new Error('no replay code in this text');
-  const raw = atob(found[1].replaceAll('-', '+').replaceAll('_', '/'));
-  return run(new Coder(Uint8Array.from(raw, (ch) => ch.charCodeAt(0))), null);
+  const version = Number(found[1]);
+  if (version > VERSION) throw new Error('it was made by a newer version of the game');
+  const raw = atob(found[2].replaceAll('-', '+').replaceAll('_', '/'));
+  return run(new Coder(Uint8Array.from(raw, (ch) => ch.charCodeAt(0))), null, version);
 }

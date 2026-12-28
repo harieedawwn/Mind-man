@@ -13,6 +13,7 @@ const walking = (g, q) =>
   q.mind?.going &&
   q.st === 'idle' &&
   !q.felled &&
+  !(q.still > 0 || q.shove || g.rope?.a === q || g.rope?.b === q) && // nor would a tool
   !g.bars.some((b) => segDist(q.x, q.y, b.x1, b.y1, b.x2, b.y2) < q.r + 0.6) && // a barrier is there to hold him
   !(q.broken > 0 || q.crash > 0 || q.mind.beatT > 0) &&
   !(q.mind.mood === 'calm' && q.room !== g.room) &&
@@ -43,10 +44,12 @@ export function watch() {
       const at = feet.get(q.id);
       if (!at || !walking(g, q) || Math.hypot(q.x - at.x, q.y - at.y) > 0.5) feet.set(q.id, { x: q.x, y: q.y, t: g.t });
       else if (g.t - at.t > HELD) return `blocked for ${HELD}s on the way to ${q.mind.goal}: ${where(q)}`;
-      const now = q.room !== g.room ? 'away' : q.broken > 0 ? 'broken' : q.crash > 0 ? 'crash' : q.st;
+      const now = q.room !== g.room ? 'away' : q.still > 0 ? 'still' : q.broken > 0 ? 'broken' : q.crash > 0 ? 'crash' : q.st;
       const was = since.get(q.id);
-      if (!was || was.now !== now || was.hold !== q.time > was.time)
-        since.set(q.id, { now, t: g.t, time: q.time, hold: q.time > (was?.time ?? 0) });
+      const again = was && q.broken > was.broken; // struck once more in the moment he got up
+      if (was) was.broken = q.broken;
+      if (!was || again || was.now !== now || was.hold !== q.time > was.time)
+        since.set(q.id, { broken: q.broken, now, t: g.t, time: q.time, hold: q.time > (was?.time ?? 0) });
       else if (now !== 'away' && now !== 'sleep' && g.t - was.t > STUCK) return `${q.type} stuck in ${now} for ${STUCK}s`;
     }
     return null;

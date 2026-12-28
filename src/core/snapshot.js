@@ -29,6 +29,7 @@ function pose(q) {
     mood: q.mind?.mood ?? 'calm',
     look: q.mind?.look ?? q.ang,
     stance: stanceOf(q),
+    still: q.still > 0,
     wounds: q.wounds || 0, // 2: his armour is broken
   };
   const blow = def.blow?.(q);
@@ -51,6 +52,22 @@ function warnings(g) {
   }
   return list;
 }
+/** What the tools have put into the room. */
+const kitView = (g) => ({
+  decoys: g.decoys.map((d) => ({
+    x: d.x,
+    y: d.y,
+    ang: d.ang,
+    v: d.still > 0 ? 0 : d.v,
+    walk: d.walk,
+    still: d.still > 0,
+    life: d.life / d.full,
+  })),
+  rope: g.rope && { x: g.rope.a.x, y: g.rope.a.y, x2: g.rope.b.x, y2: g.rope.b.y, len: g.rope.len, life: g.rope.life / g.rope.full },
+  bell: g.bell && { x: g.bell.x, y: g.bell.y, waits: g.bell.waits },
+  held: g.worn.held > 0,
+  veil: g.worn.veil > 0,
+});
 /** The entrance, for camera and light: how far it is, and who it is about. */
 function stage(g, s) {
   const q = g.hunt.warden;
@@ -95,6 +112,7 @@ export function snapshot(g, aim = null) {
     })),
     bars: g.bars.map((b) => ({ ...b, life: b.life / b.full })),
     anchor: g.anchor && { ...g.anchor, life: g.anchor.life / g.anchor.full },
+    kit: kitView(g),
     aim: aim ? TOOLS[aim.tool]?.aim?.(g, aim.ang) || [] : [],
   };
 }

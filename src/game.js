@@ -1,11 +1,11 @@
 // One running job: steps the rules at a fixed 60 Hz, records the input, keeps the last seconds for the replay panel.
 // Knows no page and no drawing. main.js connects it to them.
-import { newRun, step, snapshot, blend, Recorder, playback, decode, hashState, PLACES, TICK } from './rules.js';
+import { newRun, step, snapshot, blend, Recorder, playback, decode, makeLoadout, hashState, PLACES, TICK } from './rules.js';
 const KEEP = 360; // ticks remembered for the end panel
 const MOST = 6; // ticks caught up per frame; a slower device slows down instead of jumping
 
 export function makeGame({ place = 'vault' } = {}) {
-  const game = { place, speed: 1, history: [], live: null, tape: null };
+  const game = { place, speed: 1, history: [], live: null, tape: null, loadout: undefined }; // loadout: what the next job starts with
   let before = null;
   let now = null;
   let owed = 0;
@@ -20,7 +20,7 @@ export function makeGame({ place = 'vault' } = {}) {
   /** Start a new job. Every job has its own seed. */
   game.start = ({ heat = 0, seed = (Math.random() * 1e6) | 0 } = {}) => {
     game.tape = null;
-    begin({ place: game.place, seed, heat });
+    begin({ place: game.place, seed, heat, loadout: makeLoadout(game.loadout) });
   };
   /** Clears what the picture remembers, after a new run, a retry or a jump. */
   game.forget = () => {

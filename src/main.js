@@ -257,12 +257,12 @@ function start() {
   view = makeView(game.g.level);
   $('stage').append(view.el);
   screen = makeScreen(view.resize);
-  buildTools();
+  buildTools(game.g.loadout.tools);
   buildShell();
   minimap = makeMinimap();
   input = makeInput({
     toWorld: view.toWorld,
-    hero: () => game.g.p,
+    job: () => game.g,
     playing: () => running() && !game.tape && !pause.frozen,
     help: (tool, dx, dy) => (settings.values.aimHelp ? helpAim(game.g, tool, dx, dy) : [dx, dy]),
     onKey,
