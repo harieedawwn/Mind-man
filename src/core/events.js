@@ -32,6 +32,14 @@ export const EVENTS = {
   mood: 'a guard changes mood; type, id, mood = calm, curious, hunting, furious or shaken, why = one word',
   signal: 'a guard calls another; type, id, to = the id he calls',
   felled: 'a guard is out for the rest of the job; type, id',
+  threat: 'the bag wakes the place a step further; level = 1 to 5',
+  warden: 'the Warden steps into the door and his entrance begins; type, id, times = how often he has come',
+  copy: 'the Warden answers with a tool he has seen; tool, ang, x2, y2 = where it takes effect',
+  return: 'the blow of the Warden is thrown back by stone; ang = where it flies now',
+  spill: 'a chest falls to the floor from a back; x2, y2 = where it lands, v, kind',
+  claim: 'the Warden picks up a fallen chest; v, id',
+  lift: 'the hero begins to lift a heavy chest',
+  barred: 'a corridor shuts for good, at this door',
   out: 'the hero leaves with the bag',
 };
 

@@ -4,9 +4,10 @@ import { isSure } from '../core/senses.js';
 export const MUSIC = { home: null, sneak: null, hunted: null, warden: null, bigjob: null, escape: null, unbox: null };
 const FADE = 1.2;
 
-/** warden, bigjob and unbox have no place in the rules yet; whoever builds them returns them here. */
+/** bigjob and unbox have no place in the rules yet; whoever builds them returns them here. */
 export function musicFor(g) {
   if (g.state !== 'play') return 'home';
+  if (g.hunt?.stage === 'enter' || g.hunt?.stage === 'duel') return 'warden';
   if (g.prize) return 'escape';
   return g.guards.some((q) => q.room === g.room && !q.felled && q.st !== 'sleep' && q.mind && isSure(q.mind)) ? 'hunted' : 'sneak';
 }

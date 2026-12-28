@@ -60,7 +60,7 @@ function goal(g, job, m, taste) {
 }
 function walk(g, m, [tx, ty, straight], rnd) {
   const p = g.p;
-  const [x, y] = straight ? [tx, ty] : toward(g.level, p.x, p.y, tx, ty);
+  const [x, y] = straight ? [tx, ty] : toward(g, p.x, p.y, tx, ty);
   const d = Math.hypot(x - p.x, y - p.y);
   if (d < 0.3) return { x: 0, y: 0 };
   const shake = m.tick % 90 < 12 ? (rnd() - 0.5) * 3 : 0; // people are not exact, and it frees them from corners

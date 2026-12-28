@@ -5,6 +5,7 @@ import { TOOLS } from './registry.js';
 import { placeSafe, forceInto } from './move.js';
 import { addGuard, clearRoom, resetGuard, resetHero, retry } from './state.js';
 import { TAU, atan2 } from './math.js';
+import { hurryScene } from './entrance.js';
 const AIMS = 256;
 
 /** A direction as a whole number, -1 for none. Whole numbers replay exactly and pack small. */
@@ -16,7 +17,7 @@ const unpackAim = (n) => (n < 0 ? null : (n / AIMS) * TAU);
 
 function useTool(g, id, aim) {
   const tool = TOOLS[id];
-  if (!tool || g.state !== 'play') return false;
+  if (!tool || g.state !== 'play' || g.scene) return false;
   if (g.cd[id] > 0 && !tool.ready?.(g)) return false;
   return tool.use(g, unpackAim(aim)) !== false;
 }
@@ -28,6 +29,8 @@ const COMMANDS = {
   retry(g) {
     if (g.state === 'dead') retry(g);
   },
+  /** The entrance of the Warden, shortened (0) or left out (1). */
+  hurry: (g, all) => hurryScene(g, all === 1),
   jump(g, room) {
     const { rooms, prizeRoom } = g.level;
     const r = rooms[room];
@@ -55,6 +58,10 @@ const COMMANDS = {
   move(g, id, cmX, cmY) {
     const o = id < 0 ? g.p : g.guards.find((q) => q.id === id);
     if (o) placeSafe(g, o, cmX / 100, cmY / 100);
+  },
+  /** As if he carried this much, for the dev page and for scenes. */
+  worth(g, v) {
+    g.bag = g.value = v;
   },
   cheat(g, name, on) {
     if (name in g.cheat) g.cheat[name] = on === 1;

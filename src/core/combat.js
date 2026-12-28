@@ -82,7 +82,7 @@ export function breakGuard(g, q, ang, by = null) {
   if (by) by.mind.fooled = 'friend';
   const last = q.wounds >= 2;
   if (!last) q.wounds = q.open > 0 ? 2 : 1;
-  q.open = OPEN;
+  q.open = GUARDS[q.type].window || OPEN;
   q.broken = q.broken > 0 ? Math.max(q.broken, ONCE) : TUNE.stagger; // hit on his knees he does not stay down longer
   q.crash = 0;
   q.st = 'rest';

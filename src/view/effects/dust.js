@@ -6,6 +6,8 @@ export default {
   life: 0.7,
   on: {
     hoof: (e) => ({ x: e.x - Math.cos(e.ang) * 0.5, y: e.y - Math.sin(e.ang) * 0.5 }),
+    warden: () => ({ life: 1.1, big: true }),
+    barred: () => ({ life: 1.1, big: true }),
     crash: () => ({ life: 1, big: true }),
   },
   sample: { big: true },

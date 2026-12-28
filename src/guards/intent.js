@@ -2,12 +2,14 @@
 import { PI, angDiff, atan2, clamp, cos, dist, sin } from '../core/math.js';
 import { blockedBy } from '../core/move.js';
 import { mayAttack } from '../core/director.js';
+import { onlooker } from '../core/entrance.js';
 import { gesture, lose, temper } from '../core/mood.js';
 import { isSure, sight } from '../core/senses.js';
 import { exitsOf, isShut, withinReach } from './nav.js';
 const LOST = 1.2; // seconds without seeing him before a guard walks to the last place
 const HOLD = 5; // a guard with another part than "press" keeps to it this long without seeing him
 const THERE = 1.4;
+const AUDIENCE = 7; // metres from the middle of a duel
 
 /** The nearest free place on the line from (x, y) back to (bx, by). */
 function fit(g, q, x, y, bx, by) {
@@ -149,7 +151,26 @@ function search(c) {
   return to ? [...to, m.leg ? 'he must be behind something' : first] : [q.x, q.y, 'looking about once more'];
 }
 
+/** Out of the way of the two who matter, as far as the room allows. */
+function aside({ g, q }) {
+  const w = g.hunt.warden;
+  const [mx, my] = [(w.x + g.p.x) / 2, (w.y + g.p.y) / 2];
+  const a = atan2(q.y - my, q.x - mx);
+  const d = Math.max(AUDIENCE, dist(q.x - mx, q.y - my));
+  return [...fit(g, q, mx + cos(a) * d, my + sin(a) * d, q.x, q.y), 'this one is not mine'];
+}
+
 const GOALS = [
+  { id: 'watch', score: ({ g, q, hunting }) => (hunting && onlooker(g, q) ? 95 : 0), place: aside, stance: 'still' },
+  {
+    id: 'claim', // a chest that fell off his back
+    score: ({ g, q, def, hunting }) => (hunting && def.claims?.(g, q) ? 92 : 0),
+    place: ({ g, q, def }) => {
+      const c = def.claims(g, q);
+      return [c.x, c.y, 'that is what he came for'];
+    },
+    stance: 'stalk',
+  },
   {
     id: 'home',
     score: ({ m }) => (m.homeward ? 100 : 0),

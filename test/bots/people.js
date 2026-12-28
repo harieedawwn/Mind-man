@@ -147,7 +147,7 @@ function baitAt(g, m) {
 }
 function steer(g, m, [tx, ty], stop = 0.3) {
   const { p } = g;
-  const [x, y] = toward(g.level, p.x, p.y, tx, ty);
+  const [x, y] = toward(g, p.x, p.y, tx, ty);
   if (Math.hypot(tx - p.x, ty - p.y) < stop) return { x: 0, y: 0 };
   const a = Math.atan2(y - p.y, x - p.x) + (m.tick % 90 < 10 ? m.lurch : 0);
   return { x: Math.cos(a), y: Math.sin(a) };

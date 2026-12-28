@@ -10,6 +10,7 @@ import { makePeople } from './people.js';
 import { makeSetpieces } from './setpieces.js';
 import { makeEffects } from './effects/index.js';
 import { drawWarnings } from './warnings.js';
+import { drawBlows, makeMood } from './duel.js';
 import { setAspect, setFlash } from './paint.js';
 import { LEVELS, makeBlobs, makeCasting, makeThin } from './quality.js';
 import { Cloth } from '../actors/cloth.js';
@@ -63,6 +64,7 @@ export function makeView(first) {
   const people = makePeople(scene, size, lightAt);
   const kit = { decal: decals.draw, rock: particles.rock, puff: particles.puff };
   const setpieces = makeSetpieces(scene, kit);
+  const mood = makeMood();
   const thin = makeThin(kit);
   const effects = makeEffects(thin);
   const blobs = makeBlobs(scene);
@@ -120,7 +122,7 @@ export function makeView(first) {
     camera.update(S, dt, clock, { cut, dead, close: people.guest ? 0.24 : view.close });
     const { target, half } = camera;
     sun.follow(target.x, target.z);
-    world.update(S, dt, clock, warm);
+    world.update(S, dt, clock, warm, mood(S, dt, cut));
     const near = (o) => Math.abs(o.x - target.x) < half * 3 && world.shown(o.x, o.y);
     // on the screen, or so close to its edge that a shadow or a sword reaches in: nobody else needs a pose
     const [side, deep] = [half * camera.cam.aspect * 1.15 + 3, half * 1.35 + 4];
@@ -132,6 +134,7 @@ export function makeView(first) {
     setpieces.draw(S, clock, near, hero);
     blobs(S, !level.shadow, nearBody);
     drawWarnings(S, warning);
+    drawBlows(S, kit);
     effects.draw(passed, S.t);
     if (!dead) runningDust(S.p, kit.puff);
     decals.end(warm);
@@ -175,7 +178,7 @@ export function makeView(first) {
       const all = {
         ...S,
         bars: [{ x1: x, y1: y, x2: x + 1, y2: y, life: 0.5, full: 5 }],
-        loot: [...S.loot, { x, y, prize: false }, { x, y, prize: true }],
+        loot: [...S.loot, ...['crate', 'strongbox', 'reliquary'].map((kind) => ({ x, y, kind }))],
         anchor: { x, y, life: 1 },
       };
       people.warm(S);

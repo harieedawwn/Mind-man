@@ -3,8 +3,8 @@ import { emit } from './events.js';
 import { GUARDS } from './registry.js';
 import { believe, isSure } from './senses.js';
 import { dist, PI } from './math.js';
+import { alert, share } from './threat.js';
 export const TRICKED = 6; // seconds a trick is remembered
-const HEAVY = 200; // a bag worth this much makes them want you more
 const FIRST = 0.8; // seconds between being sure and the first attack, at least
 
 export const freshMind = (q) => ({
@@ -92,8 +92,9 @@ function spot(g, q, { x, y }, why) {
   if (!m.met) emit(g, 'wake', q.x, q.y, { type: q.type, id: q.id });
   m.met = true;
   emit(g, 'spot', q.x, q.y, { type: q.type, id: q.id });
-  setMood(g, q, 'hunting', why === 'found' && g.bag >= HEAVY ? 'bag' : why);
+  setMood(g, q, 'hunting', why === 'found' && g.threat > 1 ? 'bag' : why);
   call(g, q);
+  share(g, q);
 }
 /** Tell the nearest friend who does not know yet. He tells the next one himself. */
 function call(g, q) {
@@ -144,7 +145,7 @@ export function reactions(g, q) {
 export function lose(g, q) {
   const m = q.mind;
   emit(g, 'lose', q.x, q.y, { type: q.type, id: q.id });
-  Object.assign(m, { sure: 0, trick: 0, again: false, spots: [], left: temper(q).patience * (g.bag >= HEAVY ? 1.5 : 1) });
+  Object.assign(m, { sure: 0, trick: 0, again: false, spots: [], left: temper(q).patience * alert(g) });
   setMood(g, q, 'curious', 'lost');
 }
 /** why: friend (hit a friend), stone (hit stone), air (grabbed nothing), hit (by a friend). */

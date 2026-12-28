@@ -145,7 +145,7 @@ export function makePeople(scene, level, lightAt) {
     /** Builds everyone at once, on the loading screen. */
     warm(S) {
       hero(S.p, 0, 0, 0);
-      for (const q of S.guards) guard(q, 0, 0, null);
+      for (const q of [...S.guards, ...S.waiting]) guard(q, 0, 0, null);
     },
     /** near(q): worth drawing. Returns what the great chest hangs on. */
     draw(S, { dt, heroDt, dead, clock, near, puff }) {

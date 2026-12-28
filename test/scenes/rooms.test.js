@@ -105,7 +105,7 @@ scene('A chest swapped onto a door line can still be taken', (s) => {
   s.tool('swap', chest.x, chest.y).run(0.1);
   s.expect((o) => o.g.loot.includes(chest) && Math.hypot(chest.x - d.x, chest.y - d.y) < 0.5);
   s.hero(d.x, d.y)
-    .tick()
+    .run(1)
     .expect((o) => o.g.value === chest.v);
 });
 scene('An anchor left on the door line brings him to one side of the shut door, never into it', (s) => {
@@ -148,7 +148,9 @@ scene('The way out works as soon as he carries something', (s) => {
     .run(0.2)
     .expect((o) => o.g.state === 'play');
   const c = s.g.loot[0];
-  s.hero(c.x, c.y).expect((o) => o.g.value === c.v && o.g.bag === c.v);
+  s.hero(c.x, c.y)
+    .run(1)
+    .expect((o) => o.g.value === c.v && o.g.bag === c.v);
   s.hero(...gate)
     .tick()
     .saw('out');

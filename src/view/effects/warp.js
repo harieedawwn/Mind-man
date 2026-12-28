@@ -5,7 +5,7 @@ import { ease } from '../curves.js';
 export default {
   id: 'warp',
   life: 0.5,
-  on: { swap: () => ({}), recall: () => ({}) },
+  on: { swap: () => ({}), recall: () => ({}), 'copy.swap': () => ({}), 'copy.anchor': () => ({}) },
   sample: { x2: 5, y2: 0 },
   draw(f, k, { decal, puff }) {
     const [dx, dy] = [f.x2 - f.x, f.y2 - f.y];

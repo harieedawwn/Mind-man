@@ -3,6 +3,8 @@ import { TUNE } from '../content/tuning.js';
 import { GUARDS } from './registry.js';
 import { dist } from './math.js';
 import { isSure } from './senses.js';
+import { onlooker } from './entrance.js';
+import { restless } from './threat.js';
 /** press him, cut off the way out, come from the side, drive him to a friend, stand at the chest, wait where he will be,
  *  stay behind a friend, keep back. As many as guards ever meet, so nobody shares one. */
 export const ROLES = ['press', 'cut', 'flank', 'drive', 'guard', 'lurk', 'shield', 'back'];
@@ -19,13 +21,22 @@ export function takeSlot(g, after) {
   const land = g.t + after;
   if (land - g.lastHit < TUNE.gap) return false;
   g.lastHit = land;
-  if (g.wits && ++g.wits.pressure >= FULL) Object.assign(g.wits, { pressure: 0, rest: REST / (1 + g.heat * 0.5) });
+  if (g.wits && ++g.wits.pressure >= FULL) Object.assign(g.wits, { pressure: 0, rest: REST / (1 + g.heat * 0.5 + restless(g)) });
   return true;
+}
+const mateOf = (g, q) => g.guards.find((o) => o.id === q.mate && !o.felled && o.room === q.room);
+const COVER = 0.35;
+/** Of a pair one strikes, the other covers him. */
+export function covers(g, q) {
+  const mate = q.mate !== undefined && mateOf(g, q);
+  return !!mate && mate.st !== 'idle' && mate.st !== 'rest';
 }
 /** May he start an attack now? */
 export function mayAttack(g, q) {
   if (g.cheat.peace || q.room !== g.room || g.wits.rest > 0) return false;
   if (Math.abs(q.x - g.p.x) > SCREEN[0] || Math.abs(q.y - g.p.y) > SCREEN[1]) return false;
+  if (onlooker(g, q)) return false;
+  if (covers(g, q)) return false;
   let busy = 0;
   for (const o of g.guards) if (o !== q && (o.st === 'lock' || o.st === 'commit') && o.room === q.room) busy++;
   return busy < AT_ONCE + (g.heat >> 1);
@@ -45,7 +56,7 @@ function fits(g, q, role, hunters) {
 }
 /** Best fit first; a part that is taken is gone. */
 function handOut(g) {
-  const hunters = g.guards.filter((q) => q.mind && !q.felled && isSure(q.mind) && !q.mind.homeward);
+  const hunters = g.guards.filter((q) => q.mind && !q.felled && isSure(q.mind) && !q.mind.homeward && !onlooker(g, q));
   for (const q of g.guards) if (q.mind && !hunters.includes(q)) q.mind.role = '';
   const pairs = hunters.flatMap((q) => ROLES.map((role) => ({ q, role, s: fits(g, q, role, hunters) })));
   pairs.sort((a, b) => b.s - a.s || a.q.id - b.q.id);
@@ -66,9 +77,11 @@ export function direct(g, dt) {
   w.roles = RETHINK;
   handOut(g);
 }
-/** Two blows and he lets someone else step forward. */
-export function struck(q) {
+/** Two blows and he lets someone else step forward. The other one of a pair is ready before he has lifted his weapon again. */
+export function struck(g, q) {
   const m = q.mind;
+  const mate = q.mate !== undefined && mateOf(g, q);
+  if (mate) mate.mind.ready = Math.min(mate.mind.ready, COVER);
   m.blows = (m.blows || 0) + 1;
   if (m.blows % 2 === 0) m.tired = TIRED;
 }

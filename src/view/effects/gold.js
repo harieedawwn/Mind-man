@@ -5,7 +5,7 @@ import { ease } from '../curves.js';
 export default {
   id: 'gold',
   life: 0.8,
-  on: { loot: () => ({}), prize: () => ({}) },
+  on: { loot: () => ({}), prize: () => ({}), claim: () => ({}) },
   sample: {},
   draw(f, k, { decal, rock }) {
     decal('ring', f.x, f.y, 0, 4, 4, { size: [0.3 + ease(k) * 1.1], p: 1, fill: 1 - k, c: CEL.loot });

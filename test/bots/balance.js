@@ -28,7 +28,7 @@ export function play(group, seed) {
   const act = person(LEVELS[level], PLANS[plan]);
   const m = { tick: 0 };
   const rnd = dice(seed);
-  const o = { group, seed, rooms: {}, tools: {}, emptied: 0, got: [], killer: null, with: [], ring: false, t: 0 };
+  const o = { group, seed, rooms: {}, tools: {}, emptied: 0, got: [], killer: null, with: [], ring: false, t: 0, duel: 0 };
   let move = 0;
   let focus = 0;
   let pulled = -9;
@@ -48,6 +48,7 @@ export function play(group, seed) {
       if (r && e.k === 'hurt') r.blows++;
       if (r && (e.k === 'loot' || e.k === 'prize')) r.took++;
     }
+    if (g.hunt.stage === 'duel') o.duel += g.t - was;
     if (r) {
       r.t += g.t - was;
       if (r.shut && !r.open && g.strong[g.room] === 'clear') r.open = g.t - r.shut;
@@ -107,9 +108,10 @@ function measures(all) {
     ['usual job, average: gets out', '45-55 %', 45, 55, out('usual')],
     ['usual job, good, heat 2: gets out', '45-55 %', 45, 55, out('expert')],
     ['strongroom opened by those who enter', '60 %', 55, 65, share(strong, (r) => r.open)],
-    ['common room he searches, seconds', '15-30', 15, 30, middle(common.map((r) => r.t))],
+    ['common room he searches, seconds', '10-15', 10, 15, middle(common.map((r) => r.t))],
     ['common room, blows', '0-1', 0, 1, mean(common.map((r) => r.blows))],
     ['strongroom, seconds until open', '40-75', 40, 75, middle(strong.filter((r) => r.open).map((r) => r.open))],
+    ['duel with the Warden, seconds, good and greedy', '40-60', 40, 60, middle(of('goodMore').filter((o) => o.duel).map((o) => o.duel))], // prettier-ignore
     ['Focus empty per strongroom', 'about 1', 0.6, 1.4, usual.reduce((n, o) => n + o.emptied, 0) / (strong.length || 1)],
   ];
   for (const { id, spaced } of Object.values(GUARDS)) {

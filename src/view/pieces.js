@@ -13,7 +13,7 @@ const pale = flat(CEL.toolStone, { emissive: new T.Color(CEL.tool), emissiveInte
 const line = new T.MeshBasicMaterial({ color: CEL.line, side: T.BackSide });
 
 /** parts: [geometry, material, x, y, z, rotation?]. Merged to one mesh per material. */
-function group(parts) {
+export function group(parts) {
   const byMat = new Map();
   for (const [geo, mat, x, y, z, turn] of parts) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone();

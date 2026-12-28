@@ -45,6 +45,12 @@ class Scene {
   takeGuard(x, y) {
     return this.do('move', this.q.id, Math.round(x * 100), Math.round(y * 100)).tick();
   }
+  /** As if he carried crates of this worth. */
+  carry(...worth) {
+    this.g.carried = worth.map((v, i) => ({ kind: 'crate', v, seed: i }));
+    this.g.bag = this.g.value = worth.reduce((a, b) => a + b, 0);
+    return this;
+  }
   do(...act) {
     this.acts.push(act);
     return this;

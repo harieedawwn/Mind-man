@@ -10,6 +10,7 @@ import { makeAudio } from './audio/player.js';
 import { $, deviceStorage } from './ui/dom.js';
 import { buildTools, drawHud } from './ui/hud.js';
 import { ICONS, TURN, svg } from './ui/icons.js';
+import { makeEntrance } from './ui/entrance.js';
 import { makeInput } from './ui/input.js';
 import { buzz, canBuzz, helpAim } from './ui/input-help.js';
 import { makeMinimap } from './ui/minimap.js';
@@ -40,11 +41,11 @@ let settings = null;
 let measuring = null; // finds the quality for this device, on the title
 let quality = null; // the name of the level in use
 let last = 0;
-let heat = 0;
 let deadFor = 0;
 let ended = false;
 let mapAge = 0;
 let stale = false; // the still picture must be drawn again
+const entrance = makeEntrance(deviceStorage(), (all) => input.act('hurry', all));
 const lookBack = makeLookBack(game, () => view);
 /** android/try.sh listens for these. */
 const tellApp = (text) => inApp && console.log(`app: ${text}`);
@@ -66,10 +67,7 @@ function fresh(change) {
     view.warm(game.picture());
   }
 }
-const restart = (harder) => {
-  heat = harder ? heat + 1 : 0;
-  fresh(() => game.start({ heat }));
-};
+const restart = (harder) => fresh(() => game.start({ heat: harder ? game.g.heat + 1 : 0 }));
 function retry() {
   fresh(() => game.tick({ move: 0, focus: false, acts: [['retry']] }));
 }
@@ -110,7 +108,7 @@ function frame(dt) {
   screen.feel(events, dt);
   audio.hear(events, g);
   story.events(events);
-  if (!game.tape) diary.hear(events, g);
+  if (!game.tape) for (const hear of [diary.hear, entrance]) hear(events, g);
   if (!lookBack.on) view.events(events);
   if (g.state === 'dead') deadFor += dt;
   const dead = g.state === 'dead' ? Math.max(0.001, Math.min(1, deadFor / 1.4)) : 0;

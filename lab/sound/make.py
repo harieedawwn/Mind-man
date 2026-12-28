@@ -76,7 +76,8 @@ TARGET = {'step': -27, 'windup.headsman': -23, 'commit.headsman': -20, 'strike.h
           'crash': -12, 'seal': -14, 'break': -16, 'break2': -15, 'column': -13, 'chip': -17, 'trick1': -21, 'trick2': -20, 'trick3': -19, 'felled': -13, 'chest1': -20, 'chest2': -19, 'chest3': -18, 'prize': -15,
           'hurt': -15, 'dead': -13, 'graze': -22, 'slowin': -22, 'slowout': -21, 'swap': -19, 'barrier': -19, 'plant': -21, 'recall': -19,
           'door': -21, 'shut': -14, 'out': -18, 'wake': -23, 'signal': -23, 'press': -28, 'confirm': -23, 'lock': -20, 'lid': -16,
-          **{f'{k}.{g}': v for k, v in (('notice', -26), ('spot', -21), ('lose', -27), ('temper', -20)) for g in ('headsman', 'ram', 'shade', 'lodestar')}}
+          **{f'{k}.{g}': v for k, v in (('notice', -26), ('spot', -21), ('lose', -27), ('temper', -20)) for g in ('headsman', 'ram', 'shade', 'lodestar', 'warden')},
+          'windup.warden': -21, 'commit.warden': -18, 'strike.warden': -13, 'warden': -13, 'threat': -19, 'spill': -15, 'claim': -18, 'lift': -25, 'return': -15}
 LATER = {'lock', 'lid'}  # for opening chests at home: made, not packed yet
 semi = lambda n: 2 ** (n / 12)
 CLIMB = [0, 2, 5]  # the three chests: fixed steps, chosen
@@ -142,6 +143,24 @@ def quarry():
     S['spot.lodestar'] = [[L(488660, peb[v], .09, g=-5, rate=1.1), L(488660, peb[v + 1], .09, at=.08, g=-4, rate=1.1), L(530987, 1.22, .1, at=.17, d=.04, rate=1.15), L(530987, 1.22, .1, at=.25, d=.04, g=-1, rate=1.0)] for v in (0, 3)]
     S['lose.lodestar'] = [[L(488660, peb[n], .1, at=a, g=-3 * n, rate=1.05 - .08 * n) for n, a in enumerate((0, .1, .24, .42))]]
     S['temper.lodestar'] = [[L(488660, peb[n % 6], .08, at=.055 * n + .006 * (n * n % 3), g=-abs(n - 4), rate=1.15) for n in range(10)] + [L(567249, .64, .5, g=-6, hp=300, fo=.3, d=.25)]]
+    # --- the Warden: slabs an octave below the Headsman's, and under everything he does the rattle of the loot he never put down
+    loot = lambda at, g, r=.7, dur=.35, two=False: L('handleCoins2' if two else 'handleCoins', .02, dur, at=at, g=g, rate=r)
+    low = lambda at, g, r=.6: L(512243, 2.65, .4, at=at, g=g, rate=r, hp=45, d=.13)
+    S['windup.warden'] = [[slab(0, -4, .5, t), slab(.38, -1, .58, t), loot(.1, -10, .6), loot(.45, -7, .72, two=True)] for t in (.1, .32)]
+    S['commit.warden'] = [[L(530987, 1.22, .2, d=.07, rate=.6), low(0, -3, .8), loot(.02, -8, .9, .16)], [L(530987, 1.22, .2, d=.07, rate=.56), low(0, -3, .75), loot(.02, -8, .85, .16, True)]]
+    S['strike.warden'] = [[low(0, 0), L(703248, a, .7, at=.004, g=-2, rate=.75, d=.25, fo=.3), L(608957, 4.4, 1.0, at=.03, g=-6, rate=.62, lp=1500, fi=.05, fo=.6, snap=False), L(552483, .4, .7, at=.05, g=-8, rate=.7, hp=80, fi=.05, fo=.4, snap=False), loot(.03, -9)] for a in (.03, .19)]
+    S['notice.warden'] = [[loot(0, 0, .62, .22), slab(.05, -5, .55)]]
+    S['spot.warden'] = [[slab(0, -3, .55, t), low(.3, 0, .7), loot(.3, -4, .75)] for t in (.1, .32)]
+    S['lose.warden'] = [[loot(0, 0, .7), loot(.3, -5, .55, two=True), slab(.1, -6, .5)]]
+    S['temper.warden'] = [[L(583064, 1.28, .2, rate=.6), low(0, -4, .9), L(583064, 6.28, .2, at=.3, g=2, rate=.55), low(.3, -2, .8), loot(.31, -6)]]
+    # his entrance, as long as it lasts (core/entrance.js): the door, three steps with the loot behind them, then nothing
+    S['warden'] = [[low(.0, -1, .5), L(703247, .14, 1.4, g=-4, rate=.6, d=.5, fo=.6), L(608957, 4.4, 1.5, at=.05, g=-12, rate=.5, lp=700, fi=.4, fo=.7, snap=False)] + [x for n, at in enumerate((.62, 1.1, 1.58)) for x in (low(at, -5 + 2 * n, .62 - .03 * n), L(530589, grit[n], .22, at=at + .01, g=-8, rate=.6), loot(at + .09, -9 + n, .66, .4, n % 2 == 1))]]
+    # the place notices: something heavy moves far away and grit comes down
+    S['threat'] = [[L(552483, t, .9, rate=.45, lp=1100, fi=.25, fo=.5, snap=False), L(608957, 5.0, .9, at=.1, g=-5, rate=.45, lp=500, fi=.4, fo=.6, snap=False), L(567249, w, 1.2, at=.8, g=-8, fo=.7, d=.6)] for t, w in ((.8, .64), (2.0, 1.56))]
+    S['spill'] = [[L(512243, a, .3, g=-3, rate=.9, d=.1), L(530987, 1.22, .2, at=.01, g=-2, rate=.8), loot(.03, -1, .95, .45), loot(.24, -7, 1.05, .4, True), L(583064, b, .2, at=.26, g=-6, rate=.8)] for a, b in ((.37, 1.28), (6.68, 6.28))]
+    S['claim'] = [[L(530987, 1.22, .2, rate=.6), loot(.05, -2, .6), low(.02, -5, .8), slab(.2, -6, .5)]]
+    S['lift'] = [[L(552483, t, .55, rate=1.0, hp=120, swell=.6, fi=.05, fo=.1, snap=False), loot(.3, -9, 1.0, .2)] for t in (.4, 1.4)]
+    S['return'] = [[L(583064, a, .2, rate=.8), L(503277, 1.95, .25, g=-3, hp=230), L(655368, 2.25, .5, at=.01, g=-2, rate=.8, d=.2), L(608957, 5.0, .5, at=.05, g=-6, rate=.7, lp=1600, fo=.3, snap=False)] for a in (9.44, 1.28)]
     S['wake'] = [[L(552483, t, .7, g=-1, rate=.75, fi=.08, fo=.2, snap=False), L(467301, 1.4, .7, at=.15, g=-5, lp=6000, fi=.1, fo=.4, snap=False), L(488660, 4.14, .3, at=.45, g=-9)] for t in (.8, 2.0)]
     S['signal'] = [[L(583064, 8.02, .12, rate=.9), L(583064, t, .14, at=.15, g=2, rate=.9)] for t in (6.28, 1.28)]
     # --- tricks climb like chests, on the same steps

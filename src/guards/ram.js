@@ -30,7 +30,7 @@ function crash(g, q) {
   q.hurt = 0;
   q.v = 0;
   judge(g, q);
-  struck(q);
+  struck(g, q);
   q.mind.ready = tune.idle * 0.5;
   noise(g, 'crash', q.x, q.y, q.id);
   emit(g, 'crash', q.x + cos(q.ang) * q.r, q.y + sin(q.ang) * q.r, { ang: q.ang });

@@ -71,7 +71,7 @@ export function tickGuard(g, q, dt) {
   if (at >= 0) q.room = at;
   moods(g, q, dt);
   const dazed = q.broken > 0 || q.crash > 0;
-  if (!dazed) {
+  if (!dazed && !q.paid) {
     const news = q.mind.homeward && q.room !== q.home && d > NEAR ? null : sense(g, q, dt);
     if (news) react(g, q, news);
     reactions(g, q);

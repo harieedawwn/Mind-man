@@ -5,6 +5,8 @@ import { columnLimits, makeColumns } from './columns.js';
 import { makeLevel } from './level.js';
 import { PI } from './math.js';
 import { placeSafe } from './move.js';
+import { markChests } from './chests.js';
+import { newThreat, resetThreat } from './threat.js';
 /** What he knows of a room: nothing, seen through its open door, been inside. */
 export const [UNSEEN, SEEN, ENTERED] = [0, 1, 2];
 
@@ -57,6 +59,8 @@ export function newRun({ place, seed = 1, heat = 0 }) {
   clearRoom(g);
   level.rooms.forEach((r, room) => r.guards.forEach(([type, x, y]) => addGuard(g, type, room, x, y)));
   reinforce(g);
+  markChests(g);
+  newThreat(g);
   resetHero(g, level.start[0], level.start[1], 0);
   g.p.ang = level.start[2] ?? -PI / 2;
   return g;
@@ -83,6 +87,7 @@ function reinforce(g) {
 export function clearRoom(g) {
   g.bars = [];
   g.trail = [];
+  resetThreat(g);
   g.stop = 0;
   g.cause = '';
   g.buffer = null;

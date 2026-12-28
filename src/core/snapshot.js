@@ -31,6 +31,9 @@ function pose(q) {
     stance: stanceOf(q),
     wounds: q.wounds || 0, // 2: his armour is broken
   };
+  const blow = def.blow?.(q);
+  if (blow) own.blow = blow;
+  if (q.close) own.close = true;
   const act = def.disguise?.(q);
   if (act) return { ...own, ...act };
   if (q.broken > 0) return { ...own, st: 'broken', p: 1 - q.broken / TUNE.stagger };
@@ -48,6 +51,11 @@ function warnings(g) {
   }
   return list;
 }
+/** The entrance, for camera and light: how far it is, and who it is about. */
+function stage(g, s) {
+  const q = g.hunt.warden;
+  return { t: s.t, long: s.long, x: q.x, y: q.y };
+}
 /** aim: { tool, ang } while a tool is held, ang null when it has no direction yet. */
 export function snapshot(g, aim = null) {
   const p = g.p;
@@ -56,6 +64,11 @@ export function snapshot(g, aim = null) {
     room: g.room,
     focusOn: g.focusOn,
     exit: g.value > 0,
+    threat: g.threat,
+    scene: g.scene && stage(g, g.scene),
+    lift: g.lift && { x: g.lift.x, y: g.lift.y, k: g.lift.t / TUNE.lift },
+    duel: g.hunt.stage === 'duel' && g.hunt.warden.room === g.room ? { x: g.hunt.warden.x, y: g.hunt.warden.y } : null,
+    waiting: g.t > 0 ? [] : [g.hunt.warden, ...g.hunt.pairs.flatMap((o) => o.who)].map(pose), // built while loading, seen later
     p: { x: p.x, y: p.y, ang: p.ang, v: dist(p.vx, p.vy), walk: p.walk, inv: p.inv, act: p.act, actT: p.actT, prize: g.prize, bag: g.bag },
     guards: g.guards.map(pose),
     columns: g.columns.map((c) => ({ x: c.x, y: c.y, hp: c.hp, age: c.age, ang: c.ang })),
@@ -70,7 +83,16 @@ export function snapshot(g, aim = null) {
       live: s.room === g.room && (!g.level.rooms[s.room].prize || g.prize),
     })),
     doors: g.doors.map((d) => ({ x: d.x, y: d.y, axis: d.axis, lift: d.lift })),
-    loot: g.loot.map((c) => ({ x: c.x, y: c.y, v: c.v, prize: c.prize })),
+    loot: g.loot.map((c) => ({
+      x: c.x,
+      y: c.y,
+      v: c.v,
+      prize: c.prize,
+      kind: c.kind,
+      age: c.loose ? g.t - c.born : 9,
+      fromX: c.fromX,
+      fromY: c.fromY,
+    })),
     bars: g.bars.map((b) => ({ ...b, life: b.life / b.full })),
     anchor: g.anchor && { ...g.anchor, life: g.anchor.life / g.anchor.full },
     aim: aim ? TOOLS[aim.tool]?.aim?.(g, aim.ang) || [] : [],
@@ -83,6 +105,7 @@ function between(a, b, k) {
   const o = { ...b, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
   if (b.ang !== undefined) o.ang = a.ang + angDiff(b.ang, a.ang) * k;
   if (b.look !== undefined) o.look = a.look + angDiff(b.look, a.look) * k;
+  if (a.blow && b.blow) o.blow = { ...b.blow, x: a.blow.x + (b.blow.x - a.blow.x) * k, y: a.blow.y + (b.blow.y - a.blow.y) * k };
   if (b.walk !== undefined) o.walk = a.walk + (b.walk - a.walk) * k;
   return o;
 }

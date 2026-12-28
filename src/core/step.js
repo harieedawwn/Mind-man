@@ -8,7 +8,10 @@ import { emit } from './events.js';
 import { command, runBuffer } from './commands.js';
 import { unpackMove } from './input.js';
 import { moveBody, settle } from './move.js';
-import { addFocus, checkDoor, isAwake } from './combat.js';
+import { isAwake } from './combat.js';
+import { pickUp } from './chests.js';
+import { playScene } from './entrance.js';
+import { load, tickThreat } from './threat.js';
 export const TICK = 1 / 60;
 const SUB = 1 / 90; // longest slice of game time computed at once
 
@@ -21,7 +24,7 @@ export function step(g, input) {
     g.stop -= TICK;
     return 0;
   }
-  const total = TICK * slowTime(g, input.focus, TICK);
+  const total = TICK * slowTime(g, input.focus && !g.scene, TICK);
   const n = Math.max(1, Math.ceil(total / SUB));
   const [mx, my, ml] = unpackMove(input.move);
   let done = 0;
@@ -56,6 +59,7 @@ function slowTime(g, held, dt) {
 }
 
 function advance(g, mx, my, ml, dt) {
+  if (g.scene) return entrance(g, dt);
   g.t += dt;
   tickThings(g, dt);
   walk(g, mx, my, ml, dt);
@@ -65,13 +69,21 @@ function advance(g, mx, my, ml, dt) {
   for (const id in GUARDS) GUARDS[id].watch?.(g, dt);
   for (const q of g.guards) tickGuard(g, q, dt);
   settle(g, g.p);
-  pickUp(g);
+  pickUp(g, dt);
+  tickThreat(g, dt);
   const { exit } = g.level;
   const p = g.p;
   if (g.value > 0 && p.x > exit.x && p.x < exit.x + exit.w && p.y > exit.y && p.y < exit.y + exit.h) {
     g.state = 'out';
     emit(g, 'out', p.x, p.y);
   }
+}
+
+/** His moment: doors move, the others step back. Nothing of the hero's runs out meanwhile. */
+function entrance(g, dt) {
+  moveDoors(g, dt);
+  playScene(g, dt);
+  for (const q of g.guards) if (q !== g.hunt.warden) tickGuard(g, q, dt);
 }
 
 function tickThings(g, dt) {
@@ -92,28 +104,14 @@ function tickThings(g, dt) {
 /** The body has weight: speed builds, the turn follows, stopping takes a step. */
 function walk(g, mx, my, ml, dt) {
   const p = g.p;
-  const k = approach(ml > 0.1 ? TUNE.accel : TUNE.accel * 0.8, dt);
-  p.vx += (mx * TUNE.speed - p.vx) * k;
-  p.vy += (my * TUNE.speed - p.vy) * k;
+  const weight = load(g);
+  const speed = TUNE.speed * (1 - TUNE.slowed * weight);
+  const k = approach(ml > 0.1 ? TUNE.accel : TUNE.accel * (0.8 - 0.3 * weight), dt); // a full bag pushes on
+  p.vx += (mx * speed - p.vx) * k;
+  p.vy += (my * speed - p.vy) * k;
   if (ml > 0.15) p.ang += angDiff(atan2(my, mx), p.ang) * approach(TUNE.turn, dt);
   moveBody(g, p, p.vx * dt, p.vy * dt);
   const before = p.walk;
   p.walk += dist(p.vx, p.vy) * dt;
   if (Math.floor(before / TUNE.stepLength) !== Math.floor(p.walk / TUNE.stepLength)) emit(g, 'step', p.x, p.y, { a: 0.5 });
-}
-
-function pickUp(g) {
-  const p = g.p;
-  const got = g.loot.filter((c) => dist(c.x - p.x, c.y - p.y) < TUNE.pickUp);
-  if (!got.length) return;
-  g.loot = g.loot.filter((c) => !got.includes(c));
-  for (const c of got) {
-    g.bag += c.v;
-    g.value += c.v;
-    addFocus(g, TUNE.chest);
-    emit(g, c.prize ? 'prize' : 'loot', c.x, c.y, { v: c.v });
-    if (!c.prize) continue;
-    g.prize = true;
-    if (g.level.prizeRoom >= 0) checkDoor(g, g.level.prizeRoom);
-  }
 }

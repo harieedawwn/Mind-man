@@ -36,12 +36,23 @@ const EVENT_CUES = {
   signal: { sound: 'signal', rank: 2, delay: 0.45 },
   felled: { sound: 'felled', rank: 6 },
   out: { sound: 'out', rank: 6, near: true, resets: true },
+  threat: { sound: 'threat', rank: 4, near: true, delay: 0.5, gap: 2 },
+  'threat.3': { why: 'the Warden follows a second later, and before him it must be quiet' },
+  warden: { sound: 'warden', rank: 8, near: true, duck: [0.15, 2.2], hushes: true, resets: true },
+  'copy.swap': { sound: 'swap', rank: 7 }, // his answers sound like the hero's own tools: he took them from him
+  'copy.anchor': { sound: 'recall', rank: 7 },
+  copy: { sound: 'barrier', rank: 7 },
+  return: { sound: 'return', rank: 6, climb: 'trick' },
+  spill: { sound: 'spill', rank: 6, duck: [0.6, 0.3] },
+  claim: { sound: 'claim', rank: 5 },
+  lift: { sound: 'lift', rank: 2, near: true },
+  barred: { sound: 'shut', rank: 5, gap: 4 },
   room: { why: 'a new room is told by its guards and by the wall that shuts; a sound at every doorway would mean nothing after a minute' },
   'mood.calm': { why: 'nothing is about to happen, and the quiet says so' },
   'mood.curious': { why: 'notice and lose already said it in the same moment' },
   'mood.hunting': { why: 'spot already said it; cooling down from anger is no news' },
 };
-/** One of these per guard: stone slab (Headsman), hooves on gravel (Ram), sand (Shade), pebbles (Lodestar). */
+/** One of these per guard: stone slab (Headsman), hooves on gravel (Ram), sand (Shade), pebbles (Lodestar), low slabs and loot (Warden). */
 const GUARD_CUES = {
   notice: { sound: 'notice', rank: 2 },
   spot: { sound: 'spot', rank: 6 },
@@ -73,5 +84,7 @@ export function cues() {
 export function cueFor(e) {
   const all = cues();
   if (e.k === 'break' && e.wounds === 2) return all['break.2'];
+  if (e.k === 'threat' && all[`threat.${e.level}`]) return all[`threat.${e.level}`];
+  if (e.k === 'copy' && all[`copy.${e.tool}`]) return all[`copy.${e.tool}`];
   return all[`${e.k}.${e.mood}.${e.type}`] || all[`${e.k}.${e.mood}`] || all[`${e.k}.${e.type}`] || all[e.k] || null;
 }

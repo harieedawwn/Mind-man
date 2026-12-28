@@ -4,5 +4,6 @@ import headsman from './headsman.js';
 import ram from './ram.js';
 import lodestar from './lodestar.js';
 import shade from './shade.js';
+import warden from './warden.js';
 
-register(GUARDS, [headsman, ram, lodestar, shade]);
+register(GUARDS, [headsman, ram, lodestar, shade, warden]);

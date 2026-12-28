@@ -3,9 +3,11 @@
 import { TUNE } from '../content/tuning.js';
 import { TOOLS } from './registry.js';
 import { angDiff, atan2, dist, segDist } from './math.js';
+import { alert, rattle } from './threat.js';
 const LOUD = { step: 5, tool: 7, chest: 11, crash: 14, seal: 12, break: 11 }; // metres in the open
 const THROUGH = 0.7; // how much of that is left behind a wall
 const HERO = -1;
+const KEEN = 1.6; // thieves hear a bag from further off
 const KEEP = 0.5; // seconds a noise hangs in the air
 const DOOR_OPEN = 0.7;
 const DOOR_REACH = 2.5;
@@ -61,7 +63,7 @@ export function gather(g, dt) {
   const { p } = g;
   if (w.noises.length) w.noises = w.noises.filter((n) => g.t - n.t < KEEP);
   if (Math.floor(w.walk / TUNE.stepLength) !== Math.floor(p.walk / TUNE.stepLength))
-    noise(g, 'step', p.x, p.y, HERO, dist(p.vx, p.vy) / TUNE.speed);
+    noise(g, 'step', p.x, p.y, HERO, (dist(p.vx, p.vy) / TUNE.speed) * rattle(g));
   if ((p.act === 'cast' || p.act === 'plant') && p.actT <= dt * 1.01) noise(g, 'tool', p.x, p.y);
   if (w.anchor && !g.anchor && g.cd.anchor > (TOOLS.anchor?.cd ?? 0) * 0.8) noise(g, 'tool', p.x, p.y);
   if (g.bag > w.bag) noise(g, 'chest', p.x, p.y);
@@ -103,7 +105,7 @@ export function sense(g, q, dt) {
     believe(m, p.x, p.y);
   } else if (clear) {
     const quick = m.mood === 'curious' ? 1.8 : 1;
-    m.sure = Math.min(1, m.sure + dt * quick * (d < 4 ? 5 : Math.max(0.9, 2.6 - d * 0.12)));
+    m.sure = Math.min(1, m.sure + dt * quick * alert(g) * (d < 4 ? 5 : Math.max(0.9, 2.6 - d * 0.12)));
     if (m.sure >= 1) news = { kind: 'spot', by: 'sight', x: p.x, y: p.y };
     else if (m.sure > 0.35 && m.mood === 'calm') news = { kind: 'notice', by: 'sight', x: p.x, y: p.y };
   } else m.sure = Math.max(0, m.sure - dt * 0.4);
@@ -116,7 +118,7 @@ function listen(g, q) {
     if (n.n <= m.heard) continue;
     m.heard = n.n;
     if (n.by === q.id || m.sees) continue;
-    const d = dist(n.x - q.x, n.y - q.y);
+    const d = dist(n.x - q.x, n.y - q.y) / (q.outsider ? KEEN : 1);
     if (d > n.loud || (d > n.loud * THROUGH && !sight(g, q.x, q.y, n.x, n.y))) continue;
     if (!isSure(m)) news = { kind: 'notice', by: 'sound', x: n.x, y: n.y };
     else if (n.by === HERO) {

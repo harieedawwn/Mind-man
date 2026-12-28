@@ -7,7 +7,7 @@
 import { PI, angDiff, approach, atan2, clamp, cos, dist, sin } from '../core/math.js';
 import { emit } from '../core/events.js';
 import { moveBody, placeSafe } from '../core/move.js';
-import { struck, takeSlot } from '../core/director.js';
+import { covers, struck, takeSlot } from '../core/director.js';
 import { isHidden } from '../core/combat.js';
 import { judge, setMood } from '../core/mood.js';
 import { isSure, sight } from '../core/senses.js';
@@ -180,7 +180,8 @@ function limits(g, q, dt) {
       setMood(g, q, 'calm', 'bored');
     }
   }
-  if (q.room === q.home) {
+  if (q.outsider && m.homeward) Object.assign(q, { hx: q.x, hy: q.y }); // he belongs nowhere: he stays where he lost him
+  if (q.room === q.home || q.outsider) {
     m.abroad = 0;
     return;
   }
@@ -258,12 +259,12 @@ export function brain(def) {
       def.land?.(g, q);
     } else if (q.st === 'fire') {
       judge(g, q);
-      struck(q);
+      struck(g, q);
       const hasty = m.again && def.temper.hasty;
       enter(g, q, tune, 'rest', hasty || m.mood === 'shaken' ? 0.3 : 1);
       m.ready = hasty ? 0 : tune.idle * 0.7;
     } else {
-      const hasty = m.again && def.temper.hasty && g.room === q.room && isSure(m) && !g.cheat.peace;
+      const hasty = m.again && def.temper.hasty && g.room === q.room && isSure(m) && !g.cheat.peace && !covers(g, q);
       if (hasty) return strike(g, q);
       enter(g, q, tune, 'idle');
       m.plan = 0;

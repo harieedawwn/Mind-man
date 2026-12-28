@@ -14,8 +14,14 @@ const BARE = 100; // added to the part of props: they share the wall's mesh, to 
 const SLAB = 0.281; // height of the slab under a column
 const SKIN = 4; // cells of wall drawn around a floor
 
-const shared = { uSeen: { value: new Float32Array(MOST) }, uOwn: { value: new T.Vector4() } };
-/** Adds to a building material: the reveal of each part, and in a blackout the light he carries. uOwn = x, z, reach, darkness. */
+const shared = {
+  uSeen: { value: new Float32Array(MOST) },
+  uOwn: { value: new T.Vector4() },
+  uPool: { value: new T.Vector4() },
+  uGloom: { value: 0 },
+};
+/** Adds to a building material: the reveal of each part, in a blackout the light he carries (uOwn = x, z, reach, darkness), the cold of
+ *  a place that woke (uGloom), and the pool of light of the Warden's entrance (uPool, like uOwn). */
 function lit(kind) {
   const m = building(kind);
   const inner = m.onBeforeCompile;
@@ -32,14 +38,18 @@ function lit(kind) {
         `#include <begin_vertex>\nvBare = step(${BARE}., part); vSeen = uSeen[int(mod(part, ${BARE}.) + .5)]; vAt = position.xz;`,
       );
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec4 uOwn; varying float vBare; varying float vSeen; varying vec2 vAt;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform vec4 uOwn, uPool; uniform float uGloom; varying float vBare; varying float vSeen; varying vec2 vAt;',
+      )
       .replace('#include <map_fragment>', 'if (vBare > .5) diffuseColor.rgb = vec3(1.);\nelse {\n#include <map_fragment>\n}')
       .replace(
         '#include <opaque_fragment>',
         `#include <opaque_fragment>
         float own = floor(clamp(1. - length(vAt - uOwn.xy) / uOwn.z, 0., 1.) * 4. + .6) / 4.;
+        float pool = floor(clamp(1.2 - length(vAt - uPool.xy) / uPool.z, 0., 1.) * 4. + .6) / 4.;
         if (vBake < -.5) gl_FragColor.rgb = vColor.rgb; // PLAIN: a wall top or a line, no light on it
-        else gl_FragColor.rgb *= vSeen * mix(vec3(1.), mix(vec3(.05, .07, .11), vec3(1.35, 1.02, .7), own), uOwn.w);`,
+        else gl_FragColor.rgb *= vSeen * mix(vec3(1.), mix(vec3(.05, .07, .11), vec3(1.35, 1.02, .7), own), uOwn.w) * mix(vec3(1.), vec3(.6, .66, .86), uGloom) * mix(vec3(1.), mix(vec3(.1, .125, .19), vec3(1.2, 1.12, 1.), pool), uPool.w);`,
       );
   };
   return m;
@@ -150,7 +160,7 @@ export function buildWorld(level, lightAt) {
       return !!part && part.group.visible;
     },
     /** all: draw everything, for the loading screen. */
-    update(S, dt, clock, all = false) {
+    update(S, dt, clock, all, mood) {
       const see = (z) => z >= 0 && (parts[z].seen ||= 0.01);
       see(level.zoneAt(S.p.x, S.p.y));
       S.doors.forEach((d, i) => d.lift > 0 && level.doors[i].zones.forEach(see));
@@ -159,9 +169,11 @@ export function buildWorld(level, lightAt) {
         part.group.visible = all || part.seen > 0;
         shared.uSeen.value[i] = part.seen;
       });
-      shared.uOwn.value.set(S.p.x, S.p.y, OWN, dark);
+      shared.uOwn.value.set(S.p.x, S.p.y, OWN, Math.max(dark, mood.night));
+      shared.uPool.value.set(mood.x, mood.y, mood.reach, mood.k);
+      shared.uGloom.value = mood.gloom;
       S.columns.forEach((c, i) => c.hp > 0 === columns[i].down && press(columns[i], c.hp <= 0));
-      for (const tick of clocks) tick(clock);
+      for (const tick of clocks) tick(clock, mood);
     },
     dispose() {
       group.traverse((o) => {

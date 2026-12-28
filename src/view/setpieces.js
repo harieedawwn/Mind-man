@@ -2,18 +2,19 @@
 import { CEL } from './palette.js';
 import { overshoot, scatter } from './curves.js';
 import * as pieces from './pieces.js';
-const MANY = 32; // doors or chests near him at once
+import { makeChests } from './chests.js';
+const MANY = 32; // doors near him at once
 const DAYLIGHT = '#ffd58a';
 
 export function makeSetpieces(scene, kit) {
   const { decal, rock, puff } = kit;
   let level = null;
-  const made = { seal: [], door: [], bigChest: [], bar: [] };
+  const made = { seal: [], door: [], bar: [] };
   const gates = {
     3: pieces.flock(scene, pieces.door({ axis: 'x', wide: 3 }), MANY),
     4: pieces.flock(scene, pieces.door({ axis: 'x' }), MANY),
   };
-  const chestsOf = pieces.flock(scene, pieces.chest(false), MANY);
+  const chests = makeChests(scene, kit);
   const spike = pieces.spike();
   const carried = pieces.chest(true);
   carried.scale.setScalar(0.4);
@@ -83,23 +84,6 @@ export function makeSetpieces(scene, kit) {
     });
     gates[3].end();
     gates[4].end();
-  }
-  function chests(S, clock, near) {
-    for (const o of made.bigChest) o.visible = false;
-    chestsOf.begin();
-    let big = 0;
-    for (const c of S.loot) {
-      if (!near(c)) continue;
-      const up = (c.prize ? 0.3 : 0.08) + Math.sin(clock * 1.5 + c.x) * 0.04;
-      const turn = 0.5 + Math.sin(clock * 0.6) * 0.15;
-      if (c.prize) {
-        const o = piece(made.bigChest, big++, () => pieces.chest(true));
-        o.position.set(c.x, up, c.y);
-        o.rotation.y = turn;
-      } else chestsOf.put(c.x, up, c.y, turn);
-      glow(c.x, c.y, c.prize ? 2 : 1.1, CEL.loot);
-    }
-    chestsOf.end();
   }
   function barriers(S) {
     for (const o of made.bar) o.visible = false;

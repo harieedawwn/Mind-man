@@ -38,6 +38,7 @@ export function watch() {
     if (!(g.focus >= 0 && g.focus <= 100)) return `Focus is ${g.focus}`;
     if (g.state === 'dead' && !g.cause) return 'death without a cause';
     if (g.state === 'dead') deaths++;
+    for (const id of feet.keys()) if (!g.guards.some((q) => q.id === id)) (feet.delete(id), since.delete(id)); // out of the building for now
     for (const q of g.guards) {
       const at = feet.get(q.id);
       if (!at || !walking(g, q) || Math.hypot(q.x - at.x, q.y - at.y) > 0.5) feet.set(q.id, { x: q.x, y: q.y, t: g.t });

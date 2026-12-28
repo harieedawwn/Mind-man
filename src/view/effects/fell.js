@@ -1,7 +1,7 @@
 // A guard goes down for good: the floor jumps when he lands, dust is pushed out flat, small stones hop. Nothing before that moment.
 import { CEL } from '../palette.js';
 import { ease, scatter } from '../curves.js';
-const LANDS = { headsman: 1.0, ram: 0.95, lodestar: 0.7, shade: 0.8 }; // seconds, as in each guard's fall (motion.js)
+const LANDS = { headsman: 1.0, ram: 0.95, lodestar: 0.7, shade: 0.8, warden: 1.2 }; // seconds, as in each guard's fall (motion.js)
 const SOFT = { shade: 0.5, lodestar: 0.7 }; // the light ones
 
 export default {

@@ -5,7 +5,7 @@ import { ease, scatter } from '../curves.js';
 export default {
   id: 'hit',
   life: 0.5,
-  on: { hurt: () => ({}), break: () => ({}) },
+  on: { hurt: () => ({}), break: () => ({}), return: () => ({ wounds: 2 }) },
   sample: { ang: 0 },
   draw(f, k, { rock }) {
     const broken = f.wounds === 2;

@@ -1,5 +1,5 @@
 // Registry of effects. A new one: one file here, one line below.
-// Shape: { id, life (seconds), on: { event or event.type: (e) => fields to add }, draw(f, k, kit) }
+// Shape: { id, life (seconds), on: { event or event.type (or .tool): (e) => fields to add }, draw(f, k, kit) }
 //   f = the event's fields plus age and seed; k = age / life; kit = { decal, rock, puff }
 // An event looks for "strike.headsman" first, then for "strike".
 import column from './column.js';
@@ -27,7 +27,7 @@ export function makeEffects(kit) {
     /** Begins at the next frame. */
     start(e) {
       for (const def of EFFECTS) {
-        const make = def.on[`${e.k}.${e.type}`] || def.on[e.k];
+        const make = def.on[`${e.k}.${e.type || e.tool}`] || def.on[e.k];
         if (make) waiting.push({ ...e, ...make(e), def, age: 0, seed: null });
       }
     },

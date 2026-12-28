@@ -15,6 +15,11 @@ const KICK = {
   'strike.shade': 0.5,
   door: 0.12,
   shut: 0.45,
+  warden: 0.3,
+  spill: 0.2,
+  return: 0.4,
+  barred: 0.3,
+  'strike.warden': 0.35,
   prize: 0.3,
 };
 const FAR = 20; // a jump longer than this is cut, not followed
@@ -32,10 +37,12 @@ export function makeCamera() {
 
   /** Where to look: ahead of the run, and toward the middle of the danger. */
   function aim(S) {
-    const { p } = S;
+    const { p, scene, duel } = S;
+    if (scene) return [(scene.x + p.x) / 2, (scene.y + p.y) / 2];
     const lead = Math.min(1, p.v / 4) * 1.3;
     let x = p.x + Math.cos(p.ang) * lead;
     let y = p.y + Math.sin(p.ang) * lead;
+    if (duel) return [x + clamp((duel.x - p.x) * 0.34, -3.4, 3.4), y + clamp((duel.y - p.y) * 0.34, -2.6, 2.6)]; // the others only watch
     const near = S.guards.filter((q) => q.room === S.room && q.st !== 'sleep' && Math.hypot(q.x - p.x, q.y - p.y) < 15);
     if (near.length) {
       const mean = (k) => near.reduce((a, q) => a + q[k] - p[k], 0) / near.length;
@@ -43,6 +50,12 @@ export function makeCamera() {
       y += clamp(mean('y') * 0.24, -2, 2);
     }
     return [x, y];
+  }
+  /** Just wide enough for the two of them, and never as wide as play when they stand close: his moment comes nearer. */
+  function both({ scene, p }) {
+    const wide = Math.abs(scene.x - p.x) / 2 / cam.aspect + 2;
+    const high = Math.abs(scene.y - p.y) / 2 + 2.4;
+    return clamp(Math.max(wide, high) / half, 0.6, 1.1);
   }
   return {
     cam,
@@ -73,7 +86,7 @@ export function makeCamera() {
         target.x += vel.x * dt;
         target.z += vel.z * dt;
       }
-      const want = close || (S.focusOn ? 0.93 : 1) * (dead ? 0.8 : 1);
+      const want = close || (S.scene && both(S)) || (S.focusOn ? 0.93 : 1) * (dead ? 0.8 : 1);
       zoom += (want - zoom) * (1 - Math.exp(-dt * (dead ? 2 : 5)));
       shake = Math.max(0, shake - dt * 1.7);
       const s = shake * shake * 0.45;

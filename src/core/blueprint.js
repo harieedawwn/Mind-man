@@ -16,6 +16,7 @@ const LOOPS = [
 ];
 const FROM_DOOR = 4; // metres between a door and a guard who waits
 const SHARE = 1.4; // a common room is worth this many chests
+const BOX = 1.6; // a strongbox is worth this many crates
 const BRANCH = 3; // most rooms in one branch
 
 const pick = (rng, list) => list[Math.floor(random(rng) * list.length)];
@@ -201,7 +202,11 @@ function settleRoom(rng, place, o, conditions) {
   const worth = conditions.reduce((k, c) => k * (CONDITIONS[c].worth || 1), 1);
   const v = place.value;
   const chests = shuffled(rng, put('$')).slice(0, o.strong ? 1 : 3);
-  const small = o.strong ? v.strongChest : ((v.chest + v.deeper * o.depth) * SHARE) / chests.length; // the room is worth the same however many lie in it
+  // the room is worth the same however many lie in it; one of them is a crate, the others are strongboxes
+  const boxes = o.strong ? chests.length : chests.length - 1;
+  const parts = chests.map((_, i) => (i < boxes ? (o.strong ? 1 : BOX) : 1));
+  const whole = o.strong ? v.strongChest * chests.length : (v.chest + v.deeper * o.depth) * SHARE;
+  const each = whole / parts.reduce((a, b) => a + b, 0);
   return {
     id: d.id,
     name: d.name,
@@ -220,8 +225,8 @@ function settleRoom(rng, place, o, conditions) {
     seals: put('S'),
     posts: put('o'),
     lamps: put('*'),
-    loot: chests.map(([x, y]) => [x, y, Math.round(small * worth)]),
-    big: put('B').map(([x, y]) => [x, y, Math.round((v.big + v.deeper * o.depth) * worth)]),
+    loot: chests.map(([x, y], i) => [x, y, Math.round(each * parts[i] * worth), i < boxes ? 'strongbox' : 'crate']),
+    big: put('B').map(([x, y]) => [x, y, Math.round((v.big + v.deeper * o.depth) * worth), 'reliquary']),
   };
 }
 function chooseConditions(rng) {

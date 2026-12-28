@@ -49,11 +49,17 @@ const inLine = (d, o, margin) => {
   const along = d.axis === 'x' ? o.y - d.y : o.x - d.x;
   return Math.abs(across) < margin && Math.abs(along) < TUNE.beside + (o.r || 0);
 };
+/** For him, and for the thieves who hunt him. The way that is shut for good opens only from inside the corridor, so it never holds him. */
+function opens(g, d) {
+  if (inLine(d, g.p, TUNE.near) && (d.link !== g.shutWay || g.level.roomAt(g.p.x, g.p.y) < 0)) return true;
+  return !d.strong && d.link !== g.shutWay && g.guards.some((q) => q.outsider && !q.felled && q.st === 'idle' && inLine(d, q, TUNE.near));
+}
 /** Doors that open by themselves do so when he comes near; one that closes waits until nobody stands in it. */
 export function moveDoors(g, dt) {
   g.doors.forEach((d, i) => {
     const shut = d.strong && g.strong[d.room] === 'shut';
-    if (d.auto && !d.open && !shut && inLine(d, g.p, TUNE.near)) openDoor(g, i);
+    if (d.auto && !d.open && !shut && opens(g, d)) openDoor(g, i);
+    if (d.open && d.link === g.shutWay && !inLine(d, g.p, TUNE.near + 0.5) && g.level.roomAt(g.p.x, g.p.y) >= 0) d.open = false;
     if (d.open) {
       if (!d.met) meet(g, i);
       const speed = d.strong ? TUNE.strong : d.auto ? TUNE.common : TUNE.gate;
@@ -108,7 +114,7 @@ export function patrol(g) {
   const pairs = free.flatMap((a) => rooms[a].next.filter((b) => b > a && free.includes(b)).map((b) => [a, b]));
   const pair = pairs[Math.floor(random(g) * pairs.length)];
   if (!pair) return;
-  const movers = g.guards.filter((q) => pair.includes(q.room) && !q.felled && dist(q.x - g.p.x, q.y - g.p.y) > away);
+  const movers = g.guards.filter((q) => pair.includes(q.room) && !q.felled && !q.outsider && dist(q.x - g.p.x, q.y - g.p.y) > away);
   const placed = {};
   for (const q of movers) {
     const to = q.room === pair[0] ? pair[1] : pair[0];

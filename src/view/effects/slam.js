@@ -5,9 +5,10 @@ import { ease, scatter } from '../curves.js';
 export default {
   id: 'slam',
   life: 1.1,
-  on: { 'strike.shade': () => ({}) },
+  on: { 'strike.shade': () => ({}), 'strike.warden': () => ({}) },
   sample: { r: 1.9 },
   draw(f, k, { decal, rock, puff }) {
+    if (!f.r) return; // a blow with a lane
     const d = f.r * 2 + 0.6;
     const t = f.age;
     decal('slam', f.x, f.y, 0, d, d, { size: [f.r], p: k, seed: f.seed, c: CEL.crack, c2: CEL.crackCold });

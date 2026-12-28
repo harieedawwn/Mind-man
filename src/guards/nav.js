@@ -9,7 +9,7 @@ const TIGHT = 0.45; // half the width he squeezes through between two columns
 const FIELDS = 48;
 const OPENS = 6;
 const NONE = 65535;
-const LONG = 120; // cells: nobody walks further than this
+const LONG = 400; // cells: across the largest building
 const DOOR_OPEN = 0.7;
 const maps = new WeakMap(); // level -> { free, fields, exits }. Only remembers what could be worked out again.
 

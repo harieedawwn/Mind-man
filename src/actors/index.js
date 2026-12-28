@@ -5,7 +5,8 @@ import headsman from './headsman/index.js';
 import ram from './ram/index.js';
 import lodestar from './lodestar/index.js';
 import shade from './shade/index.js';
+import warden from './warden/index.js';
 
-export const ACTORS = Object.fromEntries([hero, headsman, ram, lodestar, shade].map((a) => [a.id, a]));
+export const ACTORS = Object.fromEntries([hero, headsman, ram, lodestar, shade, warden].map((a) => [a.id, a]));
 /** A guard without a look of its own yet wears the Headsman's. */
 export const actorFor = (id) => ACTORS[id] || headsman;
