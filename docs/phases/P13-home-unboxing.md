@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-28T04:56Z
 Needs: P12
 Touches: src/ui/home/**, src/ui/unbox/**, src/view/home/**, src/main.js, src/game.js, src/ui/words.js, src/ui/page*, src/ui/style*, src/ui/icons*, src/audio/cues.js, assets/sfx/**, test/smoke/**
 Model: Opus 5.6 · medium — first look of the most rewarding minute of the game
