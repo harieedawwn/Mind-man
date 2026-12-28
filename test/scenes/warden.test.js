@@ -179,3 +179,10 @@ scene('Outrunning him is a way out: his fastest walk is slower than the heaviest
   const least = TUNE.speed * (1 - TUNE.slowed);
   assert.ok(Math.max(...Object.values(GUARDS.warden.temper.pace)) < least * 0.95);
 });
+scene('The dev page can fill his bag, and the Warden comes for it', (s) => {
+  s.room('empty')
+    .hero(13, 6)
+    .do('worth', 700)
+    .until((o) => o.g.scene, 5);
+  s.expect((o) => o.g.value === 700 && o.g.carried.length === 3);
+});

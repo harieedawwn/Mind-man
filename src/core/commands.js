@@ -5,6 +5,7 @@ import { TOOLS } from './registry.js';
 import { placeSafe, forceInto } from './move.js';
 import { addGuard, clearRoom, resetGuard, resetHero, retry } from './state.js';
 import { TAU, atan2 } from './math.js';
+import { fill } from './chests.js';
 import { hurryScene } from './entrance.js';
 const AIMS = 256;
 
@@ -60,9 +61,7 @@ const COMMANDS = {
     if (o) placeSafe(g, o, cmX / 100, cmY / 100);
   },
   /** As if he carried this much, for the dev page and for scenes. */
-  worth(g, v) {
-    g.bag = g.value = v;
-  },
+  worth: fill,
   cheat(g, name, on) {
     if (name in g.cheat) g.cheat[name] = on === 1;
   },

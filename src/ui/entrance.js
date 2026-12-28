@@ -12,7 +12,8 @@ export function makeEntrance(storage, hurry) {
   } catch {
     // blocked: he sees it in full once per visit
   }
-  const skip = () => mayskip && g?.scene && g.state === 'play' && $('pause').hidden && $('settings').hidden && hurry(1);
+  const skip = () =>
+    mayskip && g?.scene && g.state === 'play' && ['pause', 'settings', 'count', 'turn'].every((id) => $(id).hidden) && hurry(1);
   addEventListener('pointerdown', skip);
   addEventListener('keydown', (e) => !e.repeat && skip());
   let on = false;

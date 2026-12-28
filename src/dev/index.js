@@ -48,6 +48,7 @@ export function startDev(app) {
     speed.el,
     row([button('Pause', () => speed.set(0)), button('One tick', oneTick), button('Normal', () => speed.set(1))]),
     row(Object.entries(CHEATS).map(([k, label]) => toggle(label, false, (on) => act('cheat', k, on ? 1 : 0)))),
+    row([200, 650, 1100].map((v) => button(`Carry ${v}`, () => act('worth', v)))), // 650 calls the Warden, in any room but the gate
     row([button('Copy bug report', copyReport)]),
   ]);
   const effects = view.effects.list.map((f) => button(f.id, () => playEffect(f)));

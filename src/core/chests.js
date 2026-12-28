@@ -18,7 +18,6 @@ export function markChests(g) {
     c.seed = (Math.imul(g.seed + 1, 2654435761) ^ Math.imul(i + 1, 40503)) >>> 0;
   });
 }
-/** What he is worth to a thief: also set by whoever takes from him. */
 function weigh(g, by) {
   g.bag += by;
   g.value += by;
@@ -95,4 +94,11 @@ export function spill(g, ang) {
   weigh(g, -best.v);
   g.prize = g.carried.some((c) => c.kind === 'reliquary');
   drop(g, best, g.p.x, g.p.y, ang);
+}
+/** As if he had taken this much: for the dev page. */
+export function fill(g, worth) {
+  g.carried = [];
+  for (let left = worth; left > 0; left -= 300)
+    g.carried.push({ kind: left < 300 ? 'crate' : 'reliquary', v: Math.min(left, 300), seed: left });
+  weigh(g, worth - g.value);
 }
