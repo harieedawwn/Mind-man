@@ -15,6 +15,7 @@ The more he carries, the more the place turns against him, and at some point som
 - Threat 0 to 5 from the value carried, as in game.md. It is felt in guards, light and sound; no number. `g.threat` as in contracts.md.
 - **The Warden.** Entrance of about 2.5 s that belongs to him: play stands still or nearly, camera shows both, lights lean, the others step back and watch. Then a duel. He wants the bag, not a kill: his blows may knock a chest loose. He copies the last tool trick used on him, respects a good one, and can only be hurt by borrowed blows, his own thrown back included. Outrunning him to the gate is a real way out. The entrance is skipped by a tap from the second time on, and shorter.
 - After him, pairs that cover each other; at 5 the way back closes in, but never fully.
+- Greed brings "the thieves who stayed" (DESIGN.md, Guards): the Warden is the first of them, the pairs after him are theirs. P16 gives them their shapes.
 - He is a placeholder in shape (a guard scaled and coloured). His acting goes into motion files that survive a new model.
 - Three kinds of chest on the floor with their own shape, as in contracts.md and progression.md: crate at once, strongbox and reliquary need him to stand still beside them for a moment (start with 0.7 s). Reliquaries stand in strongrooms.
 - P08's proposal is accepted: the target for common rooms is 10 to 15 s.

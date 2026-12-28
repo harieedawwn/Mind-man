@@ -23,12 +23,16 @@ Build this character. Top left, the three-quarter view, is the master; where vie
 - Original character. The Hollow Knight cast is a lesson in simplicity, not a source: no horned white mask, needle or nail.
 - Moves: light quick steps under a load that arrives late; leans against the bag; hops to settle it; peeks round corners; hugs the bag when a guard passes close.
 
-## Guards (not approved, no reference image)
-A concept sheet with a plate knight, a bronze horned knight, a robed priest with a ring and a thin hooded reaper was **rejected by the user** as very poor, to be neither copied nor used as strong inspiration. The present in-game guards are placeholders for the same reason: stock fantasy types.
-- Keep the four jobs and builds (tall, wide, floating, thin), told apart by outline alone at 60 pixels. Everything else is open.
-- They belong to the hero's world: one simple closed mass, one light mark that acts as the face, few large shapes, one strange idea each. Threat comes from proportion, posture and motion, not from more armour, rivets, spikes or scars.
-- Avoid: symmetrical knights, full human armour sets, horned helmets, hooded reapers, halos, generic fantasy.
-- Lock before modelling: three different outline sets of all four beside the hero, seen from the game camera; the user picks.
+## Guards: three families (approved by the user, 28 Dec 2026: he likes all three casts of `/lab/guards/`)
+The four jobs stay: tall Headsman, wide Ram, floating Lodestar, thin Shade. **The outline tells the job, the family tells why he is here.** A player learns four jobs once and reads them in every family by size, stance and weapon.
+| Family | What they are | Where | Face | Shared trait |
+|---|---|---|---|---|
+| **Plinths** | the statues were stolen, the empty plinths look for them | common rooms | blank name plate | calm, they stand as furniture among real ones; a careful eye sees the name plate |
+| **Locks** | what shut the treasure in now walks | strongrooms | keyhole | they belong to their door and never leave the room |
+| **Thieves who stayed** | those before him, turned into what they would not put down | come when he is greedy: Threat 4 and up; the Warden is the first of them | one white eye like his | they carry a chest and drop it when taken out |
+- One family per room, so a room reads at a glance. Stone violet-grey, iron and bronze, cloth and leather: the material tells them apart too.
+- One simple closed mass, one light mark as the face, one strange idea each. Threat from proportion, posture and motion. Not: symmetrical knights, armour sets, horned helmets, hooded reapers, halos, stock fantasy.
+- Other places dress the same families: in the Office a lock may be a card reader, a plinth an empty display stand.
 
 ## References
 `docs/ref/hero.jpg` approved. `docs/ref/cel-now.jpg` the rendering style. Give workers the image, not a description of it.

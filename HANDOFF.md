@@ -1,5 +1,5 @@
 # Handoff for the manager chat
-**State (28 Dec 2026)**: waves 1 and 2 done and live. Wave 3 written: P11, P12, P14 in parallel; P13 after P12; P15 last. Waiting for the user: which guards from `/lab/guards/` (A locks, B plinths, C thieves who stayed; mixing allowed). Manager leans to C. Then write the phase that puts them, and a Warden of the same idea, into the game.
+**State (28 Dec 2026)**: waves 1 and 2 done and live. Wave 3 written: P11, P12, P14 in parallel; P13 after P12; P15 last. The user liked all three casts: they became three families (DESIGN.md, P16 after P11).
 
 **The user**: writes Vietnamese, blunt, spots lazy choices at once, hates childish or invented looks, wants things explained shortly and light work done without asking. Gives open answers and expects the manager to decide. Limits: about 35% of the week left at the time, doubled allowance, "play freely, do not waste".
 

@@ -1,5 +1,5 @@
 Status: TODO
-Needs: P11, P12, P13, P14
+Needs: P11, P12, P13, P14, P16
 Touches: src/**, test/**, tools/**, docs/BALANCE-LOG.md
 Model: Opus 5.6 · medium — cross-module judgement by fresh eyes; must not be a session that built any of it
 Chain: no
