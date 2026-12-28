@@ -1,6 +1,7 @@
 // Plain copies of what a renderer needs. The view draws snapshots and never touches the state.
 import { TUNE } from '../content/tuning.js';
 import { GUARDS, TOOLS } from './registry.js';
+import { atRest } from './families.js';
 import { angDiff, dist } from './math.js';
 const PHASE = { lock: 0, commit: 1, fire: 2 };
 
@@ -9,6 +10,7 @@ function stanceOf(q) {
   if (q.felled) return 'felled';
   if (q.st === 'sleep' || !q.mind) return 'kneel';
   if (q.broken > 0 || q.crash > 0) return 'dazed';
+  if (atRest(q)) return q.mind.due ? 'stir' : 'rest';
   return q.mind.beat || q.mind.stance;
 }
 function pose(q) {
@@ -16,6 +18,8 @@ function pose(q) {
   const own = {
     id: q.id,
     type: q.type,
+    family: q.family,
+    carries: !!q.outsider && !q.emptied, // a thief who stayed has a chest with him until he falls
     room: q.room,
     x: q.x,
     y: q.y,
@@ -27,7 +31,7 @@ function pose(q) {
     tx: q.tx,
     ty: q.ty,
     mood: q.mind?.mood ?? 'calm',
-    look: q.mind?.look ?? q.ang,
+    look: atRest(q) ? q.ang : (q.mind?.look ?? q.ang),
     stance: stanceOf(q),
     still: q.still > 0,
     wounds: q.wounds || 0, // 2: his armour is broken

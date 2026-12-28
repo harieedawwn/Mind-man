@@ -46,8 +46,8 @@ export function makePeople(scene, level, lightAt) {
   let player = null;
   let bones = null; // drawn skeleton and collision circle, dev page only
   let circle = null;
-  function actor(key, id) {
-    const def = actorFor(id);
+  function actor(key, id, family) {
+    const def = actorFor(id, family);
     let a = cast.get(key);
     if (a && a.def !== def) {
       scene.remove(a.g);
@@ -90,7 +90,7 @@ export function makePeople(scene, level, lightAt) {
   }
   function guard(q, dt, clock, puff) {
     if (q.still) dt = 0;
-    const a = actor(q.id, q.type);
+    const a = actor(q.id, q.type, q.family);
     show(a, true);
     a.def.pose(a, q, dt);
     light(a, q.x, q.y);

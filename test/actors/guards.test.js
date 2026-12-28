@@ -31,7 +31,7 @@ const turns = (a) => a.sk.bones.flatMap((b) => [...b.quaternion.toArray(), ...b.
 
 for (const def of Object.values(ACTORS).filter((d) => !d.takes)) {
   test(`${def.id}: every mood he can be in is another posture, wherever his breath is`, () => {
-    const { tricked, friend, hurt } = GUARDS[def.id].temper;
+    const { tricked, friend, hurt } = GUARDS[def.job].temper;
     const moods = [...new Set(['calm', 'curious', 'hunting', tricked, friend, hurt].filter(Boolean))];
     for (const loop of [0, 0.6, 1.2, 1.8, 2.4]) {
       const seen = moods.map((mood) => turns(play(Object.assign(new Actor(def, paint), { loop }), { mood }, 1)));

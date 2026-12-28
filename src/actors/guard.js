@@ -38,6 +38,7 @@ export function guardPose(part) {
       } else part.act(a, q, out);
     }
     a.wear(q.wounds > 1, a.met, dt);
+    a.decor?.userData.wear?.(q);
     a.met = true;
     a.place(q.x, q.y, q.ang, dt);
     const pose = think(a, m, who, q, dt, !!extra || (out.free && st !== 'sleep'), extra, at);

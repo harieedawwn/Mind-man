@@ -158,7 +158,7 @@ scene('A guard who meets him in a corridor strikes there too', (s) => {
   const long = w.w > w.h;
   const [cx, cy] = [w.x + w.w / 2, w.y + w.h / 2];
   s.g.guards = [];
-  s.do('jump', 1)
+  s.do('jump', 2)
     .guard('headsman', 1, 1)
     .hero(cx - (long ? 1.5 : 0), cy - (long ? 0 : 1.5));
   s.takeGuard(cx + (long ? 2 : 0), cy + (long ? 0 : 2))

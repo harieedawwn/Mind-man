@@ -1,7 +1,7 @@
 // Cast A. What shut the treasure in has stood up and walks: a door, a padlock, a ring of keys, a key. Face: one lit keyhole.
 import * as T from 'three';
-import { Forge } from '../../../src/actors/forge.js';
-import { CORE, S, SIDE, TAU, arms, box, held, hoop, legs, mark, plate, rod, solid, tipped, tube, v } from '../kit.js';
+import { Forge } from '../forge.js';
+import { CORE, S, SIDE, TAU, arms, box, held, hoop, legs, mark, moved, plate, rod, solid, thing, tipped, tube, v } from '../kit.js';
 const [X, Y] = [v(1, 0, 0), v(0, 1, 0)];
 const C = { iron: '#3f4450', light: '#737b88', dark: '#23262e', oak: '#3a2c29', oak2: '#4a3833', bronze: '#8a6238', bronze2: '#5f4329' };
 const iron = { s: S.iron };
@@ -25,11 +25,13 @@ function door() {
     plate(f, [[-0.36, 0.3], [0.34, 0.3], ...top], X, Y, v(0, 0, -0.03), 0.17, C.oak, CORE, { edge: C.light, bevel: 0.03, hub: [0, 1.2], ...iron }); // prettier-ignore
     for (const [x, up] of [[-0.24, 2.24], [0.02, 2.08], [0.22, 1.84]]) // prettier-ignore
       solid(f, [box(0.36, 0.09, 0.115, { x, z: -0.03, cut: 0.012 }), box(up, 0.09, 0.115, { x, z: -0.03, cut: 0.012, tilt: [0, -0.7] })], x ? C.oak2 : C.oak, CORE); // prettier-ignore
-    for (const y of [0.62, 1.95]) {
+    const strap = (y) => {
       const long = y > 1 ? 0.14 : 0.3;
       solid(f, [box(y - 0.06, (0.52 + long) / 2, 0.14, { x: (long - 0.52) / 2, z: -0.03, cut: 0.02 }), box(y + 0.06, (0.52 + long) / 2, 0.14, { x: (long - 0.52) / 2, z: -0.03, cut: 0.02 })], C.iron, CORE, iron); // prettier-ignore
       tube(f, [v(-0.52, y - 0.17, -0.03), v(-0.52, y + 0.17, -0.03)], [0.075, 0.075], C.light, CORE, iron);
-    }
+    };
+    strap(0.62);
+    f.loose(() => strap(1.95));
     // the lock case stands out like a brow and looks up at the camera
     const up = v(0, 0.86, -0.5).normalize();
     solid(f, [box(1.16, 0.21, 0.02, { x: 0.02, z: 0.08, cut: 0.01 }), box(1.3, 0.23, 0.11, { x: 0.02, z: 0.14, cut: 0.03 }), box(1.76, 0.17, 0.02, { x: 0.02, z: 0.08, cut: 0.01 })], C.dark, CORE, iron); // prettier-ignore
@@ -72,30 +74,35 @@ function padlock() {
       .clone()
       .add(v(x, 0, 0))
       .addScaledVector(over, d);
-  hoop(f, at, 0.4, 0.09, X, over, C.light, CORE, { from: 0, to: Math.PI, squash: 1.3, n: 14, m: 6, ...iron });
+  const arch = (from, to) => hoop(f, at, 0.4, 0.09, X, over, C.light, CORE, { from, to, squash: 1.3, n: 7, m: 6, ...iron });
+  arch(Math.PI * 0.42, Math.PI);
+  f.loose(() => {
+    arch(0, Math.PI * 0.42);
+    tube(f, [low(0.4, 0.02), low(0.4, 0.0)], [0.09, 0.075], C.light, CORE, iron);
+  });
   tube(f, [low(-0.4, 0.02), low(-0.4, -0.25)], [0.09, 0.09], C.light, CORE, iron);
-  tube(f, [low(0.4, 0.02), low(0.4, 0.0)], [0.09, 0.075], C.light, CORE, iron);
   return f.build();
 }
+const LIES = [-1.32, 0.16, 0]; // the ring round his waist, a little askew
 /** One key on the ring, hanging down and a little outward. The ring lies in x and y; down is -z. */
-function keyOn(f, a, R, long, c, k) {
+function keyOn(f, a, R, long, c, k, bone = 'root') {
   const side = v(-Math.sin(a), Math.cos(a), 0).multiplyScalar(k);
   const d = v(Math.cos(a) * 0.75, Math.sin(a) * 0.75, -0.66).normalize();
   const from = v(Math.cos(a) * R, Math.sin(a) * R, 0);
   const at = (r) => from.clone().addScaledVector(d, r);
-  hoop(f, at(0.17), 0.15, 0.05, d, side, c, 'root', { n: 9, m: 4, ...iron });
-  tube(f, [at(0.3), at(long)], [0.055, 0.05], c, 'root', { n: 5, ...iron });
-  const bit = (r, w) => plate(f, [[0, r], [w, r], [w, r + 0.11], [0, r + 0.11]], side, d, from, 0.065, c, 'root', { bevel: 0.01, ...iron }); // prettier-ignore
+  hoop(f, at(0.17), 0.15, 0.05, d, side, c, bone, { n: 9, m: 4, ...iron });
+  tube(f, [at(0.3), at(long)], [0.055, 0.05], c, bone, { n: 5, ...iron });
+  const bit = (r, w) => plate(f, [[0, r], [w, r], [w, r + 0.11], [0, r + 0.11]], side, d, from, 0.065, c, bone, { bevel: 0.01, ...iron }); // prettier-ignore
   bit(long - 0.13, 0.25);
   bit(long - 0.31, 0.18);
 }
 /** He hangs through the ring at his waist; three great keys, bunched on one side. */
-function ringOfKeys() {
+function ringOfKeys(whole) {
   const f = new Forge();
   hoop(f, v(0, 0, 0), 0.66, 0.075, X, Y, C.light, 'root', { n: 22, ...iron });
   keyOn(f, -0.5, 0.66, 0.85, C.bronze, 1);
   keyOn(f, 0.1, 0.66, 0.68, C.light, -1);
-  keyOn(f, 0.75, 0.66, 0.95, C.light, 1);
+  if (whole) keyOn(f, 0.75, 0.66, 0.95, C.light, 1);
   return f.build();
 }
 function plateBody() {
@@ -108,6 +115,8 @@ function plateBody() {
     solid(f, rows, (j) => (j === 2 || j === 4 ? C.bronze2 : C.bronze), ['pelvis', CORE, 'spine_03'], iron);
     mark(f, keyhole(0.082), X, v(0, 0.95, -0.1).normalize(), v(0, 1.72, 0.145), 'spine_03');
   });
+  const lost = () => tipped(f, LIES[0], 0, () => keyOn(f, 0.75, 0.66, 0.95, C.light, 1, 'spine_03')); // the one that is missing on the ring later
+  f.loose(() => moved(f, [0, 0.86, 0.01], lost), { spare: true });
   return f.build();
 }
 function key() {
@@ -118,13 +127,10 @@ function key() {
   tube(f, spine, [0.05, 0.075, 0.085, 0.06], C.iron, ['pelvis', CORE, 'spine_03'], { n: 8, ...iron });
   for (const [y, r] of [[1.5, 0.14], [1.4, 0.11], [1.0, 0.1]]) tube(f, [v(0, y - 0.03, -0.035), v(0, y + 0.03, -0.035)], [r, r], C.light, y < 1.1 ? 'spine_01' : 'spine_03', { n: 8, ...iron }); // prettier-ignore
   // the teeth of the key stand out on one side like a torn coat
-  for (const [y, h, w] of [
-    [0.42, 0.13, 0.34],
-    [0.6, 0.11, 0.22],
-    [0.76, 0.14, 0.3],
-  ])
-    // prettier-ignore
-    plate(f, [[0.02, y], [w, y], [w, y + h], [0.02, y + h]], X, Y, v(0, 0, -0.02), 0.07, C.light, 'pelvis', { edge: C.iron, ...iron });
+  const tooth = (y, h, w) => plate(f, [[0.02, y], [w, y], [w, y + h], [0.02, y + h]], X, Y, v(0, 0, -0.02), 0.07, C.light, 'pelvis', { edge: C.iron, ...iron }); // prettier-ignore
+  tooth(0.6, 0.11, 0.22);
+  tooth(0.42, 0.13, 0.34);
+  f.loose(() => tooth(0.76, 0.14, 0.3));
   // the bow leans back, so that from above it is an open eye
   const up = v(0, 0.72, -0.69).normalize();
   const at = v(0, 1.8, -0.12);
@@ -137,35 +143,27 @@ function key() {
   }
   return f.build();
 }
-/** A loose thing with the paint and contour of its wearer. */
-export const withPaint = (make) => {
-  let geo = null;
-  return (actor, line) => {
-    geo ||= make();
-    const o = new T.Group();
-    const skin = new T.Mesh(geo, actor.mat);
-    skin.castShadow = true;
-    const edge = new T.Mesh(geo.userData.contour || geo, line);
-    edge.userData.line = true;
-    o.add(skin, edge);
+/** The ring lies round his waist, a little askew, and turns there. A key is gone once his armour is broken. */
+function girdle(actor, line) {
+  const worn = [true, false].map((whole) => {
+    const o = thing(actor, line, whole ? 'keys' : 'fewer keys', () => ringOfKeys(whole));
+    o.visible = whole;
     return o;
-  };
-};
+  });
+  const lying = new T.Object3D();
+  lying.position.set(0, -0.42, 0.02);
+  lying.rotation.set(...LIES);
+  const spins = new T.Object3D();
+  spins.userData.speed = 0;
+  spins.add(...worn);
+  lying.add(spins);
+  lying.userData = { spins, wear: ({ wounds }) => worn.forEach((o, i) => (o.visible = wounds > 1 === !!i)) };
+  actor.bone.spine_03.add(lying);
+  return lying;
+}
 export default {
-  id: 'locks',
-  letter: 'A',
-  name: 'Ổ khoá',
-  idea: 'Thứ từng khoá kho báu nay tự đứng dậy đi canh: cánh cửa, ổ khoá, chùm chìa, chiếc chìa. Mặt là một lỗ khoá sáng đèn.',
-  later: 'Văn phòng: cửa quay, két sắt, thẻ từ. Lò rèn: cửa lò, kìm, xích.',
-  guards: {
-    headsman: { name: 'Cánh cửa', about: 'Nửa cánh cửa vòm, vung chính thanh chốt của mình.', shape: door },
-    ram: { name: 'Ổ khoá', about: 'Khối thép ép lớp, húc bằng càng khoá đã bật.', shape: padlock },
-    lodestar: {
-      name: 'Chùm chìa',
-      about: 'Tấm ốp khoá lơ lửng, treo mình qua vòng chìa khổng lồ.',
-      shape: plateBody,
-      decor: withPaint(ringOfKeys),
-    },
-    shade: { name: 'Chiếc chìa', about: 'Gầy như thân chìa, răng chìa chìa ra một bên, tay là móc phá khoá.', shape: key },
-  },
+  headsman: { shape: door },
+  ram: { shape: padlock },
+  lodestar: { shape: plateBody, decor: girdle },
+  shade: { shape: key },
 };

@@ -3,6 +3,7 @@
 import { TUNE } from '../content/tuning.js';
 import { dist } from './math.js';
 import { emit } from './events.js';
+import { drop } from './chests.js';
 import { callWarden, settled, tickWarden } from './entrance.js';
 import { alarm, freshMind, react, setMood } from './mood.js';
 import { placeSafe } from './move.js';
@@ -18,6 +19,7 @@ const FIRST = 10; // seconds until the first pair is sent, then between two pair
 const LATER = 24;
 const TOLD = 18; // seconds between two times that lost hunters are told where he was heard
 const AWAY = 12; // metres: they come out of the dark, never out of nothing
+const THEIRS = { kind: 'crate', v: 75 }; // the chest each of them carries
 const CLEAR = 3.5; // metres he is away from a door that shuts for good
 
 /* ---------- what a step means to everybody else ---------- */
@@ -110,6 +112,14 @@ function sendPair(g, pair) {
   });
   return true;
 }
+/** What a thief who stayed would not put down: it is his no longer when he falls. */
+function letGo(g) {
+  for (const q of g.guards) {
+    if (!q.outsider || !q.felled || q.emptied || q === g.hunt.warden) continue;
+    q.emptied = true;
+    drop(g, { ...THEIRS, seed: Math.imul(g.seed + q.id, 2654435761) >>> 0 }, q.x, q.y, q.ang + 1.2);
+  }
+}
 function hunters(g, dt) {
   const h = g.hunt;
   if (g.strong[g.room] === 'shut') return; // nobody comes in there
@@ -181,6 +191,7 @@ export function tickThreat(g, dt) {
     if (now === 3 && g.hunt.stage === 'none') callWarden(g);
   }
   tickWarden(g, dt);
+  letGo(g);
   if (g.threat >= 4) hunters(g, dt);
   if (g.threat < 5) return;
   shutWay(g);

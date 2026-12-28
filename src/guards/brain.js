@@ -9,6 +9,7 @@ import { emit } from '../core/events.js';
 import { moveBody, placeSafe } from '../core/move.js';
 import { covers, struck, takeSlot } from '../core/director.js';
 import { isHidden } from '../core/combat.js';
+import { REST, barred, outOfDoor } from '../core/families.js';
 import { judge, setMood } from '../core/mood.js';
 import { faces, isSure, meets, sight } from '../core/senses.js';
 import { choose } from './intent.js';
@@ -56,6 +57,14 @@ function enter(g, q, tune, st, quick = 1) {
   if (st === 'commit') emit(g, 'commit', q.x, q.y, { type: q.type, id: q.id });
 }
 
+/** A step of his own. A lock stops at his door: true, and he stands where he stood. */
+export function stepped(g, q, dx, dy) {
+  const { x, y } = q;
+  const hit = moveBody(g, q, dx, dy);
+  if (!outOfDoor(g, q, x, y)) return hit;
+  placeSafe(g, q, x, y);
+  return 'door';
+}
 /** Walks with weight: speed builds up, friends keep a distance. (wx, wy) is the wanted speed. */
 function body(g, q, wx, wy, dt) {
   const m = q.mind;
@@ -85,7 +94,7 @@ function body(g, q, wx, wy, dt) {
     dx += (oy / d) * v * dt * 0.7; // face to face: both pass on the same side
     dy -= (ox / d) * v * dt * 0.7;
   }
-  if (dx || dy) moveBody(g, q, dx, dy);
+  if (dx || dy) stepped(g, q, dx, dy);
   m.squeeze -= dt;
   const gain = (q.x - x) * m.vx + (q.y - y) * m.vy; // metres in the wanted direction, times v
   m.jam = v > 0.3 && gain < v * v * dt * 0.3 ? m.jam + dt : Math.max(0, m.jam - dt);
@@ -110,6 +119,7 @@ function attend(g, q, def, dt, going) {
   m.scan += dt;
   m.look += angDiff(to, m.look) * ease(m.beat ? 16 : 9, dt);
   const slow = m.goal === 'post' && !going ? 0.8 : 3.4;
+  if (slow < 1 && q.family === 'plinths') return turn(q, REST, slow, dt); // stone minds the room as anyone does, but nothing of it moves
   turn(q, going && !isSure(m) ? atan2(m.vy, m.vx) : m.look, m.beat === 'double' ? 1 : slow, dt);
 }
 /** A friend already stands where he wants to be. */
@@ -182,12 +192,13 @@ function limits(g, q, dt) {
     }
   }
   if (q.outsider && m.homeward) Object.assign(q, { hx: q.x, hy: q.y }); // he belongs nowhere: he stays where he lost him
-  if (q.room === q.home || q.outsider) {
+  const strayed = !m.homeward && barred(g, q, q.x, q.y);
+  if ((q.room === q.home && !strayed) || q.outsider) {
     m.abroad = 0;
     return;
   }
   m.abroad += dt;
-  if (m.homeward || m.abroad < (m.sees ? ABROAD * 2 : ABROAD)) return;
+  if (m.homeward || (!strayed && m.abroad < (m.sees ? ABROAD * 2 : ABROAD))) return;
   Object.assign(m, { homeward: true, sure: 0, trick: 0, sees: false });
   setMood(g, q, 'calm', 'far');
 }

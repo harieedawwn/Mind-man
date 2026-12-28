@@ -11,23 +11,12 @@ export const MOODS = {
   furious: { mood: 'furious', stance: 'stalk' },
 };
 
-/** What the Lodestar's motion turns and shakes; make(): his thing, or nothing. */
-const spinner = (make) => (actor) => {
-  const o = make ? make(actor, bodyPaint.line) : new T.Object3D();
-  Object.assign(o.userData, { speed: 0, wear() {} });
-  const lying = new T.Object3D(); // the ring lies round his waist, a little askew; o turns in it
-  lying.position.set(0, -0.42, 0.02);
-  lying.rotation.set(-1.32, 0.16, 0);
-  lying.add(o);
-  actor.bone.spine_03.add(lying);
-  return o;
-};
 /** A look for one of the four jobs on that job's own motion. */
 export const dress = (job, id, shape, { decor } = {}) => ({
-  ...ACTORS[job],
+  ...ACTORS[`${job}.plinths`],
   id,
   shape,
-  decor: job === 'lodestar' ? spinner(decor) : undefined,
+  decor,
 });
 
 /** One body on the stage. */

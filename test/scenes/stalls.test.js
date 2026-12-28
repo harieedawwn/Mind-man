@@ -12,7 +12,7 @@ for (const type of ['shade', 'headsman', 'ram'])
     s.until((o) => Math.hypot(o.g.p.x - o.q.x, o.g.p.y - o.q.y) < 10, 12).until((o) => o.q.st === 'commit', 20);
   });
 scene('A shade and a lodestar left alone with him do not hold their places for ever: the one who can strike steps forward', (s) => {
-  s.room('empty').do('cheat', 'god', 1).hero(4.5, 5).guard('lodestar', 9, 8);
+  s.room('empty').do('cheat', 'god', 1).hero(13, 5).guard('lodestar', 9, 8);
   const ring = s.q;
   s.guard('shade', 9, 5).until(() => isSure(ring.mind) && isSure(s.q.mind), 20);
   s.do('move', ring.id, 2100, 1400).takeGuard(21, 15.5);

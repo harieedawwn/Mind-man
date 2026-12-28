@@ -11,7 +11,7 @@ export const EVENTS = {
   barrier: 'a barrier rises; ang = its facing',
   plant: 'the anchor goes into the floor',
   recall: 'the hero jumps back to his anchor; x2, y2 = where he lands',
-  wake: 'a guard sees him for the first time; type, id',
+  wake: 'a guard sees him for the first time; type, id. With family = plinths: stone grinds, he is about to move',
   windup: 'a guard starts an attack and still follows the hero; type, id',
   commit: 'the aim is fixed; type, id',
   strike: 'the blow falls; type, id, ang, and what its floor shape needs (len, w, v or r)',

@@ -6,9 +6,8 @@ import { breakGuard, breakSeal, graze, hurt, isHidden, reach } from '../core/com
 import { struck } from '../core/director.js';
 import { breakColumn } from '../core/columns.js';
 import { gesture, judge } from '../core/mood.js';
-import { moveBody } from '../core/move.js';
 import { noise, sight } from '../core/senses.js';
-import { ahead, brain, turn } from './brain.js';
+import { ahead, brain, stepped, turn } from './brain.js';
 const tune = {
   idle: 1.7,
   lock: 1.15,
@@ -109,7 +108,7 @@ export default brain({
     const t = q.p * tune.fire;
     q.v = tune.speed * Math.min(1, pow16(Math.max(0, t / tune.ramp)) + 0.08);
     const before = q.walk;
-    const hit = moveBody(g, q, cos(q.ang) * q.v * dt, sin(q.ang) * q.v * dt);
+    const hit = stepped(g, q, cos(q.ang) * q.v * dt, sin(q.ang) * q.v * dt);
     q.walk += q.v * dt;
     if (Math.floor(before / tune.stride) !== Math.floor(q.walk / tune.stride)) emit(g, 'hoof', q.x, q.y, { ang: q.ang });
     touchHero(g, q);

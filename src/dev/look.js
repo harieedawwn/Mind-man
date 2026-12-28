@@ -33,7 +33,7 @@ export function lookSection({ view }) {
     guest.clip = kind === 'clip' ? name : null;
     guest.take = def().takes && kind === 'own' ? name : null;
     if (kind === 'own' && !def().takes) guest.state = { ...guest.state, st: name };
-    guest.radius = circle ? (GUARDS[guest.id]?.r ?? TUNE.radius) : 0;
+    guest.radius = circle ? (GUARDS[def().job]?.r ?? TUNE.radius) : 0;
     people.guest = on ? { ...guest, layers: { ...guest.layers } } : null;
   }
   const set = (k) => (v) => {

@@ -3,11 +3,16 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { ACTORS } from '../src/actors/index.js';
 import { shoot } from './clipcheck/shoot.mjs';
 const o = { times: '1.4', ang: '1.05', view: 'game', set: 'moods', size: '220', names: 'yes', out: 'moods.png' };
 process.argv.slice(2).forEach((k, i, all) => k.startsWith('--') && (o[k.slice(2)] = all[i + 1]));
 
-const WHO = o.who ? o.who.split(',') : ['headsman', 'ram', 'lodestar', 'shade'];
+/** --who takes jobs, families or whole names: "ram", "locks", "ram.locks,warden". */
+const who = o.who ? o.who.split(',') : Object.keys(ACTORS);
+const WHO = Object.values(ACTORS)
+  .filter((d) => d.job && who.some((w) => [d.id, d.job, d.family === 'stayed' && d.job === 'warden' ? '' : d.family].includes(w)))
+  .map((d) => d.id);
 const calm = { st: 'idle', mood: 'calm', stance: 'stand' };
 const mood = (m, more) => [m, { st: 'idle', mood: m, stance: m === 'shaken' ? 'cower' : m === 'curious' ? 'search' : 'stalk', ...more }];
 // what the rules make him do meanwhile: glance, search, close in, back off

@@ -3,6 +3,7 @@ import { PI, angDiff, atan2, clamp, cos, dist, sin } from '../core/math.js';
 import { blockedBy } from '../core/move.js';
 import { mayAttack } from '../core/director.js';
 import { onlooker } from '../core/entrance.js';
+import { barred } from '../core/families.js';
 import { gesture, lose, temper } from '../core/mood.js';
 import { isSure, sight } from '../core/senses.js';
 import { exitsOf, isShut, withinReach } from './nav.js';
@@ -216,9 +217,18 @@ const GOALS = [
 ];
 /** Nothing is wrong: each has his own way of keeping watch. */
 function post({ g, q, m, def }) {
+  if (q.family === 'plinths') return [q.hx, q.hy, 'a plinth among plinths'];
   const { round } = def.temper;
   const [dx, dy] = round[m.leg % round.length];
   return [...fit(g, q, q.hx + dx, q.hy + dy, q.hx, q.hy), 'keeping watch'];
+}
+
+/** Just inside the door that is nearest to a place out there: a lock goes no further. */
+function threshold(c, x, y) {
+  const { g, q } = c;
+  let best = null;
+  for (const e of exitsOf(g.level, q.home)) if (!best || dist(e.gx - x, e.gy - y) < dist(best.gx - x, best.gy - y)) best = e;
+  return best ? withinReach(g, q, best.x, best.y) : [q.x, q.y];
 }
 
 /** May he strike, and why does he want to? Empty: no. */
@@ -250,7 +260,9 @@ export function choose(g, q, def) {
   const fresh = best.id !== m.goal;
   if (fresh) Object.assign(m, { leg: 0, scan: 0, blocked: 0 });
   const [wx, wy, goalWhy] = best.place(c);
-  const [gx, gy] = best.id === 'home' || best.id === 'post' ? [wx, wy] : withinReach(g, q, wx, wy);
+  let [gx, gy] = [wx, wy];
+  if (barred(g, q, wx, wy)) [gx, gy] = threshold(c, wx, wy);
+  else if (best.id !== 'home' && best.id !== 'post') [gx, gy] = withinReach(g, q, wx, wy);
   if (m.goal === 'bluff' && fresh) gesture(q, 'stamp', 0.5);
   Object.assign(m, { goal: best.id, goalWhy, gx, gy, short: gx !== wx || gy !== wy, haste: best.haste ?? 1 });
   const pace = dist(gx - q.x, gy - q.y) > 0.9;

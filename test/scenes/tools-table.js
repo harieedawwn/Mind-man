@@ -207,7 +207,7 @@ export const GUARDS_TABLE = {
     (s) => {
       s.room('empty').guard('headsman', 6, 5);
       s.a = s.q;
-      s.guard('ram', 9, 6).hero(18, 14).until((x) => x.q.st === 'commit', 30).tool('tether', s.q.x, s.q.y).until((x) => x.a.wounds === 1, 4); // prettier-ignore
+      s.guard('ram', 9, 6).hero(16, 14).until((x) => x.q.st === 'commit', 30).tool('tether', s.q.x, s.q.y).until((x) => x.a.wounds === 1, 4); // prettier-ignore
     },
   ],
   'tether ram': [

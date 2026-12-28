@@ -75,13 +75,13 @@ function act(a, { st, p }, out) {
 function after(a, { st, mood, wounds }, dt, m) {
   const up = m.down < 0 ? 1 : Math.max(0, 1 - m.down * 2);
   a.g.position.y += (HANG + Math.sin(a.loop * 1.7) * 0.07) * up;
-  const ring = a.decor;
+  const ring = a.decor?.userData.spins;
+  if (!ring) return;
   const { userData: d } = ring;
-  d.wear(wounds > 1);
   const power = m.down >= 0 || st === 'broken' ? 0 : SPIN[st] || (MOOD_SPIN[mood] ?? 0.4);
   d.speed += (power - d.speed) * (1 - Math.exp(-dt * 2.5));
   ring.rotation.z += d.speed * dt;
-  // whole it stands straight; hurt it limps, and when he shakes it rattles
+  // whole it lies level; hurt it limps, and when he shakes it rattles
   const limp = (wounds > 1 ? 0.3 : 0) + (st === 'broken' ? 0.3 : 0);
   d.tilt = (d.tilt || 0) + (limp - (d.tilt || 0)) * (1 - Math.exp(-dt * 4));
   ring.rotation.x = d.tilt + (mood === 'shaken' && up ? Math.sin(a.loop * 40) * 0.05 : 0);

@@ -1,5 +1,5 @@
 // Cast C. Thieves who came before him and stayed: each has crawled head first into what he would not put down. Face: one eye like the hero's.
-import { Forge } from '../../../src/actors/forge.js';
+import { Forge } from '../forge.js';
 import { CORE, S, SIDE, TAU, arms, box, held, hoop, legs, mark, plate, ring, rod, solid, tipped, tube, v } from '../kit.js';
 const [X, Y] = [v(1, 0, 0), v(0, 1, 0)];
 const C = { cloth: '#40354a', cloth2: '#2c2534', sack: '#59483f', sack2: '#41342f', patch: '#75614f', rope: '#b7a582', wood: '#3c2d28', wood2: '#513c33', iron: '#565c68', iron2: '#868d99', wrap: '#7c7163' }; // prettier-ignore
@@ -30,7 +30,7 @@ function trunk() {
     solid(f, [box(1.84, 0.25, 0.21, o), box(2.06, 0.25, 0.19, o)], '#000', CORE, { s: S.glow });
     // the lid stands open a hand's breadth at the front, and he looks out
     const lid = { ...o, x: 0.05, tilt: [0.22, 0.1] };
-    solid(f, [box(2.06, 0.33, 0.28, lid), box(2.2, 0.33, 0.27, lid), box(2.36, 0.31, 0.17, { ...lid, z: -0.1 }), box(2.4, 0.3, 0.06, { ...lid, z: -0.12 })], C.wood, CORE); // prettier-ignore
+    f.loose(() => solid(f, [box(2.06, 0.33, 0.28, lid), box(2.2, 0.33, 0.27, lid), box(2.36, 0.31, 0.17, { ...lid, z: -0.1 }), box(2.4, 0.3, 0.06, { ...lid, z: -0.12 })], C.wood, CORE)); // prettier-ignore
     solid(f, [box(1.29, 0.05, 0.25, { ...o, x: -0.15 }), box(1.87, 0.05, 0.28, { ...o, x: -0.17 })], C.rope, CORE);
     mark(f, lidded(0.085, 0.125), X, v(0, 0.95, -0.3).normalize(), v(0.07, 1.95, 0.215), CORE, { c: '#ffffff' });
   });
@@ -49,7 +49,7 @@ function hoard() {
   const o = { n: 12, shape: lumps };
   solid(f, [ring(0.6, 0.38, 0.32, { ...o, z: 0.06 }), ring(0.76, 0.6, 0.5, { ...o, z: 0.08, tilt: [-0.1, 0.1] }), ring(1.05, 0.64, 0.54, { ...o, z: 0.02, tilt: [-0.15, -0.1] }), ring(1.42, 0.52, 0.42, { ...o, z: -0.1, tilt: [-0.25, 0.12] }), ring(1.68, 0.3, 0.24, { ...o, z: -0.2, tilt: [-0.2, 0.1] }), ring(1.76, 0.13, 0.12, { n: 12, z: -0.24, x: -0.06 })], (j) => (j === 0 ? C.sack2 : C.sack), CORE); // prettier-ignore
   // the empty neck lies over one shoulder
-  tube(f, [v(-0.06, 1.7, -0.24), v(-0.16, 1.85, -0.2), v(-0.34, 1.78, -0.06), v(-0.52, 1.5, 0.08), v(-0.6, 1.24, 0.14)], [0.12, 0.11, [0.15, 0.1], [0.19, 0.07], [0.24, 0.04]], C.sack2, CORE, { n: 6 }); // prettier-ignore
+  f.loose(() => tube(f, [v(-0.06, 1.7, -0.24), v(-0.16, 1.85, -0.2), v(-0.34, 1.78, -0.06), v(-0.52, 1.5, 0.08), v(-0.6, 1.24, 0.14)], [0.12, 0.11, [0.15, 0.1], [0.19, 0.07], [0.24, 0.04]], C.sack2, CORE, { n: 6 })); // prettier-ignore
   tube(f, [v(-0.1, 1.76, -0.24), v(-0.15, 1.82, -0.21)], [0.16, 0.16], C.rope, CORE, { n: 7 });
   // torn open just enough to see
   const up = v(0, 0.8, -0.6).normalize();
@@ -74,7 +74,7 @@ function lifted() {
     [-0.25, 0.34, 1.0, 0.1],
     [0.35, 0.3, 1.34, 0.12],
     [1.0, 0.26, 0.92, 0.09],
-  ].forEach(([a, from, to, w]) => {
+  ].forEach(([a, from, to, w], i) => {
     // prettier-ignore
     const d = v(Math.cos(a), Math.sin(a), -0.12).normalize();
     const side = d
@@ -82,7 +82,9 @@ function lifted() {
       .cross(v(0, 0, 1))
       .normalize();
     const l = to - from;
-    plate(f, [[-w, 0], [w, 0], [w * 0.95, l * 0.75], [0, l], [-w * 0.95, l * 0.75]], side, d, c.clone().addScaledVector(d, from), 0.06, C.iron2, 'head', { edge: C.iron, ...iron }); // prettier-ignore
+    const blade = () => plate(f, [[-w, 0], [w, 0], [w * 0.95, l * 0.75], [0, l], [-w * 0.95, l * 0.75]], side, d, c.clone().addScaledVector(d, from), 0.06, C.iron2, 'head', { edge: C.iron, ...iron }); // prettier-ignore
+    if (i === 1) f.loose(blade);
+    else blade();
   });
   return f.build();
 }
@@ -95,7 +97,7 @@ function emptied() {
   tipped(f, 0.3, 1.55, () => {
     const o = { x: 0.03, z: 0.02, cut: 0.02, tilt: [0, -0.22] };
     solid(f, [box(1.4, 0.21, 0.13, o), box(1.88, 0.24, 0.12, o), box(1.95, 0.23, 0.05, o)], (j) => (j === 0 ? C.sack2 : C.sack), 'head');
-    solid(f, [box(1.9, 0.24, 0.03, { ...o, z: -0.1, tilt: [0, -0.22] }), box(2.22, 0.22, 0.02, { ...o, x: 0.09, z: -0.2, tilt: [0, -0.22] })], C.patch, 'head'); // prettier-ignore
+    f.loose(() => solid(f, [box(1.9, 0.24, 0.03, { ...o, z: -0.1, tilt: [0, -0.22] }), box(2.22, 0.22, 0.02, { ...o, x: 0.09, z: -0.2, tilt: [0, -0.22] })], C.patch, 'head')); // prettier-ignore
     eye(f, v(0.03, 1.68, 0.165), v(0, 1, 0), 'head', { w: 0.14, h: 0.12, x: 0.0, size: 1.15 });
   });
   const strap = (k, end) => tube(f, [v(k * 0.17, 1.62, -0.2), v(k * 0.17, 1.3, -0.25), v(k * 0.16, 0.95, -0.26), v(k * 0.15, end, -0.27)], [0.045, 0.045, 0.045, 0.05].map((r) => [r, 0.02]), C.rope, ['cape0', 'cape1', 'cape2'], { n: 4, ref: X }); // prettier-ignore
@@ -108,15 +110,8 @@ function emptied() {
   return f.build();
 }
 export default {
-  id: 'stayed',
-  letter: 'C',
-  name: 'Kẻ trộm ở lại',
-  idea: 'Những tên trộm đến trước mình và không chịu về: mỗi tên đã chui đầu vào thứ hắn không nỡ buông. Mặt là một con mắt trắng, giống mắt nhân vật chính nhưng đã sụp mí.',
-  later: 'Văn phòng: người ôm hồ sơ, máy tính, ghế. Lò rèn: người ôm than, đe.',
-  guards: {
-    headsman: { name: 'Kẻ trong rương', about: 'Cái rương đi đường đã sụp xuống trùm mất đầu, hắn nhìn ra qua khe nắp.', shape: trunk },
-    ram: { name: 'Kẻ trong bao', about: 'Cái bao đã trùm mất đầu và vai, chỉ còn chân, tay và một mắt.', shape: hoard },
-    lodestar: { name: 'Kẻ bị nhấc', about: 'Cục nam châm nuốt mất đầu, nhấc bổng cả người, hút theo gươm của người khác.', shape: lifted },
-    shade: { name: 'Kẻ trắng tay', about: 'Cái túi vuông đã rỗng trùm lên đầu, quai túi lết sau lưng.', shape: emptied },
-  },
+  headsman: { shape: trunk },
+  ram: { shape: hoard },
+  lodestar: { shape: lifted },
+  shade: { shape: emptied },
 };

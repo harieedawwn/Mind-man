@@ -39,7 +39,7 @@ export class Actor {
     this.swayV = [0, 0, 0];
     this.side = 0;
     this.loop = Math.random() * 3; // two of a kind never breathe together
-    this.decor = def.decor?.(this);
+    this.decor = def.decor?.(this, paint.line);
   }
   skin(geo, mat) {
     const mesh = new T.SkinnedMesh(geo, mat);

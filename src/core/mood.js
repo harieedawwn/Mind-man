@@ -1,5 +1,6 @@
 // Moods and what causes them: calm, curious, hunting, furious or shaken, calm again. Every change has a cause in one word.
 import { emit } from './events.js';
+import { STIR, atRest } from './families.js';
 import { GUARDS } from './registry.js';
 import { believe, isSure } from './senses.js';
 import { dist, PI } from './math.js';
@@ -133,7 +134,9 @@ const part = (n) => n - Math.floor(n);
 export function react(g, q, news, more = 0) {
   const m = q.mind;
   if (m.due && RANK[m.due.kind] >= RANK[news.kind]) return;
-  const wait = more + 0.2 + 0.2 * part(q.id * 0.618034 + g.seed * 0.137);
+  const stone = !m.due && atRest(q);
+  const wait = more + 0.2 + 0.2 * part(q.id * 0.618034 + g.seed * 0.137) + (stone ? STIR : 0);
+  if (stone) emit(g, 'wake', q.x, q.y, { type: q.type, id: q.id, family: q.family }); // never without a sound first
   m.due = { ...news, t: m.due ? Math.min(m.due.t, g.t + wait) : g.t + wait };
 }
 const APART = 0.05; // two guards never react in the same frame

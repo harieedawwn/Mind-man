@@ -1,6 +1,7 @@
 // Makes and resets the game state. Everything the rules remember is in this one plain object.
 import { TUNE } from '../content/tuning.js';
 import { GUARDS, TOOLS } from './registry.js';
+import { familyOf } from './families.js';
 import { columnLimits, makeColumns } from './columns.js';
 import { makeLevel } from './level.js';
 import { makeLoadout } from './loadout.js';
@@ -135,12 +136,12 @@ const LATER = [
     'x',
     'y',
   ],
-  ...['home', 'wounds', 'open', 'mind', 'felled', 'blind', 'near', 'grazed', 'outsider', 'mate'],
+  ...['home', 'wounds', 'open', 'mind', 'felled', 'blind', 'near', 'grazed', 'outsider', 'mate', 'emptied'],
   ...['cds', 'learning', 'knows', 'mark', 'close', 'fixed', 'back', 'swept', 'ox', 'oy', 'throwAng', 'throws', 'second', 'took', 'paid'],
 ];
 export function addGuard(g, type, room, hx, hy) {
   if (!GUARDS[type]) throw new Error(`unknown guard ${type}`);
-  const q = { id: g.nextId++, type, room, hx, hy, r: GUARDS[type].r };
+  const q = { id: g.nextId++, type, family: familyOf(g, room), room, hx, hy, r: GUARDS[type].r };
   for (const k of LATER) q[k] = undefined;
   g.guards.push(q);
   resetGuard(g, q);
