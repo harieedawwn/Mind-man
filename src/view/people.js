@@ -166,9 +166,6 @@ export function makePeople(scene, level, lightAt) {
     warm(S) {
       hero(S.p, 0, 0, 0);
       for (const q of [...S.guards, ...S.waiting]) guard(q, 0, 0, null);
-      // one who wears loose things: their shader must exist even if nobody in this building has any
-      const like = S.waiting[0] || S.guards[0];
-      if (like) guard({ ...like, x: S.p.x, y: S.p.y, id: 'loose', type: 'lodestar', family: 'locks', st: 'idle' }, 0, 0, null);
       for (const i of [0, 1]) decoy(S.p, i, 0);
     },
     /** near(q): worth drawing. Returns what the great chest hangs on. */

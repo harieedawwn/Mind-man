@@ -183,8 +183,12 @@ export function makeView(first) {
     /** Loading screen only: build every character and draw everything once, so nothing compiles during play. */
     warm(S) {
       const { x, y } = S.p;
+      const like = S.waiting[0] || S.guards[0];
+      // one who wears loose things: their shader must exist even if nobody in this building has any
+      const loose = like && { ...like, x, y, room: S.room, id: 'loose', type: 'lodestar', family: 'locks', st: 'idle' };
       const all = {
         ...S,
+        guards: loose ? [...S.guards, loose] : S.guards,
         bars: [{ x1: x, y1: y, x2: x + 1, y2: y, life: 0.5, full: 5 }],
         loot: [...S.loot, ...['crate', 'strongbox', 'reliquary'].map((kind) => ({ x, y, kind }))],
         anchor: { x, y, life: 1 },
