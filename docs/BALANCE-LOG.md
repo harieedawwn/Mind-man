@@ -16,10 +16,11 @@ One change, one line. Measured with `npm run balance` (people with human limits,
 | 28 Dec | Shade's circle | 1.9 → 1.75 m | half of all deaths were his | 12 of 23 deaths → 7 of 22 |
 | 28 Dec | guards who stood still (walls, holes, nobody presses) | see the Log of P08 | faults, not taste | jobs without end 6 → 2 of 2100 |
 | 28 Dec | three deaths in one room | nothing → one guard fewer, never the last who can break a stone | rule 6 of balance.md | scene |
-| 28 Dec | Threat (`TUNE.threat`) | none → steps at 60, 200, 650, 650 with the Warden behind him, 1100 | greed cost a good player almost nothing | good, greedy against usual: 0.82 → 0.49 |
+| 28 Dec | Threat (`TUNE.threat`) | none → steps at 60, 200, 650, 650 with the Warden behind him, 1300 | greed cost a good player almost nothing | good, greedy against usual: 0.82 → 0.49 |
 | 28 Dec | the Warden walks | 3.1 → 3.5 m/s, never as fast as the heaviest bag; second throw every other time | he lost everybody within half a minute | duel 38 s for good and greedy |
 | 28 Dec | common room: one crate, the others strongboxes worth 1.6 crates, 0.7 s beside each | crates only → | a moment of standing still | 12 → 14 s, blows 0.13 → 0.20; usual 67 → 58 % |
 | 28 Dec | common rooms: pressure at least 2, or always 3; lifting 1.1 s | tried, taken back | first job is too safe | first job 98 to 100 % in every case |
+| 28 Dec | last step of Threat; seconds until the first pair, between pairs | 1100 → 1300; 5, 14 → 10, 24 | with P14's tools in, greed brought home less than the usual plan (0.81 to 0.86) | 0.52 of the chance, 1.10 times the worth, 150 jobs each |
 | 28 Dec | a guard who cannot get his turn for 1.5 s gives up the blow | waited for ever → | one Ram hung in a crowd (job 806) | scene of bots, job 806 clean |
 
 ## Targets missed, and why

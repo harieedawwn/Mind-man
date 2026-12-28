@@ -23,7 +23,7 @@ export const TUNE = {
   still: 0.9, // metres per second that still count as standing
   heavy: 1500, // a bag worth this much weighs all it can
   slowed: 0.12, // of his speed, under a full bag
-  threat: [60, 200, 650, 650, 1100], // value carried that calls for each step; the fourth also needs the Warden behind him
+  threat: [60, 200, 650, 650, 1300], // value carried that calls for each step; the fourth also needs the Warden behind him
   wardenWaits: 0.9, // seconds between his entrance and his first blow
   stepLength: 1.25,
 };

@@ -14,8 +14,8 @@ const PAIRS = [
   ['ram', 'lodestar'],
   ['headsman', 'ram'],
 ];
-const FIRST = 5; // seconds until the first pair is sent, then between two pairs
-const LATER = 14;
+const FIRST = 10; // seconds until the first pair is sent, then between two pairs
+const LATER = 24;
 const TOLD = 18; // seconds between two times that lost hunters are told where he was heard
 const AWAY = 12; // metres: they come out of the dark, never out of nothing
 const CLEAR = 3.5; // metres he is away from a door that shuts for good

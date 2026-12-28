@@ -9,6 +9,7 @@ import { exitsOf, isShut, withinReach } from './nav.js';
 const LOST = 1.2; // seconds without seeing him before a guard walks to the last place
 const HOLD = 5; // a guard with another part than "press" keeps to it this long without seeing him
 const THERE = 1.4;
+const REMOTE = 14;
 const DEEP = 4;
 const AUDIENCE = 7; // metres from the middle of a duel
 
@@ -152,6 +153,11 @@ function search(c) {
   return to ? [...to, m.leg ? 'he must be behind something' : first] : [q.x, q.y, 'looking about once more'];
 }
 
+/** Far off and in another room his part does not matter yet: straight to where he is, or two ways round of the same length would hold him. */
+function onHisWay({ g, q, m }) {
+  if (m.sees || dist(m.ax - q.x, m.ay - q.y) < REMOTE || g.level.roomAt(m.ax, m.ay) === q.room) return null;
+  return [m.ax, m.ay, 'a long way to him still'];
+}
 /** Out of the way of the two who matter, as far as the room allows. */
 function aside({ g, q }) {
   const w = g.hunt.warden;
@@ -199,7 +205,12 @@ const GOALS = [
     stance: 'threat',
     haste: 1.6,
   },
-  { id: 'part', score: ({ hunting }) => (hunting ? 50 : 0), place: (c) => (PLACES[c.m.role] || PLACES.press)(c), stance: 'stalk' },
+  {
+    id: 'part',
+    score: ({ hunting }) => (hunting ? 50 : 0),
+    place: (c) => onHisWay(c) || (PLACES[c.m.role] || PLACES.press)(c),
+    stance: 'stalk',
+  },
   { id: 'search', score: ({ m }) => (m.mood === 'curious' ? 30 : 0), place: search, stance: 'search' },
   { id: 'post', score: () => 10, place: post, stance: 'stand' },
 ];

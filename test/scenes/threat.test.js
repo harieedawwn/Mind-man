@@ -81,7 +81,7 @@ scene('Step 4: a pair comes out of another room; one strikes at a time, and the 
   settle(carry(vault(s), 700)).tick();
   const room = s.g.level.rooms.findIndex((r) => r.depth === 1 && !r.strong);
   const [x, y] = s.g.level.rooms[room].entry;
-  s.hero(x, y).run(7);
+  s.hero(x, y).run(12);
   const pair = s.g.guards.filter((q) => q.outsider);
   s.expect((o) => o.g.threat === 4 && pair.length === 2 && pair[0].mate === pair[1].id);
   s.expect((o) => o.events.every((e) => e.k !== 'warden'));
