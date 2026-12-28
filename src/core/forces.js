@@ -70,6 +70,8 @@ function slide(g, b, dt) {
   for (const q of g.guards) if (movable(q) && !isRooted(q)) settle(g, q);
 }
 
+const WAITS = 0.05;
+const PATIENT = 1.5; // seconds a blow that was stopped waits for its turn
 /** Holds a guard outside of time. */
 export function freeze(g, q, seconds) {
   if (q.still > 0) return; // not twice in a row, or he would never come back
@@ -83,8 +85,13 @@ export function isHeld(g, q, dt) {
   if (q.still > 0) return true;
   // a blow that comes back into time still keeps its distance from the others
   if (q.st === 'commit' && guardOf(q).spaced && !takeSlot(g, q.time)) {
-    q.still = 0.05;
-    return true;
+    q.mind.queued += WAITS;
+    if (q.mind.queued < PATIENT) {
+      q.still = WAITS;
+      return true;
+    }
+    Object.assign(q, { st: 'idle', p: 0, time: 0 }); // the others always came first: he lets it be, as in brain.js
+    Object.assign(q.mind, { ready: 1, plan: 0 });
   }
   q.still = 0;
   tell(g, 'thaw', q.x, q.y);

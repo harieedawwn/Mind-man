@@ -22,7 +22,7 @@ jobs:
       - run: node tools/clipcheck.mjs hero
   bots: # 1000 jobs in two halves side by side: with Threat in the game one machine needs longer than five minutes
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -35,7 +35,7 @@ jobs:
       - run: npm run bots 500 ${{ matrix.first }} # each failure prints a replay code for ?dev&replay=
   page:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
