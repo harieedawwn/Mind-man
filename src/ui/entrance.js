@@ -15,7 +15,9 @@ export function makeEntrance(storage, hurry) {
   const skip = () => mayskip && g?.scene && g.state === 'play' && $('pause').hidden && $('settings').hidden && hurry(1);
   addEventListener('pointerdown', skip);
   addEventListener('keydown', (e) => !e.repeat && skip());
+  let on = false;
   return function events(list, now) {
+    if (on !== !!now.scene) document.body.classList.toggle('scene', (on = !!now.scene)); // no buttons: nothing works now
     if (!list.some((e) => e.k === 'warden')) return;
     g = now;
     mayskip = known;

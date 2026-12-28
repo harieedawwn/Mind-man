@@ -732,3 +732,13 @@ input[type='range']::-moz-range-thumb {
 [data-calm='true'] * {
   animation: none !important;
 }
+
+/* The Warden steps in: nothing on the screen but him and the hero, and the way to pause */
+#tools,
+#minimap {
+  transition: opacity 0.25s;
+}
+.scene #tools,
+.scene #minimap {
+  opacity: 0;
+}

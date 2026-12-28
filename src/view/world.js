@@ -19,9 +19,10 @@ const shared = {
   uOwn: { value: new T.Vector4() },
   uPool: { value: new T.Vector4() },
   uGloom: { value: 0 },
+  uStage: { value: 0 },
 };
 /** Adds to a building material: the reveal of each part, in a blackout the light he carries (uOwn = x, z, reach, darkness), the cold of
- *  a place that woke (uGloom), and the pool of light of the Warden's entrance (uPool, like uOwn). */
+ *  a place that woke (uGloom), and the pool of light of the Warden's entrance (uPool = where the Warden and the hero stand, uStage = how much of it). */
 function lit(kind) {
   const m = building(kind);
   const inner = m.onBeforeCompile;
@@ -40,16 +41,16 @@ function lit(kind) {
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform vec4 uOwn, uPool; uniform float uGloom; varying float vBare; varying float vSeen; varying vec2 vAt;',
+        '#include <common>\nuniform vec4 uOwn, uPool; uniform float uGloom, uStage; varying float vBare; varying float vSeen; varying vec2 vAt;',
       )
       .replace('#include <map_fragment>', 'if (vBare > .5) diffuseColor.rgb = vec3(1.);\nelse {\n#include <map_fragment>\n}')
       .replace(
         '#include <opaque_fragment>',
         `#include <opaque_fragment>
         float own = floor(clamp(1. - length(vAt - uOwn.xy) / uOwn.z, 0., 1.) * 4. + .6) / 4.;
-        float pool = floor(clamp(1.2 - length(vAt - uPool.xy) / uPool.z, 0., 1.) * 4. + .6) / 4.;
+        float pool = floor(clamp(1.45 - min(length(vAt - uPool.xy) / 3.7, length(vAt - uPool.zw) / 3.), 0., 1.) * 3. + .5) / 3.;
         if (vBake < -.5) gl_FragColor.rgb = vColor.rgb; // PLAIN: a wall top or a line, no light on it
-        else gl_FragColor.rgb *= vSeen * mix(vec3(1.), mix(vec3(.05, .07, .11), vec3(1.35, 1.02, .7), own), uOwn.w) * mix(vec3(1.), vec3(.6, .66, .86), uGloom) * mix(vec3(1.), mix(vec3(.1, .125, .19), vec3(1.2, 1.12, 1.), pool), uPool.w);`,
+        else gl_FragColor.rgb *= vSeen * mix(vec3(1.), mix(vec3(.05, .07, .11), vec3(1.35, 1.02, .7), own), uOwn.w) * mix(vec3(1.), vec3(.6, .66, .86), uGloom) * mix(vec3(1.), mix(vec3(.3, .34, .46), vec3(1.2, 1.12, 1.), pool), uStage);`,
       );
   };
   return m;
@@ -170,7 +171,8 @@ export function buildWorld(level, lightAt) {
         shared.uSeen.value[i] = part.seen;
       });
       shared.uOwn.value.set(S.p.x, S.p.y, OWN, Math.max(dark, mood.night));
-      shared.uPool.value.set(mood.x, mood.y, mood.reach, mood.k);
+      shared.uPool.value.set(mood.x, mood.y, mood.hx, mood.hy);
+      shared.uStage.value = mood.k;
       shared.uGloom.value = mood.gloom;
       S.columns.forEach((c, i) => c.hp > 0 === columns[i].down && press(columns[i], c.hp <= 0));
       for (const tick of clocks) tick(clock, mood);

@@ -53,9 +53,9 @@ export function makeCamera() {
   }
   /** Just wide enough for the two of them, and never as wide as play when they stand close: his moment comes nearer. */
   function both({ scene, p }) {
-    const wide = Math.abs(scene.x - p.x) / 2 / cam.aspect + 2;
+    const wide = Math.abs(scene.x - p.x) / 2 / cam.aspect + 3 / cam.aspect + 1;
     const high = Math.abs(scene.y - p.y) / 2 + 2.4;
-    return clamp(Math.max(wide, high) / half, 0.6, 1.1);
+    return clamp(Math.max(wide, high) / half, 0.85, 1.15);
   }
   return {
     cam,

@@ -9,6 +9,7 @@ import { exitsOf, isShut, withinReach } from './nav.js';
 const LOST = 1.2; // seconds without seeing him before a guard walks to the last place
 const HOLD = 5; // a guard with another part than "press" keeps to it this long without seeing him
 const THERE = 1.4;
+const DEEP = 4;
 const AUDIENCE = 7; // metres from the middle of a duel
 
 /** The nearest free place on the line from (x, y) back to (bx, by). */
@@ -157,7 +158,8 @@ function aside({ g, q }) {
   const [mx, my] = [(w.x + g.p.x) / 2, (w.y + g.p.y) / 2];
   const a = atan2(q.y - my, q.x - mx);
   const d = Math.max(AUDIENCE, dist(q.x - mx, q.y - my));
-  return [...fit(g, q, mx + cos(a) * d, my + sin(a) * d, q.x, q.y), 'this one is not mine'];
+  const up = clamp(sin(a) * d, -DEEP, DEEP); // still in the picture, which is wider than high
+  return [...fit(g, q, mx + cos(a) * d, my + up, q.x, q.y), 'this one is not mine'];
 }
 
 const GOALS = [

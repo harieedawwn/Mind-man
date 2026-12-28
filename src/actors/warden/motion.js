@@ -5,7 +5,8 @@ import { easeIn, easeOut, lerp } from '../ease.js';
 import { guardPose } from '../guard.js';
 const THROW = 'two-handed-overhead-slam';
 const SWEEP = 'two-handed-horizontal-swing';
-const LOW = [-0.35, -0.55, 0.75]; // the blade hangs beside him, its point near the floor
+const LOW = [-0.35, -0.55, 0.75]; // the blade hangs before him, its point near the floor
+const BEHIND = [-0.3, -0.45, -0.85]; // it trails: he is not here to use it
 
 const poses = {
   // he has what he wanted: both arms round it, the head down over it
@@ -49,9 +50,9 @@ const poses = {
 const beats = {
   // give it back: the arm goes out slowly, the palm opens, he waits
   want: [
-    [0.3, { hz: 2.6, y: -0.02, lean: -0.08, twist: -0.25, l: [0.3, 1.1, 0.1], r: [-0.4, 0.9, 0.05], blade: LOW }],
-    [1.1, { hz: 3, y: -0.05, lean: 0.2, twist: 0.35, nod: 0.05, tip: 0.14, l: [0.16, 1.34, 0.62], r: [-0.42, 0.88, -0.05], blade: LOW }],
-  ],
+    [0.22, { hz: 4, y: -0.02, lean: -0.08, twist: -0.3, l: [0.34, 1.1, 0.05], r: [-0.42, 0.9, -0.05], blade: BEHIND }],
+    [9, { hz: 5, y: -0.05, lean: 0.3, twist: 0.4, nod: 0.05, tip: 0.14, stagger: 0.2, l: [0.34, 1.45, 0.8], r: [-0.44, 0.88, -0.15], blade: BEHIND }],
+  ], // prettier-ignore
   // well done: hilt to the chest, blade upright before his face, the head goes down and comes up
   salute: [
     [0.25, { hz: 7, y: 0.02, lean: -0.1, wide: -0.04, r: [-0.04, 1.36, 0.32], l: [0.22, 0.9, -0.05], blade: [0, 1, 0.05] }],

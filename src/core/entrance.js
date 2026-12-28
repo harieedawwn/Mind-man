@@ -70,7 +70,7 @@ function begin(g, way) {
   const far = dist(p.x - way.in[0], p.y - way.in[1]);
   const a = atan2(p.y - way.in[1], p.x - way.in[0]);
   let to = way.in;
-  for (let on = clamp(far - FACE, 0, 2.5); on > 0; on -= 0.5) {
+  for (let on = clamp(far - FACE, 0, 1.5); on > 0; on -= 0.5) {
     const at = [way.in[0] + cos(a) * on, way.in[1] + sin(a) * on];
     if (blockedBy(g, ...at, q.r) || !sight(g, ...way.in, ...at, true)) continue;
     to = at;
@@ -136,7 +136,7 @@ function end(g, s, q) {
   q.v = 0;
   q.ang = atan2(g.p.y - q.y, g.p.x - q.x);
   believe(q.mind, g.p.x, g.p.y);
-  Object.assign(q.mind, { ready: TUNE.wardenWaits, plan: 0, unseen: 0, beat: '', beatT: 0, look: q.ang });
+  Object.assign(q.mind, { ready: TUNE.wardenWaits, plan: 0, unseen: 0, beatT: q.mind.beat ? 0.5 : 0, look: q.ang });
   g.p.inv = Math.max(g.p.inv, TUNE.safeAfterJump);
 }
 

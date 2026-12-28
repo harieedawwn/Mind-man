@@ -28,7 +28,7 @@ function take(g, c) {
   g.carried.push({ kind: c.kind, v: c.v, seed: c.seed });
   weigh(g, c.v);
   if (!c.loose) addFocus(g, TUNE.chest);
-  emit(g, c.prize ? 'prize' : 'loot', c.x, c.y, { v: c.v });
+  emit(g, c.prize ? 'prize' : 'loot', c.x, c.y, { v: c.v, kind: c.kind });
   if (!c.prize) return;
   g.prize = true;
   if (g.level.prizeRoom >= 0) checkDoor(g, g.level.prizeRoom);
