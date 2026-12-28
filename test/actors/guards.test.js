@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import * as T from 'three';
 import { Actor } from '../../src/actors/actor.js';
 import { ACTORS } from '../../src/actors/index.js';
+import { GUARDS } from '../../src/rules.js';
 const paint = { body: () => new T.MeshBasicMaterial(), line: new T.MeshBasicMaterial() };
 const calm = {
   st: 'idle',
@@ -29,10 +30,16 @@ const play = (a, state, seconds) => {
 const turns = (a) => a.sk.bones.flatMap((b) => [...b.quaternion.toArray(), ...b.position.toArray()]);
 
 for (const def of Object.values(ACTORS).filter((d) => !d.takes)) {
-  test(`${def.id}: every mood is another posture`, () => {
-    const seen = ['calm', 'curious', 'hunting', 'furious', 'shaken'].map((mood) => turns(play(new Actor(def, paint), { mood }, 1)));
-    for (const list of seen) assert.ok(list.every(Number.isFinite));
-    for (let i = 0; i < 5; i++) for (let j = 0; j < i; j++) assert.ok(Math.max(...seen[i].map((v, k) => Math.abs(v - seen[j][k]))) > 0.2);
+  test(`${def.id}: every mood he can be in is another posture, wherever his breath is`, () => {
+    const { tricked, friend, hurt } = GUARDS[def.id].temper;
+    const moods = [...new Set(['calm', 'curious', 'hunting', tricked, friend, hurt].filter(Boolean))];
+    for (const loop of [0, 0.6, 1.2, 1.8, 2.4]) {
+      const seen = moods.map((mood) => turns(play(Object.assign(new Actor(def, paint), { loop }), { mood }, 1)));
+      for (const list of seen) assert.ok(list.every(Number.isFinite));
+      for (let i = 0; i < seen.length; i++)
+        for (let j = 0; j < i; j++)
+          assert.ok(Math.max(...seen[i].map((v, k) => Math.abs(v - seen[j][k]))) > 0.2, `${moods[i]} and ${moods[j]}`);
+    }
   });
   test(`${def.id}: the head turns before the chest`, () => {
     const a = play(new Actor(def, paint), {}, 1);
