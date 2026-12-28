@@ -1,6 +1,7 @@
 // The cue table: what every event of the rules sounds like, or why it is silent on purpose. Data only; mixer.js decides, graph.js plays.
 // An event looks for the narrowest name first: "mood.furious.ram", "mood.furious", "strike.ram", then "strike". A second wound is "break.2".
 // sound: name in sounds.json (built by lab/sound/make.py). Repeats walk through its takes; pitch is never random.
+// rate: only where a row climbs on purpose.
 // gap: seconds before the same cue may sound again.
 // rank: who wins when too much is loud. duck: how far everything that is not danger steps back, for how long.
 import { GUARDS } from '../core/registry.js';
@@ -75,6 +76,26 @@ const GUARD_CUES = {
   commit: { sound: 'commit', rank: 8, stops: ['windup'], duck: [0.5, 0.5] },
   strike: { sound: 'strike', rank: 8, stops: ['windup', 'commit'], duck: [0.6, 0.35] },
 };
+/** At home (view/home, ui/home), all close by. Kinds of chest: crate, strongbox, reliquary. tell and lid: the better the thing, the longer. */
+const near = (sound, rank, more) => ({ sound, rank, near: true, ...more });
+const byChest = (k, sound, rank, more) =>
+  Object.fromEntries(['crate', 'strongbox', 'reliquary'].map((kind, i) => [`home.${k}.${kind}`, near(`${sound}${i + 1}`, rank, more)]));
+const steps = (k, sound, rank, count) =>
+  Object.fromEntries(Array.from({ length: count }, (_, i) => [`home.${k}.${i}`, near(sound, rank, { rate: 2 ** (COUNT[i] / 12) })]));
+const COUNT = [0, 2, 5, 7, 9, 12, 14, 17, 19]; // the same key as CLIMB: coin counted by ear, three things that rise
+const HOME_CUES = {
+  ...byChest('set', 'set', 5),
+  ...byChest('lock', 'lock', 5),
+  ...byChest('lid', 'lid', 6),
+  ...Object.fromEntries([0, 1, 2, 3].map((n) => [`home.tell.${n}`, near(`tell${n}`, 5)])),
+  ...steps('rise', 'rise', 3, 4),
+  ...steps('coin', 'coin', 3, 9),
+  'home.keep': near('keep', 5),
+  'home.buy': near('buy', 5),
+  'home.wear': near('wear', 4),
+  'home.merge': near('merge', 6),
+  'home.no': near('press', 3, { rate: 0.6 }),
+};
 /** The Shade strikes where the hero is, not where it sank: its crack is heard under his feet. */
 const OWN = { 'commit.shade': { near: true } };
 export const UI_CUES = {
@@ -88,7 +109,7 @@ let table = null;
 export function cues() {
   if (table) return table;
   table = {};
-  for (const [id, c] of Object.entries(EVENT_CUES)) table[id] = { id, ...c };
+  for (const [id, c] of Object.entries({ ...EVENT_CUES, ...HOME_CUES })) table[id] = { id, ...c };
   for (const [k, c] of Object.entries(GUARD_CUES))
     for (const type of Object.keys(GUARDS))
       table[`${k}.${type}`] = { id: `${k}.${type}`, ...c, sound: `${c.sound}.${type}`, ...OWN[`${k}.${type}`] };

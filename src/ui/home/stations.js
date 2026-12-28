@@ -23,6 +23,19 @@ export function wares(app, station) {
       return told(o.item ? face(o.item) : stepFace(o.id), { name, line: e.line }, pay);
     });
 }
+/** What he has already bought here: small, it says what it does when it is pressed. */
+export const bought = (app, station) => {
+  const mine = app.owned.home.filter((id) => STEP[id].station === station);
+  if (!wares(app, station).length) return element('div', { className: 'wish' }, ...mine.map((id) => told(stepFace(id), STEP[id])));
+  return (
+    mine.length > 0 &&
+    element(
+      'div',
+      { className: 'line bought' },
+      ...mine.map((id) => disc(stepFace(id), STEP[id].name, () => (app.tell(STEP[id]), app.with({})))),
+    )
+  );
+};
 const ASKS = [
   ['blackout', 'dark-job'],
   ['patrol', 'night-shift'],
@@ -117,7 +130,7 @@ function shelf(app) {
 function ledger(app) {
   const { owned } = app;
   const lost = owned.lost?.map((c) => element('span', { className: 'disc', innerHTML: picture(c.kind), ariaLabel: CHEST[c.kind] }));
-  return [lost && element('div', { className: 'wish' }, told(stepFace('rescue-job'), STEP['rescue-job']), row(lost))];
+  return [lost && element('div', { className: 'wish' }, told(stepFace('rescue-job'), STEP['rescue-job']), row(lost)), app.said()];
 }
 const KIND = { goods: ['Goods', 'silver-comb'], gear: ['Gear', 'drape'], change: ['Changes', null], relic: ['Relics', 'glass-key'] };
 function bench(app) {
@@ -131,6 +144,7 @@ function bench(app) {
   return [
     has(owned, 'standing-order') &&
       element('div', { className: 'wish' }, told(stepFace('standing-order'), STEP['standing-order']), row(kinds)),
+    app.said(),
   ];
 }
 

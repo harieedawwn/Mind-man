@@ -7,7 +7,7 @@ import { seeded } from '../curves.js';
 import { stonePaint } from './paint.js';
 import { ball, box, shine, tube } from './pile.js';
 
-export const ROOM = { left: -6, right: 6, back: -3, front: 2.7, high: 3.3 };
+export const ROOM = { left: -6, right: 6, back: -3, front: 3.5, high: 3.3 };
 const HOLE = { x: 4.75, w: 1.5, h: 2.15 }; // broken through the vault's wall: his way in and out
 export const WOOD = { light: '#a8774a', mid: '#80552f', dark: '#5a3a20' };
 export const STONE = '#8d857f';
@@ -16,7 +16,7 @@ export const STONE = '#8d857f';
  *  the station is for a finger. Numbers: [x, y, z]. */
 export const SPOTS = {
   room: { look: [0, 1.0, -0.4], half: 3.05, pitch: 0.55 },
-  opening: { look: [0.05, 1.42, 0.2], half: 1.36, pitch: 0.36, stand: [-1.0, -0.62, 0.95] },
+  opening: { look: [0.05, 1.42, 0.2], half: 1.36, pitch: 0.36, stand: [-1.28, -0.62, 0.8] },
   bench: { look: [0, 0.9, 0.2], half: 1.5, pitch: 0.5, stand: [-1.0, -0.62, 1.1], size: [2.9, 1.5] },
   tools: { look: [-2.35, 1.35, -2.9], half: 1.55, pitch: 0.36, stand: [-2.9, -1.75, -1.2], size: [2, 2.1] },
   shelf: { look: [0.35, 1.55, -2.9], half: 1.5, pitch: 0.34, stand: [-0.3, -1.75, -1.1], size: [2.3, 1.9] },
@@ -63,7 +63,7 @@ export function shell() {
   const sides = mergeGeometries([wall(left, a, 0, high), wall(b, right, 0, high), wall(a, b, HOLE.h, high)]);
   const stone = new T.Mesh(sides, stonePaint(masonry('wall', CEL.masonry), '#857c7c'));
   floor.receiveShadow = stone.receiveShadow = true;
-  const beyond = new T.Mesh(new T.PlaneGeometry(HOLE.w + 0.3, HOLE.h + 0.3), new T.MeshBasicMaterial({ color: '#e9b768' }));
+  const beyond = new T.Mesh(new T.PlaneGeometry(HOLE.w + 0.3, HOLE.h + 0.3), new T.MeshBasicMaterial({ color: '#a37c4c' }));
   beyond.position.set(HOLE.x, HOLE.h / 2, back - 0.25);
   const g = new T.Group();
   g.add(floor, stone, beyond);

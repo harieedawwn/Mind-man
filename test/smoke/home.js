@@ -98,6 +98,31 @@ export async function homeRound(browser, shape) {
   });
   assert.ok(drawn.calls < BUDGET.calls && drawn.triangles < BUDGET.triangles, JSON.stringify(drawn));
 
+  // four things from a wide tray, opened by a finger that stays down
+  await page.evaluate(
+    (c) => {
+      const { store, home } = window.__mm.evening;
+      store.put({ ...store.owned, home: [...store.owned.home, 'wide-tray', 'second-look', 'two-hands'], chests: [c, { ...c, seed: 9 }] });
+      home.visit('bench');
+    },
+    chest('reliquary', 8, 500),
+  );
+  await page.mouse.move(300, 90);
+  await page.mouse.down();
+  await page.evaluate(() => [...Array(36)].forEach(() => window.__mm.frame(1 / 20)));
+  assert.equal((await mode(page))[2], 'choose', 'held: open in under two seconds');
+  await page.mouse.up();
+  assert.equal((await page.$$('.find')).length, 4);
+  assert.deepEqual(await layoutProblems(page), []);
+  const kept = await owned(page);
+  await press(page, '[aria-label="Keep two"]');
+  await press(page, '[data-item="0"]');
+  assert.deepEqual(await owned(page), kept, 'one of two: nothing is decided yet');
+  await press(page, '[data-item="2"]');
+  assert.equal((await owned(page)).bench, null);
+  await openOne(page, 3);
+  await until(page, 4, 'back in the room again', () => !window.__mm.evening.home.at);
+
   // same again: one tap
   const { tools } = (await owned(page)).worn;
   await press(page, '#leave');

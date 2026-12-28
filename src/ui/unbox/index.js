@@ -34,10 +34,13 @@ export function makeUnbox({ store, table, say, el, paid, done }) {
     }
     table.lay(chests);
     mode = 'wait';
+    const { x, y } = table.middle();
+    el.append(element('i', { className: 'tap', style: `left:${x}px;top:${y}px` }));
   }
   function begin(again) {
     if (!again) store.do(growth.open, store.owned.chests[0]);
     const { items } = store.owned.bench;
+    el.replaceChildren();
     mode = 'open';
     table.open(items, best(items), again);
   }
@@ -70,7 +73,7 @@ export function makeUnbox({ store, table, say, el, paid, done }) {
       b.append(
         element('b', { textContent: name }),
         element('span', { textContent: e.line }),
-        element('em', { innerHTML: `${picture('coin')}${it.price}` }),
+        element('em', { innerHTML: `+${it.price}${picture('coin')}` }),
       );
       if (it.type === 'gear') b.append(element('i', { className: 'pips', innerHTML: '<u></u>'.repeat(it.grade) }));
       b.setAttribute('aria-label', `Keep ${name}`);

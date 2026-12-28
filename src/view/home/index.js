@@ -18,14 +18,18 @@ const STATION = Object.fromEntries(HIDEOUT.map((s) => [s.id, s.station]));
 const FLAME = '#ffa64c';
 const LANDS = 0.45; // seconds until a new piece stands
 const MOVE = 5.5; // how quickly the camera follows
+const SKY = 1.25;
+const GRATE = 0.75;
+const HUSH = 0.62; // how much of the room's light steps back while a chest is opened
 const SHEET = 0.42; // part of the screen the sheet of a station covers, on the right
 
 export function makeDen(gl) {
   const scene = new T.Scene();
   scene.background = new T.Color(CEL.bg);
-  scene.add(new T.HemisphereLight('#8a86ad', '#3b3840', 1.25));
+  const sky = new T.HemisphereLight('#8a86ad', '#3b3840', SKY);
+  scene.add(sky);
   const casting = makeCasting(scene);
-  const sun = new T.DirectionalLight('#cfd6ff', 0.75); // what comes through a grate high up on the left
+  const sun = new T.DirectionalLight('#cfd6ff', GRATE); // what comes through a grate high up on the left
   sun.position.set(-7, 14, 8);
   sun.castShadow = true;
   sun.shadow.bias = -0.002;
@@ -44,6 +48,7 @@ export function makeDen(gl) {
   let fresh = null; // { g, t }: the piece that was just bought
   let shown = '';
   let clock = 0;
+  let hush = 0; // 0 to 1: the room holds its breath
   let size = [1, 1];
   let at = 'room';
   let lit = [];
@@ -94,6 +99,8 @@ export function makeDen(gl) {
           again,
         ),
       give: (picks) => table.give(picks),
+      /** Where the chest he opens next stands on the screen. */
+      middle: () => project(BENCH.x, BENCH.top + 0.3, BENCH.z + 0.3, SPOTS.opening),
       spots: () => table.spots((x, y, z) => project(x, y, z, SPOTS.opening)),
     },
     /** Has he arrived, and are the chests down? */
@@ -142,7 +149,7 @@ export function makeDen(gl) {
       aim(1, true);
       if (brought) {
         thief.go(SPOTS.door.stand, true);
-        thief.go(SPOTS.bench.stand);
+        thief.go(SPOTS.bench.stand, false, [4.3, -1.3]); // past the map table
         den.waiting = owned.chests;
         thief.carry(owned.chests.slice(-brought).reduce((n, c) => n + 60 + c.v, 120));
       } else {
@@ -161,11 +168,11 @@ export function makeDen(gl) {
       if (den.waiting && id) putDown(true);
       if (stand) thief.go(stand);
     },
-    /** Where a finger finds this station: middle and size on the screen. */
+    /** Where a finger finds this station in the room: middle and size on the screen. */
     spot(id) {
       const { look, size: [w, h] } = SPOTS[id]; // prettier-ignore
-      const [a, b] = [project(look[0] - w / 2, look[1], look[2]), project(look[0] + w / 2, look[1], look[2])];
-      const up = project(look[0], look[1] + h / 2, look[2]);
+      const [a, b] = [-w / 2, w / 2].map((by) => project(look[0] + by, look[1], look[2], SPOTS.room));
+      const up = project(look[0], look[1] + h / 2, look[2], SPOTS.room);
       return { x: (a.x + b.x) / 2, y: a.y, w: b.x - a.x, h: (a.y - up.y) * 2 };
     },
     /** dt: time of the table, hurried or not. real: time of everything else. Returns the cues that are due. */
@@ -173,6 +180,8 @@ export function makeDen(gl) {
       clock += real;
       if (den.waiting && thief.still) putDown();
       aim(1 - Math.exp(-real * MOVE));
+      const opening = at === 'opening' && table.state !== 'shut' && table.state !== 'empty';
+      hush += ((opening ? 1 : 0) - hush) * (1 - Math.exp(-dt * 4));
       lights();
       const mood = table.frame(dt, thief.hand());
       thief.frame(real, mood);
@@ -207,9 +216,13 @@ export function makeDen(gl) {
     table.lay(list, quick ? null : [thief.p.x, 0.9, thief.p.y]);
   }
   function lights() {
-    const flicker = (i) => 1 + 0.05 * Math.sin(clock * 9 + i * 2) + 0.04 * Math.sin(clock * 23 + i);
+    const left = 1 - HUSH * hush;
+    if (extra) extra.visible = hush < 0.5; // the medals on the wall would be taken for things that rose
+    sky.intensity = SKY * left;
+    sun.intensity = GRATE * left;
+    const flicker = (i) => left * (1 + 0.05 * Math.sin(clock * 9 + i * 2) + 0.04 * Math.sin(clock * 23 + i));
     setLamp(0, -1.2, BENCH.top + 0.75, BENCH.z + 0.55, 5.2, FLAME, 1.5 * flicker(0));
-    setLamp(1, 4.6, 1.2, ROOM.back + 0.5, 4.2, '#ffc985', 0.95);
+    setLamp(1, 4.6, 1.2, ROOM.back + 0.5, 4.2, '#ffc985', 0.95 * left);
     for (let i = 2; i < LAMPS - 1; i++) {
       const lamp = lit[i - 2] && LIGHTS[lit[i - 2]][1];
       if (lamp) setLamp(i, ...lamp, FLAME, 1.25 * flicker(i));

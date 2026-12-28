@@ -5,7 +5,7 @@ import * as growth from '../../growth/index.js';
 import { element } from '../dom.js';
 import { ICONS, svg } from '../icons.js';
 import { disc, face, makePurse, picture, row, stepFace } from './bits.js';
-import { STATIONS, wares } from './stations.js';
+import { STATIONS, bought, wares } from './stations.js';
 import { makeUnbox } from '../unbox/index.js';
 const WAIT = 0.9; // seconds after he has put the chests down
 
@@ -82,8 +82,8 @@ export function makeHome({ store, den, say, go, choice }) {
   };
 
   const canPay = () => growth.offers(store.owned).filter((o) => !o.item && o.price <= store.owned.coin);
-  /** The step that waits as a drawing in the room: the dearest he can pay, else the next one. */
-  const ghost = () => canPay().at(-1)?.id || growth.goal(store.owned)?.id || null;
+  /** The step that waits as a drawing in the room: the cheapest he can pay, else the next one. */
+  const ghost = () => canPay()[0]?.id || growth.goal(store.owned)?.id || null;
 
   function spotButtons() {
     spots.replaceChildren(
@@ -111,15 +111,17 @@ export function makeHome({ store, den, say, go, choice }) {
       ? 'bench'
       : growth.merges(owned).length
         ? 'merge'
-        : paid.at(-1) && growth.offers(owned).find((o) => o.id === paid.at(-1).id).station;
+        : paid[0] && growth.offers(owned).find((o) => o.id === paid[0].id).station;
     for (const b of spots.children) {
       const { station } = b.dataset;
       b.classList.toggle('now', station === now);
       const n = station === 'bench' ? chests : 0;
-      b.innerHTML = n ? `<em>${n}</em>` : paid.some((o) => o.station === station) ? `<em class="pay">${picture('coin')}</em>` : '';
+      const pays = !chests && paid[0] && station === now && now !== 'merge' ? paid[0].price : 0;
+      b.innerHTML = n ? `<em>${n}</em>` : pays ? `<em class="pay">${picture('coin')}${pays}</em>` : '';
     }
     leave.classList.toggle('now', !now);
-    const to = paid.at(-1) || growth.goal(owned);
+    leave.classList.toggle('later', chests > 0);
+    const to = paid[0] || growth.goal(owned);
     next.hidden = !to || !!at;
     if (!to) return;
     next.innerHTML = stepFace(to.id);
@@ -154,7 +156,12 @@ export function makeHome({ store, den, say, go, choice }) {
     if (at && !busy) {
       const [name, content] = STATIONS[at];
       const top = sheet.scrollTop;
-      sheet.replaceChildren(element('h2', { textContent: name }), ...content(app).filter(Boolean), ...wares(app, at));
+      sheet.replaceChildren(
+        element('h2', { textContent: name }),
+        ...content(app).filter(Boolean),
+        ...wares(app, at),
+        bought(app, at) || '',
+      );
       sheet.scrollTop = top;
     }
     drawKit();

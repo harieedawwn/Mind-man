@@ -10,10 +10,10 @@ import { BENCH } from './room.js';
 
 /** By how good the best thing is, 0 to 3. The colour is the last thing that tells: first it is how long the light grows. */
 const RANK = [
-  { colour: '#ff9d4a', power: 1.1, tell: 0.35, rays: 0.35 },
+  { colour: '#c9924e', power: 0.75, tell: 0.35, rays: 0.28 },
   { colour: '#ffc22e', power: 1.7, tell: 0.9, rays: 0.62 },
   { colour: '#b78cff', power: 2.3, tell: 1.55, rays: 0.85 },
-  { colour: '#c8fff4', power: 3.0, tell: 2.3, rays: 1.1 },
+  { colour: '#fff3c4', power: 3.0, tell: 2.3, rays: 1.1 },
 ];
 const LOCK = { crate: 1.0, strongbox: 1.35, reliquary: 1.25 };
 const LID = { crate: 0.55, strongbox: 0.8, reliquary: 0.75 };
@@ -21,6 +21,7 @@ const RISE = 0.55;
 const GAP = 0.13; // seconds between two things that rise
 const HIGH = 1.32; // metres above the bench where they float
 const APART = 1.5;
+const SIZE = 0.84;
 /** Where the chests wait: the first in the middle, the others to the right, then on the floor. [x, y, z, turn] */
 const PLACES = [[0, BENCH.top, BENCH.z, 0], [1.02, BENCH.top, BENCH.z - 0.1, -0.35], [2.05, 0, 0.5, -0.5], [2.15, 0, -0.45, 0.4], [-2.05, 0, 0.35, 0.4], [-2.2, 0, -0.55, -0.2]]; // prettier-ignore
 const COINS = 14;
@@ -29,8 +30,10 @@ const RAYS = 9;
 function makeRays() {
   const g = new T.Group();
   const paint = rayPaint();
+  paint.vertexColors = true;
   const blade = new T.BufferGeometry();
-  blade.setAttribute('position', new T.Float32BufferAttribute([-0.03, 0, 0, 0.03, 0, 0, 0.17, 1, 0, -0.17, 1, 0], 3));
+  blade.setAttribute('position', new T.Float32BufferAttribute([-0.03, 0, 0, 0.03, 0, 0, 0.13, 1, 0, -0.13, 1, 0], 3));
+  blade.setAttribute('color', new T.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], 3)); // it ends in nothing
   blade.setIndex([0, 1, 2, 0, 2, 3]);
   const blades = Array.from({ length: RAYS }, (_, i) => {
     const o = new T.Mesh(blade, paint);
@@ -210,18 +213,18 @@ export function makeTable(scene, { say, took }) {
     const gone = gift ? 1 - clamp(gift.t / 0.5, 0, 1) : 1;
     const pulse = 1 + Math.sin(clock * 5) * 0.05;
     const [w, d, y] = c.slit;
-    const power = R.power * (0.35 * grow + 0.65 * open) * fade * gone * pulse;
+    const power = R.power * 1.25 * (0.5 * grow + 0.5 * open) * fade * gone * pulse;
     setLamp(LAMPS - 1, BENCH.x, BENCH.top + c.high + 0.35, BENCH.z + 0.15, 2.4 + rank * 0.8, R.colour, power);
     rays.g.visible = rays.slit.visible = t > lock && gone > 0;
     rays.slit.position.set(BENCH.x, BENCH.top + y + grow * 0.025, BENCH.z);
-    rays.slit.scale.set(w, 0.03 + grow * 0.035, d);
+    rays.slit.scale.set(w, 0.03 + grow * 0.05, d);
     rays.slit.material.color.set(R.colour);
     rays.slit.material.opacity = 0.95 * grow * gone;
     rays.g.position.set(BENCH.x, BENCH.top + y, BENCH.z - 0.05);
     rays.paint.color.set(R.colour);
-    rays.paint.opacity = (0.1 + 0.16 * open) * grow * fade * gone;
+    rays.paint.opacity = (0.3 + 0.2 * open) * grow * fade * gone;
     rays.blades.forEach((b, i) => {
-      const long = R.rays * (0.35 * grow + 1.5 * open) * (0.75 + 0.5 * scatter(i + 3) + 0.08 * Math.sin(clock * 1.7 + i * 2));
+      const long = R.rays * (0.75 * grow + 1.5 * open) * (0.75 + 0.5 * scatter(i + 3) + 0.08 * Math.sin(clock * 1.7 + i * 2));
       b.scale.set(0.7 + open * 0.9, long, 1);
       b.rotation.z = (i - (RAYS - 1) / 2) * (0.22 + open * 0.1) + Math.sin(clock * 0.4 + i) * 0.05;
     });
@@ -239,7 +242,7 @@ export function makeTable(scene, { say, took }) {
       const x = itemX(i, n) * ease(k);
       const y = BENCH.top + c.high * 0.5 + (HIGH - c.high * 0.5) * e + Math.sin(clock * 1.8 + i * 1.3) * 0.025;
       o.position.set(x, y, BENCH.z + 0.1);
-      o.scale.setScalar(0.72 * Math.min(1, 0.15 + e * 0.85));
+      o.scale.setScalar(SIZE * Math.min(1, 0.15 + e * 0.85));
       o.rotation.set(-0.14, (1 - k) * 5 + Math.sin(clock * 0.9 + i) * 0.3, 0);
       if (gift) leave(o, i, x, y, hand);
     });
@@ -258,13 +261,13 @@ export function makeTable(scene, { say, took }) {
       const e = k * k * (3 - 2 * k);
       if (k >= 1 && !gift.took) took((gift.took = true));
       o.position.set(x + (hand.x - x) * e, y + (hand.y - y) * e + Math.sin(k * Math.PI) * 0.35, BENCH.z + 0.1 + (hand.z - BENCH.z) * e);
-      o.scale.setScalar(0.72 * (gift.t < 0.12 ? 1.12 : 1 - 0.8 * e));
+      o.scale.setScalar(SIZE * (gift.t < 0.12 ? 1.12 : 1 - 0.8 * e));
       o.rotation.y += k * 7;
       o.visible = k < 1;
     } else {
       const k = clamp(gift.t / 0.3, 0, 1);
       o.position.y = y - k * k * (HIGH - 0.15);
-      o.scale.setScalar(0.72 * (1 - 0.6 * k));
+      o.scale.setScalar(SIZE * (1 - 0.6 * k));
       o.visible = k < 1;
     }
   }

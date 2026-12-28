@@ -108,7 +108,7 @@ export function makeMixer() {
     last[key] = t;
     if (cue.duck) orders.push({ do: 'duck', to: cue.duck[0], hold: cue.duck[1], at: t });
     const delay = cue.delay || 0;
-    if (cue.sound) start(orders, e, cue, cue.sound, t, { place, slow, delay });
+    if (cue.sound) start(orders, e, cue, cue.sound, t, { place, slow, rate: cue.rate, delay });
     const step = cue.climb && climb(cue.climb, t);
     if (step) start(orders, e, { ...cue, rank: 3 }, step.sound, t, { place, slow, rate: step.rate, delay: cue.sound ? 0.12 : 0 });
     return orders;

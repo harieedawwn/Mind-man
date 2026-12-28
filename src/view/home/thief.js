@@ -35,7 +35,7 @@ export function makeThief(scene) {
   let sees = 0; // seconds his eyes stay wide
   /** The two strongest lamps near him, as one direction. */
   function light() {
-    let [sum, dx, dz] = [0.12, 0, 0];
+    let [sum, dx, dz] = [0.34, 0, 0];
     lamps.uAt.value.forEach((at, i) => {
       const c = lamps.uGlow.value[i];
       const [x, z] = [at.x - p.x, at.z - p.y];
@@ -53,13 +53,13 @@ export function makeThief(scene) {
     get still() {
       return !way.length;
     },
-    /** stand: [x, z, angle]. at_once: he is there already. */
-    go([x, z, ang], at_once) {
+    /** stand: [x, z, angle]. at_once: he is there already. via: a point he passes first. */
+    go([x, z, ang], at_once, via) {
       face = ang;
       if (at_once) {
         Object.assign(p, { x, y: z, ang });
         way = [];
-      } else way = Math.hypot(x - p.x, z - p.y) < 0.05 ? [] : route([p.x, p.y], [x, z]);
+      } else way = Math.hypot(x - p.x, z - p.y) < 0.05 ? [] : via ? [via, ...route(via, [x, z])] : route([p.x, p.y], [x, z]);
     },
     took() {
       p.took = true;

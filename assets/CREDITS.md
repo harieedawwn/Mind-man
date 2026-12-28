@@ -34,3 +34,16 @@ Every recording is CC0 1.0 (licence read on each page, 27 Dec 2026), taken as th
 - "Fall debris (crash)" by xkeril, https://freesound.org/s/703248/, CC0 1.0
 - "Concrete Breaks Several Denoised" by loganzsound, https://freesound.org/s/843339/, CC0 1.0
 - "IR Stone staircase with fireplace chimney in the middle DJI-M3 - L= Bottom R=Top railing mid height" by Sadiquecat, https://freesound.org/s/873476/, CC0 1.0
+
+For home and the opening of chests, 28 Dec 2026:
+- "safe.wav" by cognito perceptu, https://freesound.org/s/17972/, CC0 1.0
+- "chiavistello.wav" by gzooropa, https://freesound.org/s/191095/, CC0 1.0
+- "coin drop into coins" by kinglseyzissou, https://freesound.org/s/435780/, CC0 1.0
+- "Coins Sliding Off Table - 1" by SpaceJoe, https://freesound.org/s/485770/, CC0 1.0
+- "cut rope.wav" by zepurple, https://freesound.org/s/540266/, CC0 1.0
+- "Creaking wood" by Patrick_Corra, https://freesound.org/s/557378/, CC0 1.0
+- "rope leathery creaking.wav" by vestibule-door, https://freesound.org/s/664929/, CC0 1.0
+- "Bank Vault Combination Lock Sound - V6" by Pixeliota, https://freesound.org/s/678254/, CC0 1.0
+- "Two falling coins - Short" by Wastefield, https://freesound.org/s/692071/, CC0 1.0
+- "Bag of Coins Drop" by haulaway, https://freesound.org/s/733333/, CC0 1.0
+- "Dropping bag of money on a table" by hz37, https://freesound.org/s/792317/, CC0 1.0

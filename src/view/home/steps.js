@@ -6,7 +6,7 @@ const { light, mid, dark } = WOOD;
 const IRON = '#454b57';
 const BRASS = '#d0a04c';
 const PAPER = '#dccaa0';
-const RED = '#a8402f';
+const RED = '#7d4a66'; // plum: red belongs to danger
 const TEAL = '#2f8f7f';
 const NIGHT = '#2c3a5e';
 const B = ROOM.back;
@@ -157,7 +157,7 @@ export const STEPS = {
     box(mid, 0.55, 0.6, 0.42, -4.15, 0.3, -2.45),
   ],
   outfits: [-5.15, -4.8, -4.45].flatMap((x, i) => [
-    box(['#7a3b34', NIGHT, '#b57a2a'][i], 0.09, 0.95, 0.5, x + 0.1, 1.4, -2.6, 0, 0.35),
+    box(['#5a3950', NIGHT, '#b57a2a'][i], 0.09, 0.95, 0.5, x + 0.1, 1.4, -2.6, 0, 0.35),
     box(BRASS, 0.1, 0.05, 0.52, x + 0.1, 0.95, -2.6, 0, 0.35),
   ]),
   tailor: [
@@ -211,7 +211,7 @@ export const COMFORT = [
   [
     6,
     [
-      box('#7a3b34', 3.9, 0.02, 2.2, 0, 0.01, 1.15),
+      box('#5a3950', 3.9, 0.02, 2.2, 0, 0.01, 1.15),
       box('#c08a3e', 3.5, 0.022, 0.09, 0, 0.012, 2.0),
       box('#c08a3e', 3.5, 0.022, 0.09, 0, 0.012, 0.3),
     ],
