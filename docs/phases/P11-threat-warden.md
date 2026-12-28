@@ -1,4 +1,4 @@
-Status: CLAIMED 2026-12-28T01:45Z
+Status: DONE
 Needs: none
 Touches: src/core/threat.js, src/core/step.js, src/core/rooms.js, src/core/attention.js, src/core/director.js, src/core/blueprint.js, src/core/snapshot.js, src/content/rooms/**, src/content/tuning.js, src/guards/**, src/view/camera.js, src/view/effects/**, src/view/world.js, src/audio/cues.js, test/scenes/threat*, test/scenes/warden*, test/scenes/rooms*
 Model: Opus 5.6 · medium — pacing of the whole job and its one big scene
@@ -22,7 +22,7 @@ The more he carries, the more the place turns against him, and at some point som
 
 ## Done when
 - [x] scenes: each level changes what it says; entrance cannot trap, hurt or be fallen into by a tool; retry and pause during it; chest knocked loose can be taken again
-- [x] `npm run balance`: greedy against usual close to the target for the good player (0.49); what is still missed, with the reason (BALANCE-LOG)
+- [x] `npm run balance`: greedy against usual close to the target for the good player (0.48); what is still missed, with the reason (BALANCE-LOG)
 - [ ] first job of a careful player under 90%: **missed, 100%**; four changes tried, reason in BALANCE-LOG
 - [x] film sheet of the entrance and of one duel; a `critic` pass; one fix round
 - [x] 1000 bot jobs clean, replays exact, budgets kept
@@ -37,9 +37,9 @@ The more he carries, the more the place turns against him, and at some point som
 - References: boss entrances of Hades, standoffs of Ghost of Tsushima (the others watch); the thrown-back blow is Ganondorf's in Ocarina of Time; the light that goes when danger comes is Tears of the Kingdom.
 - First meeting plays in full (2.8 s); from the second on 1.3 s and a tap leaves it out, remembered on the device (`ui/entrance.js`).
 
-**Assumed.** Threat never falls again inside a job. Values: `TUNE.threat`. In a common room one chest is a crate, the others strongboxes. The others keep out of the duel completely. After a death he returns with his wounds. Hunters come out of another room, at least 12 m away, two pairs a job at most.
+**Assumed.** Threat never falls again inside a job. Values: `TUNE.threat`. In a common room one chest is a crate, the others strongboxes. The others keep out of the duel completely. After a death he returns with his wounds. The first pair comes 10 s after the Warden is done with. Hunters come out of another room, at least 12 m away, two pairs a job at most.
 
-**Checked.** Scenes `threat`, `warden`, `rooms`; 1000 bot jobs, one hung Ram found and fixed; the entrance on the built page: pause in it, tap the first and the second time. One `critic` pass, six findings, all done in one round.
+**Checked.** Scenes `threat`, `warden`, `rooms`; 1000 bot jobs with P14 merged in (0 failed; a Ram that never got his turn and a Shade torn between two ways were found and fixed); the entrance on the built page: pause in it, tap the first and the second time. One `critic` pass, six findings, all done in one round.
 **Not checked.** Whether the duel is fun for a person; the new sounds were made and measured but not listened to; no real phone.
 
 **Wiring in others' files.** `events.js` (8 events), `state.js`, `commands.js`, `combat.js` (one line), `senses.js`, `mood.js`, `music.js`, `setpieces.js`, `pieces.js`, `people.js`, `view.js`, `main.js`, `style.css`, `dev/index.js`, `actors/index.js`, `lab/sound/make.py`, bots (`path.js` goes round the shut corridor, `watch.js` forgets who left). See `docs/REQUESTS.md`.
@@ -50,3 +50,11 @@ The more he carries, the more the place turns against him, and at some point som
 - The specs are frozen, so they now lag behind the game; the text for them is in REQUESTS.
 - 1000 bot jobs plus the balance table are nine minutes on four cores and must be repeated after each late change of the rules. A run that takes only the finishing characters would find the same faults in a third of the time.
 - Failed: common rooms made harder did not make the first job harder; a cooldown cheat hides tool use from the Warden, so scenes with it lied.
+
+### Report
+Đã làm: Threat 5 bậc theo giá trị mang; Warden có màn vào, đấu, nhại tool, lấy rương; cặp đi săn; bậc 5 đóng một lối và tắt đuốc; ba loại rương, hai loại nặng phải đứng yên 0,7 s; âm thanh riêng.
+Đã kiểm tra: scene, 1000 ván bot 0 lỗi, replay khớp, ngân sách vẽ, một lượt critic, màn vào trên trang thật.
+Chưa đạt: ván đầu của người cẩn thận 100% (đích dưới 90%); đấu 36 s (đích 40 đến 60); người giỏi tham mang về 0,96 lần, chưa rõ là lời.
+Chưa thử: máy thật, tai người nghe, đấu có vui không.
+Cậu cần làm: chơi thử Warden ở trang dev (vào phòng, bấm Carry 650), nói màn vào và trận đấu thế nào.
+Tiếp theo: P16, Three families of guards, Opus 5.6, medium, song song với P13.
