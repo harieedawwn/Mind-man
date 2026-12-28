@@ -17,6 +17,7 @@ const HEAT = 0.14; // each harder run shortens the waits by this much
 const RETHINK = 0.4;
 const STEP = 0.08; // seconds between two looks at the way
 const ABROAD = 12; // seconds away from his room before he gives up
+const QUEUE = 1.5; // seconds he holds a blow back because others strike
 const JAM = 0.7; // seconds of pushing against a friend in a narrow place before he squeezes by
 const NOT_THERE = 0.4; // seconds without a way to a place he only wants to look at
 const NO_WAY = 2; // seconds without a way home before he is put back, if nobody sees it
@@ -217,6 +218,7 @@ export function brain(def) {
     def.aimAt?.(g, q);
     q.mind.waited = 0;
     q.mind.again = false;
+    q.mind.queued = 0;
     enter(g, q, tune, 'lock', quickness(q));
   }
   function think(g, q, dt) {
@@ -249,8 +251,12 @@ export function brain(def) {
   function next(g, q) {
     const m = q.mind;
     if (q.st === 'lock') {
-      if (def.spaced && !takeSlot(g, tune.commit)) q.time = 0.05;
-      else enter(g, q, tune, 'commit');
+      if (def.spaced && !takeSlot(g, tune.commit)) {
+        q.time = 0.05;
+        if ((m.queued += 0.05) < QUEUE) return;
+        Object.assign(m, { ready: 1, plan: 0 }); // the others always came first: he lets it be
+        enter(g, q, tune, 'idle');
+      } else enter(g, q, tune, 'commit');
     } else if (q.st === 'commit') {
       enter(g, q, tune, 'fire');
       q.hit = false;

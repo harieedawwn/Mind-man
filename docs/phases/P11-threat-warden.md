@@ -21,12 +21,32 @@ The more he carries, the more the place turns against him, and at some point som
 - P08's proposal is accepted: the target for common rooms is 10 to 15 s.
 
 ## Done when
-- [ ] scenes: each level changes what it says; entrance cannot trap, hurt or be fallen into by a tool; retry and pause during it; chest knocked loose can be taken again
-- [ ] `npm run balance`: greedy against usual close to the target for the good player, first job of a careful player under 90%; what is still missed, with the reason
-- [ ] film sheet of the entrance and of one duel; a `critic` pass; one fix round
-- [ ] 1000 bot jobs clean, replays exact, budgets kept
+- [x] scenes: each level changes what it says; entrance cannot trap, hurt or be fallen into by a tool; retry and pause during it; chest knocked loose can be taken again
+- [x] `npm run balance`: greedy against usual close to the target for the good player (0.49); what is still missed, with the reason (BALANCE-LOG)
+- [ ] first job of a careful player under 90%: **missed, 100%**; four changes tried, reason in BALANCE-LOG
+- [x] film sheet of the entrance and of one duel; a `critic` pass; one fix round
+- [x] 1000 bot jobs clean, replays exact, budgets kept
 
 ## Not now
 - the Big Job and its bosses, guard models, what is inside the chests
 
 ## Log
+**What it is now.** `core/threat.js`: the steps, what each does to senses and moods, pairs of thieves, the corridor that shuts. `core/entrance.js`: when the Warden comes, his entrance, how a duel ends. `guards/warden.js`: how he fights. `core/chests.js`: kinds, lifting, a chest knocked loose. Picture: `view/duel.js`, `view/chests.js`, `actors/warden/`. Sheets: `P11-entrance.jpg`, `P11-duel.jpg`.
+- Steps 1 and 2: a full bag rattles (steps carry further), guards are sure sooner, search longer, tell the room, then the room next door. 3: the Warden. 4: a pair, of whom one strikes while the other covers him. 5: a second pair, one corridor of the loop shuts (never from inside, every room stays reachable), torches die, every room knows him.
+- The Warden throws a blow along the floor and sweeps whoever is close. Barrier throws the blow back; Swap puts him in front of it. He answers the last tool with the same tool, so one trick never works twice in a row. A hit costs armour and knocks the best chest loose. If he gets a third of the bag he is content and lets the hero go. Beaten, he drops it all and a strongbox of his own.
+- References: boss entrances of Hades, standoffs of Ghost of Tsushima (the others watch); the thrown-back blow is Ganondorf's in Ocarina of Time; the light that goes when danger comes is Tears of the Kingdom.
+- First meeting plays in full (2.8 s); from the second on 1.3 s and a tap leaves it out, remembered on the device (`ui/entrance.js`).
+
+**Assumed.** Threat never falls again inside a job. Values: `TUNE.threat`. In a common room one chest is a crate, the others strongboxes. The others keep out of the duel completely. After a death he returns with his wounds. Hunters come out of another room, at least 12 m away, two pairs a job at most.
+
+**Checked.** Scenes `threat`, `warden`, `rooms`; 1000 bot jobs, one hung Ram found and fixed; the entrance on the built page: pause in it, tap the first and the second time. One `critic` pass, six findings, all done in one round.
+**Not checked.** Whether the duel is fun for a person; the new sounds were made and measured but not listened to; no real phone.
+
+**Wiring in others' files.** `events.js` (8 events), `state.js`, `commands.js`, `combat.js` (one line), `senses.js`, `mood.js`, `music.js`, `setpieces.js`, `pieces.js`, `people.js`, `view.js`, `main.js`, `style.css`, `dev/index.js`, `actors/index.js`, `lab/sound/make.py`, bots (`path.js` goes round the shut corridor, `watch.js` forgets who left). See `docs/REQUESTS.md`.
+
+### Friction
+- Longest: reading (about a third); the phase touches rules, guards, view and sound, and CODEMAP does not say who calls whom. Building about 40%, testing the rest.
+- `node_modules` came without the dev packages: playwright-core and prettier were missing until `npm ci`.
+- The specs are frozen, so they now lag behind the game; the text for them is in REQUESTS.
+- 1000 bot jobs plus the balance table are nine minutes on four cores and must be repeated after each late change of the rules. A run that takes only the finishing characters would find the same faults in a third of the time.
+- Failed: common rooms made harder did not make the first job harder; a cooldown cheat hides tool use from the Warden, so scenes with it lied.
