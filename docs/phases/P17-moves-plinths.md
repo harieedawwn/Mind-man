@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-28T16:31Z
 Needs: none
 Touches: src/guards/moves/{topple,hurl,creep}.js, src/core/things.js, src/core/state.js, src/core/step.js, src/core/snapshot.js, src/core/hash.js, src/core/move.js, src/core/senses.js, test/scenes/moves/plinths*, test/bots/people.js
 Model: Antigravity · Gemini Neon · high — the base that P18 and P19 stand on
