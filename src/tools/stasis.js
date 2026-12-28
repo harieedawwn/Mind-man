@@ -1,4 +1,5 @@
 // Stasis: time stands still for one guard, whatever he is doing, or for one of his own things. Then it goes on where it stopped.
+import art from './art/stasis.js';
 import { dist } from '../core/math.js';
 import { isHidden } from '../core/combat.js';
 import { freeze } from '../core/forces.js';
@@ -21,7 +22,7 @@ export default {
   id: 'stasis',
   name: 'Stasis',
   line: 'Stops time for one guard or one blow',
-  icon: '<path class="t" d="M1 0h30v24l-8 8H9l-8-8z"/><path class="d" d="M5 11h22v6H5z"/><path d="M8 5h6v24H8zM18 5h6v24h-6z"/>',
+  icon: art,
   changes: [
     { id: 'wide', name: 'Still Room', line: 'Those near him stop too, not as long' },
     { id: 'self', name: 'Stone Skin', line: 'Stops you: nothing can hurt you' },

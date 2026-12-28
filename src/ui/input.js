@@ -1,6 +1,6 @@
 // Fingers, keys and mouse become the input of one tick: { move, focus, acts }. It knows no rules, only what is pressed.
 import { TOOLS } from '../core/registry.js';
-import { packAim } from '../core/commands.js';
+import { isReady, packAim } from '../core/commands.js';
 import { packMove } from '../core/input.js';
 import { $ } from './dom.js';
 import { SLOT_KEYS } from './hud.js';
@@ -9,8 +9,8 @@ const PAD = 40; // px of drag on a tool button for a full aim
 const PAD_DEAD = 0.35;
 const HOLD = 180; // ms: a shorter press is a tap, the tool then chooses by itself and time does not slow
 
-/** toWorld(x, y) and job(), the running game, turn the mouse into an aim. playing(): are tools allowed now. help(tool, dx, dy): a kinder direction. */
-export function makeInput({ toWorld, job, playing, help, onTouch, onKey, onGesture }) {
+/** toWorld(x, y) and job(), the running game, turn the mouse into an aim. playing(): are tools allowed now. help(tool, dx, dy): a kinder direction. refuse(tool): it is not ready. */
+export function makeInput({ toWorld, job, playing, help, refuse, onTouch, onKey, onGesture }) {
   const keys = new Set();
   const stick = { id: null, x: 0, y: 0, dx: 0, dy: 0 };
   const mouse = { x: 0, y: 0 };
@@ -22,6 +22,7 @@ export function makeInput({ toWorld, job, playing, help, onTouch, onKey, onGestu
 
   function press(tool, by, e) {
     if (!playing()) return;
+    if (!isReady(job(), tool)) return refuse(tool); // no slow time and no picture of something that will not happen
     if (!TOOLS[tool].held) acts.push(['cast', tool, -1]);
     else aim = { tool, by, id: e.pointerId, dx: 0, dy: 0, sx: e.clientX, sy: e.clientY, t: performance.now() };
   }
@@ -87,7 +88,7 @@ export function makeInput({ toWorld, job, playing, help, onTouch, onKey, onGestu
     $('knob').style.transform = '';
     $('stick').hidden = false;
   });
-  addEventListener('pointerdown', onGesture);
+  for (const k of ['pointerdown', 'pointerup', 'click']) addEventListener(k, onGesture);
   addEventListener('pointermove', (e) => {
     if (e.pointerId === stick.id) dragStick(e);
     if (aim?.by === 'pad' && e.pointerId === aim.id) {

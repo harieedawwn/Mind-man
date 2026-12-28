@@ -49,6 +49,12 @@ export function sight(g, x1, y1, x2, y2, onFoot = false) {
   return true;
 }
 
+const MEET = 13; // metres
+/** Are he and the hero in the same fight: in one room, or one of them in a corridor and near. A corridor is no room, and nobody is safe in it. */
+export const meets = (g, q) => q.room === g.room || ((g.room < 0 || g.level.roomAt(q.x, q.y) < 0) && dist(q.x - g.p.x, q.y - g.p.y) < MEET);
+/** The same, and out of a corridor he must see him: no blow through a corner. */
+export const faces = (g, q) => meets(g, q) && (q.room === g.room || sight(g, q.x, q.y, g.p.x, g.p.y));
+
 /** Everything the guards share: noises in the air, who reacted last, who plays which part (director.js). */
 export function wits(g) {
   if (!g.wits) g.wits = { t: -1, seq: 0, noises: [], bag: g.bag, walk: g.p.walk, anchor: false, react: -9, roles: 0, pressure: 0, rest: 0 };

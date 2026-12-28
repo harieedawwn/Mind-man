@@ -236,14 +236,15 @@ function chooseConditions(rng) {
   return roll < CHANCES.both + CHANCES.blackout + CHANCES.patrol ? ['patrol'] : [];
 }
 
-export function drawPlan(place, seed) {
+export function drawPlan(place, seed, asked = []) {
   const rng = { rng: (Math.imul(seed, 7919) + 17) | 0 }; // its own chance: the job's is not touched
   const graph = makeGraph(rng, place);
   furnish(rng, place, graph);
   const { rooms, pairs } = graph;
   rooms.forEach((o, i) => (o.index = i));
   const [w, h] = measure(rooms);
-  const conditions = chooseConditions(rng);
+  const chance = chooseConditions(rng); // always drawn, so asking changes nothing else in the building
+  const conditions = asked.length ? asked : chance;
   const plan = { w, h, conditions, ways: [], doors: [], cold: [], floor: new Uint8Array(w * h) };
   pairs.forEach(([a, b], link) => {
     const { ways, doors } = corridor(link, rooms[a], rooms[b], sideOf(rooms[a], rooms[b]));

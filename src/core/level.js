@@ -6,13 +6,13 @@ const POST_R = 0.62;
 const KEPT = 6;
 const built = new Map(); // the last few, so the picture, the bots and a retry share one
 
-/** The same place and seed always give the same building. */
-export function makeLevel(place, seed = 1) {
+/** The same place, seed and conditions always give the same building. asked: conditions the player chose; none leaves it to the seed. */
+export function makeLevel(place, seed = 1, asked = []) {
   const drawn = place.templates ? place.fixed?.[seed] : place;
-  const id = drawn ? drawn.id : `${place.id}:${seed}`;
+  const id = drawn ? drawn.id : [place.id, seed, ...asked].join(':');
   if (!built.has(id)) {
     if (built.size >= KEPT) built.delete(built.keys().next().value);
-    built.set(id, survey(id, drawn || drawPlan(place, seed)));
+    built.set(id, survey(id, drawn || drawPlan(place, seed, asked)));
   }
   return built.get(id);
 }

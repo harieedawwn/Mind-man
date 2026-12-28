@@ -25,3 +25,8 @@ An Android app that is the same page, stored inside, with nothing to download at
 - Built and signed by GitHub Actions, at a fixed link; a newer one installs over the older. Test key in the repo, app id ending in `.test`; the real shop key is never in the repo.
 - Back button: pause, then ask. Save survives updates. Sound stops when the app is hidden.
 - Icon from `docs/ref/icon-*`: adaptive (separate back and front), monochrome version, splash with the same picture. Also favicon and web manifest.
+
+## Tool buttons
+- The pictures: DESIGN.md, Tool pictures. Hearts are gold and green, the colours of his clothes.
+- A tool that is not ready answers a press at once: the button shakes, a dull tap, no slow time, no picture of the aim. A tool that finds nobody does the same and costs nothing.
+- The sound button is on the title and in the pause, so a saved mute is seen. The bug report says why there is no sound.

@@ -34,5 +34,12 @@ The four jobs stay: tall Headsman, wide Ram, floating Lodestar, thin Shade. **Th
 - One simple closed mass, one light mark as the face, one strange idea each. Threat from proportion, posture and motion. Not: symmetrical knights, armour sets, horned helmets, hooded reapers, halos, stock fantasy.
 - Other places dress the same families: in the Office a lock may be a card reader, a plinth an empty display stand.
 
+## Tool pictures
+The user rejected two sets: small scenes with arrows ("too complicated") and plain app signs, bell, flag, clock ("low effort, no meaning, no art"). What he wants lies between: **one emblem, simple enough to learn once, that could only come from this game.** Drawn by `tools/tool-art.py`; pictures of the tools, Focus, relics and stations follow the same rules.
+- One thing or face filling the disc, touching or leaving its edge. No scene, no arrows that explain.
+- It carries an idea of this world: half his mask and half a guard's (Swap), a guard's eye shut in ice (Stasis), his own shape running on (Decoy), an eye with the hands of a watch (Focus).
+- The light of the game: torch light in hard uneven bands behind, three tones from the top left, dark contour.
+- Each has one leading colour, so the hand finds it before the eye reads it. Checked at 44 px.
+
 ## References
 `docs/ref/hero.jpg` approved. `docs/ref/cel-now.jpg` the rendering style. Give workers the image, not a description of it.

@@ -28,6 +28,7 @@ export function makeAudio() {
   let slowed = false;
   let song = '';
   let loading = null;
+  let trouble = '';
   const volumes = Object.fromEntries(BUSES.map((b) => [b, 1]));
 
   const levelOf = (name) => (name === 'master' && muted ? 0 : volumes[name]);
@@ -54,18 +55,23 @@ export function makeAudio() {
       loading ??= loadSounds()
         .then((s) => {
           sounds = s;
+          trouble = '';
           connect();
         })
-        .catch(() => {});
+        .catch((e) => {
+          trouble = String(e.message || e);
+          loading = null; // the next touch tries again
+        });
       return loading;
     },
-    /** Browsers allow sound only after a touch or a key: call it from both. */
+    /** Browsers allow sound only after a touch or a key, and phones only when the finger lifts: call it from all of them. */
     unlock() {
       try {
         if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: play with the side switch on silent
         ctx ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
-        if (ctx.state !== 'running') ctx.resume();
+        if (ctx.state !== 'running') ctx.resume().catch(() => {});
         connect();
+        if (trouble && !loading) this.load();
       } catch {
         ctx = null; // no sound on this device; the game goes on
       }
@@ -106,6 +112,10 @@ export function makeAudio() {
     mute(on) {
       muted = on;
       applyVolume('master');
+    },
+    /** One word for the bug report: why there is sound or none. */
+    get status() {
+      return trouble || (muted && 'muted') || (!sounds && 'loading') || ctx?.state || 'before the first touch';
     },
     get muted() {
       return muted;

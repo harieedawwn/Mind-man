@@ -9,6 +9,7 @@ import { command, runBuffer } from './commands.js';
 import { unpackMove } from './input.js';
 import { moveBody, settle } from './move.js';
 import { isAwake } from './combat.js';
+import { meets } from './senses.js';
 import { pickUp } from './chests.js';
 import { playScene } from './entrance.js';
 import { tickForces } from './forces.js';
@@ -38,7 +39,7 @@ export function step(g, input) {
 }
 
 function slowTime(g, held, dt) {
-  const danger = g.guards.some((q) => q.room === g.room && isAwake(q));
+  const danger = g.guards.some((q) => meets(g, q) && isAwake(q));
   const want = held && danger;
   const was = g.focusOn;
   if (g.cheat.focus) g.focus = 100;

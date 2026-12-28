@@ -2,6 +2,7 @@
 // the helped direction is what gets recorded and played.
 import { angDiff } from '../core/math.js';
 import { isAwake, isHidden } from '../core/combat.js';
+import { meets } from '../core/senses.js';
 const REACH = 13; // metres
 const WIDE = 0.95; // radians off that still count as meant
 
@@ -15,7 +16,7 @@ export function helpAim(g, tool, dx, dy) {
   const ang = Math.atan2(dy, dx);
   let best = null;
   let least = WIDE;
-  for (const o of [...g.guards.filter((q) => q.room === g.room && isAwake(q) && !isHidden(q)), ...(MEANS[tool] === 'both' ? g.loot : [])]) {
+  for (const o of [...g.guards.filter((q) => meets(g, q) && isAwake(q) && !isHidden(q)), ...(MEANS[tool] === 'both' ? g.loot : [])]) {
     const [x, y] = [o.x - g.p.x, o.y - g.p.y];
     const far = Math.hypot(x, y);
     if (far > REACH || far < 0.5) continue;

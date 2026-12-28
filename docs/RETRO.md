@@ -19,3 +19,10 @@ The manager fills this from the Friction part of each Log and changes the workfl
 - 27 Dec 2026, style tests: two looks were chosen for being easy to code and thrown away. Rule: name shipped games that use an approach before proposing it.
 - Same day: hand-packed lines saved nothing and made every edit costly. Rule: one statement per line.
 - Sound was written without a listening step. Rule: three directions, heard inside a real fight, before any sound enters the game.
+
+## Wave 3, first half (P11, P12, P14)
+- 1000 bot jobs plus the balance table took nine minutes and were repeated after every change: now a Budget section in EXECUTOR.md, 200 locally, 1000 in CI.
+- `node_modules` came without the dev packages: `check.sh` installs them itself.
+- Event names needed by several phases were missing in the contract: the manager adds them before the wave.
+- The user found in a minute what 5000 bot jobs did not: guards were harmless in corridors, because the rule asked for the same room. Bots only report faults we thought of. Ask of each rule "and where he is in no room?".
+- Tool pictures that explained the act were too busy as buttons. The plain signs that replaced them were rejected within minutes as low effort. What passed the manager's eye: one emblem with an idea of this world, in the light of the game.

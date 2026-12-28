@@ -40,6 +40,8 @@ export const EVENTS = {
   claim: 'the Warden picks up a fallen chest; v, id',
   lift: 'the hero begins to lift a heavy chest',
   barred: 'a corridor shuts for good, at this door',
+  tool: 'one of the newer tools does something; type = decoy, pop, tie, snap, push, thud, ping, still or thaw, ang, x2, y2 where it has them',
+  refuse: 'a tool finds nothing to work on; tool',
   out: 'the hero leaves with the bag',
 };
 

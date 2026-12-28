@@ -67,3 +67,5 @@ good: worth brought home, greedy / usual       over 1    0.96    0.81  MISSED
 - `tools/swap.js` cooldown 5 to 7 s: with Swap 8.8 points more got out than without; after it 6.9, in the last sample level with the rest.
 - `tools/push.js` cooldown 6 to 5 s: with Push 5.1 points fewer got out; in the last sample 62 %, like the others.
 - Bots use Barrier and Stasis on a fixed aim also when walking would do (`answer` in `test/bots/people.js`): Barrier 24 to 60 %, Stasis 22 to 42 % of jobs that carry them.
+
+**28 Dec 2026, corridors.** Guards may now strike in corridors and at him in one (`meets`, `faces` in `core/senses.js`); before, a hero in a corridor could not be attacked at all. 350 jobs, before and after: usual job, average player, gets out 66 % to 48 % (wanted 45 to 55); good at heat 2: 70 % to 60 %; first job, careful: 98 % both.

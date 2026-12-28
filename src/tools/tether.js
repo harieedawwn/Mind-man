@@ -1,4 +1,5 @@
 // Tether: a rope between two things. Whoever moves drags the other; a charge that runs out of rope ends badly for someone.
+import art from './art/tether.js';
 import { angDiff, atan2, clamp, cos, dist, sin } from '../core/math.js';
 import { breakGuard, breakSeal, isHidden } from '../core/combat.js';
 import { breakColumn } from '../core/columns.js';
@@ -64,7 +65,7 @@ export default {
   id: 'tether',
   name: 'Tether',
   line: 'Ties two things together',
-  icon: '<path d="M4 15h5c0 7 2 10 7 10s7-3 7-10h5c0 10-4 15-12 15S4 25 4 15z"/><g transform="translate(-1 3) rotate(-8 6.5 7)"><path class="t" d="M0 0h13v10.500L9.500 14h-6L0 10.500z"/><path class="d" d="M2 4.500h9v3H2z"/></g><g transform="translate(20 3) rotate(8 6.5 7)"><path class="t" d="M0 0h13v10.500L9.500 14h-6L0 10.500z"/><path class="d" d="M2 4.500h9v3H2z"/></g>',
+  icon: art,
   changes: [
     { id: 'reel', name: 'Winch', line: 'The rope grows shorter and shorter' },
     { id: 'self', name: 'Own End', line: 'You hold the other end' },

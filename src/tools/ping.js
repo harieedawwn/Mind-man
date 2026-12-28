@@ -1,4 +1,5 @@
 // Ping: a small bell flies until it meets stone and rings there. Whoever hears it looks there, and strikes there.
+import art from './art/ping.js';
 import { atan2, cos, dist, sin } from '../core/math.js';
 import { changed } from '../core/loadout.js';
 import { ring, tickRing } from '../core/lures.js';
@@ -30,7 +31,7 @@ export default {
   id: 'ping',
   name: 'Ping',
   line: 'A sound over there, and guards turn to it',
-  icon: '<g transform="rotate(20 10 11)"><path d="M10 0c5 0 7 4 7 8v5l3 4v2H0v-2l3-4V8c0-4 2-8 7-8z"/><path d="M9 19h7c0 3-1.500 4.500-3.500 4.500S9 22 9 19z"/></g><path d="M22 2l3-2.500c3 3 5 6 5.500 10l-4 .5c-.5-3-2-5.500-4.500-8z"/><g transform="translate(19 18) rotate(-14 6.5 7)"><path class="t" d="M0 0h13v10.500L9.500 14h-6L0 10.500z"/><path class="d" d="M2 4.500h9v3H2z"/></g>',
+  icon: art,
   changes: [
     { id: 'echo', name: 'Echo', line: 'Rings three times' },
     { id: 'cat', name: 'Cat Bell', line: 'Sticks to a guard and turns the others on him' },

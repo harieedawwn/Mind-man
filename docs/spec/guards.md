@@ -35,3 +35,6 @@ Lock (follows you) → Commit (aim fixed, same length every time) → Hit → lo
 
 ## Proof
 Headless scenes in `test/scenes/guards/`: hears a chest behind a wall and goes to look, not to you; loses you and searches the last place; the second guard takes the other door; a tricked Ram behaves differently for 6 s; two runs with one seed are identical. And one blind test by the user on the dev page: name each guard's temper from 20 seconds of play without attacks.
+
+## Corridors
+A corridor is no room, and nobody is safe in it: within 13 m, and seen, a guard strikes there as in a room, and all tools and Focus work there too (`meets`, `faces` in `core/senses.js`). Never compare `q.room` with `g.room` to ask whether two are in the same fight.

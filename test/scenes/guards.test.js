@@ -148,3 +148,28 @@ scene('The flash of the last blow leaves a fallen guard again', (s) => {
   s.q.hurt = 0;
   s.run(1).expect((o) => o.q.felled && o.q.hurt > 0.5);
 });
+
+scene('A guard who meets him in a corridor strikes there too', (s) => {
+  s.setup.place = 'vault';
+  s.setup.seed = 3;
+  s.begin();
+  const { ways } = s.g.level;
+  const w = ways.filter((r) => Math.max(r.w, r.h) >= 6)[0];
+  const long = w.w > w.h;
+  const [cx, cy] = [w.x + w.w / 2, w.y + w.h / 2];
+  s.g.guards = [];
+  s.do('jump', 1)
+    .guard('headsman', 1, 1)
+    .hero(cx - (long ? 1.5 : 0), cy - (long ? 0 : 1.5));
+  s.takeGuard(cx + (long ? 2 : 0), cy + (long ? 0 : 2))
+    .do('cheat', 'god', 1)
+    .run(9);
+  s.saw('strike');
+});
+scene('A tool that finds nobody says so', (s) => {
+  s.room('two-columns');
+  s.g.guards = [];
+  s.g.loot = [];
+  s.tool('swap').run(0.5).saw('refuse');
+  assert.equal(s.g.cd.swap || 0, 0);
+});

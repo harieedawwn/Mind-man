@@ -12,6 +12,7 @@ Read: docs/DESIGN.md, docs/spec/guards.md, docs/spec/motion.md
 The user liked all three casts and wants every one of them. The twelve guards of `/lab/guards/` enter the game as three families with a reason to be where they are, and the Warden gets his real shape. The placeholders are gone.
 
 ## Fixed
+- Order that saves work: put the twelve lab models into the game first, ugly joints and all, and push that. Then the known weak spots. Then the Warden. The critic looks once, at everything together.
 - The table under Guards in DESIGN.md: where each family stands, its trait, one family per room. Start from `lab/guards/casts` and the Log of P10; the user saw and liked those, so finish them, do not redesign them.
 - `family` is part of a guard's state and snapshot. Jobs, blows, floor warnings and reach are the same in every family; only the shared trait differs. No fourth variable per family.
 - Known weak spots first: name plates of Lodestar and Ram vanish when hunting; the thieves' Headsman and Shade look alike; big bodies hang stiff on one bone.
@@ -23,7 +24,7 @@ The user liked all three casts and wants every one of them. The twelve guards of
 ## Done when
 - [ ] sheet: every guard in calm, hunting, furious, broken and down, from the game camera beside the hero; the Warden beside all of them
 - [ ] a `critic` who is not told names the job of each of the twelve at 60 px, and sorts them into three groups; one fix round
-- [ ] scenes for the three traits; replays exact; 1000 bot jobs clean
+- [ ] scenes for the three traits; replays exact; 200 bot jobs clean (CI plays 1000)
 - [ ] clipcheck strict for all thirteen
 - [ ] a check that no strongroom or common room mixes families
 

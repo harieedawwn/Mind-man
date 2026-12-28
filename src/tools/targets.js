@@ -1,11 +1,12 @@
 // Whom a tool means. One way of aiming for all: with a direction the best thing near that line, without one what helps most by itself.
 import { angDiff, atan2, cos, dist, sin } from '../core/math.js';
 import { isAwake, isHidden } from '../core/combat.js';
+import { meets } from '../core/senses.js';
 const CONE = 0.5; // radians off the line that still count
 const OFF = 10; // metres a radian off the line is worth
 export const ATTACKING = ['lock', 'commit', 'fire'];
 
-export const guardsHere = (g) => g.guards.filter((q) => q.room === g.room && isAwake(q) && !q.felled);
+export const guardsHere = (g) => g.guards.filter((q) => meets(g, q) && isAwake(q) && !q.felled);
 export const seenHere = (g) => guardsHere(g).filter((q) => !isHidden(q));
 const isBlow = (q) => ATTACKING.includes(q.st) && !(q.broken > 0 || q.crash > 0);
 

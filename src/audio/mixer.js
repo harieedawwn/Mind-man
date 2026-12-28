@@ -130,7 +130,7 @@ export function uiOrder(cue, t) {
     sound: cue.sound,
     offset,
     length,
-    rate: 1,
+    rate: cue.rate || 1,
     at: t,
     gain: 1,
     cut: 19000,

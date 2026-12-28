@@ -1,4 +1,5 @@
 // Push: a shove for everything in front of him. No wound: the wall, the friend or the blow behind does the rest.
+import art from './art/push.js';
 import { PI, angDiff, atan2, clamp, cos, dist, segDist, sin } from '../core/math.js';
 import { shove } from '../core/forces.js';
 import { changed } from '../core/loadout.js';
@@ -29,7 +30,7 @@ export default {
   id: 'push',
   name: 'Push',
   line: 'Throws back whatever is in front of you',
-  icon: '<path d="M11 3c7 7 7 19 0 26l4 3c9-9 9-23 0-32z"/><g transform="translate(-3 10)"><path d="M6 0l4 2 3 5-1 6H0l1-7z"/><path class="d" d="M3 6h2.500v4.500H3zM7.500 6H10v4.500H7.500z"/></g><g transform="translate(20.5 8) rotate(24 6.5 7)"><path class="t" d="M0 0h13v10.500L9.500 14h-6L0 10.500z"/><path class="d" d="M2 4.500h9v3H2z"/></g>',
+  icon: art,
   changes: [
     { id: 'round', name: 'Elbow Room', line: 'Pushes to all sides at once' },
     { id: 'pull', name: 'Hook', line: 'Pulls toward you instead' },

@@ -24,7 +24,7 @@ export function buildTools(tools) {
   });
   fillSlots(tools);
   $('focus').innerHTML = `${svg(ICONS.focus)}<kbd>Space</kbd>`;
-  $('armor').innerHTML = svg(ICONS.armour).repeat(ARMOUR);
+  $('armor').innerHTML = svg(ICONS.heart).repeat(ARMOUR);
   $('bag').innerHTML = `<span>${svg(ICONS.bag)}</span><span>${svg(ICONS.bag)}</span>`;
 }
 function fillSlots(tools) {
@@ -64,6 +64,15 @@ function worth(g) {
 }
 const KEYS = '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>';
 
+/** The button says no: it shakes and goes red for a moment. */
+export function refuse(tool) {
+  const b = slots.find((o) => o.dataset.tool === tool);
+  b?.animate?.(
+    [0, -6, 6, -4, 4, 0].map((x) => ({ transform: `translateX(${x}px)`, borderColor: x ? '#ff5a3c' : '' })),
+    260,
+  );
+}
+
 export function drawHud(g, aimTool, touch) {
   tell('armour', Math.max(0, g.armor), (n) => ($('armor').dataset.n = n));
   tell('full', Math.round(Math.min(1, g.bag / worth(g)) * 50) / 50, (k) => $('bag').style.setProperty('--full', k && 0.12 + k * 0.88));
@@ -83,6 +92,8 @@ export function drawHud(g, aimTool, touch) {
     const left = Math.ceil((g.cd[t.id] / t.cd) * 60) / 60;
     tell(`${slot} cools`, left, (k) => {
       b.style.setProperty('--cd', k);
+      if (!k && b.classList.contains('cool'))
+        b.animate?.([{ transform: 'scale(1.18)', borderColor: '#eaf6f8' }, { transform: 'none' }], 260);
       b.classList.toggle('cool', k > 0);
     });
     tell(`${slot} on`, aimTool === t.id || !!t.active?.(g), (on) => b.classList.toggle('on', on));

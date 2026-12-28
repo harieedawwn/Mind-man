@@ -1,4 +1,5 @@
 // Barrier: a short stone wall in front of the hero. Stops strikes, charges, shapes and bodies until it sinks.
+import art from './art/barrier.js';
 import { PI, cos, segDist, sin } from '../core/math.js';
 import { breakGuard } from '../core/combat.js';
 import { emit } from '../core/events.js';
@@ -32,7 +33,7 @@ export default {
   id: 'barrier',
   name: 'Barrier',
   line: 'A wall that stops blows and bodies',
-  icon: '<path d="M11.500 1h9v30h-9z"/><path class="d" d="M11.500 10h9v2.500h-9zM11.500 20h9v2.500h-9z"/><g transform="translate(-3 18)"><path d="M6 0l4 2 3 5-1 6H0l1-7z"/><path class="d" d="M3 6h2.500v4.500H3zM7.500 6H10v4.500H7.500z"/></g><g transform="translate(22.5 8) scale(0.95)"><path class="t" d="M0 0h13v10.500L9.500 14h-6L0 10.500z"/><path class="d" d="M2 4.500h9v3H2z"/></g>',
+  icon: art,
   changes: [
     { id: 'mirror', name: 'Mirror', line: 'Shatters under a blow and gives it back' },
     { id: 'heave', name: 'Upheaval', line: 'Throws back whoever stands where it rises' },

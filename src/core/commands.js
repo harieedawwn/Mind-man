@@ -9,6 +9,7 @@ import { addGuard, clearRoom, resetGuard, resetHero, retry } from './state.js';
 import { TAU, atan2 } from './math.js';
 import { fill } from './chests.js';
 import { hurryScene } from './entrance.js';
+import { emit } from './events.js';
 const AIMS = 256;
 
 /** A direction as a whole number, -1 for none. Whole numbers replay exactly and pack small. */
@@ -17,6 +18,9 @@ export const packAim = (dx, dy) => {
   return Math.round((atan2(dy, dx) / TAU) * AIMS + AIMS) % AIMS;
 };
 const unpackAim = (n) => (n < 0 ? null : (n / AIMS) * TAU);
+
+/** Can it be used now, or so soon that a press is kept? */
+export const isReady = (g, id) => !(g.cd[id] > TUNE.castBuffer) || !!TOOLS[id].ready?.(g);
 
 function useTool(g, id, aim) {
   const tool = TOOLS[id];
@@ -29,7 +33,7 @@ function useTool(g, id, aim) {
 const COMMANDS = {
   cast(g, id, aim) {
     g.buffer = null;
-    if (!useTool(g, id, aim) && g.cd[id] < 0.15) g.buffer = { id, aim, left: TUNE.castBuffer };
+    if (!useTool(g, id, aim) && g.cd[id] < TUNE.castBuffer) g.buffer = { id, aim, left: TUNE.castBuffer };
   },
   retry(g) {
     if (g.state === 'dead') retry(g);
@@ -92,5 +96,10 @@ export function command(g, [name, ...args]) {
 /** Try again a tool that was pressed a moment too early. */
 export function runBuffer(g, dt) {
   const b = g.buffer;
-  if (b && (useTool(g, b.id, b.aim) || (b.left -= dt) <= 0)) g.buffer = null;
+  if (!b) return;
+  if (useTool(g, b.id, b.aim)) g.buffer = null;
+  else if ((b.left -= dt) <= 0) {
+    g.buffer = null;
+    if (g.state === 'play' && !g.scene) emit(g, 'refuse', g.p.x, g.p.y, { tool: b.id });
+  }
 }

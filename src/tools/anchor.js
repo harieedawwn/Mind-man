@@ -1,4 +1,5 @@
 // Anchor: plant a spike, press again to be back at it. If its time runs out the tool returns sooner.
+import art from './art/anchor.js';
 import { emit } from '../core/events.js';
 import { changed } from '../core/loadout.js';
 import { addDecoy } from '../core/lures.js';
@@ -17,7 +18,7 @@ export default {
   id: 'anchor',
   name: 'Anchor',
   line: 'Plant it, press again to be back there',
-  icon: '<path d="M2 3h4l11 5L6 13v17H2z"/><path class="t" d="M31 13c0 9-6 14-13 14v4l-9-7 9-7v4c4 0 7-3 7-8z"/><path d="M25 1l4 2 3 5-1 6H19l1-7z"/><path class="d" d="M21.500 7H24v4.500h-2.500zM26 7h2.500v4.500H26z"/>',
+  icon: art,
   changes: [
     { id: 'stays', name: 'Deep Spike', line: 'It stays: jump back until its time is up' },
     { id: 'ghost', name: 'Left Behind', line: 'Your shape runs on from where you vanish' },

@@ -2,7 +2,7 @@
 import { TUNE } from '../content/tuning.js';
 import { GUARDS } from './registry.js';
 import { dist } from './math.js';
-import { isSure } from './senses.js';
+import { faces, isSure, meets } from './senses.js';
 import { onlooker } from './entrance.js';
 import { restless } from './threat.js';
 /** press him, cut off the way out, come from the side, drive him to a friend, stand at the chest, wait where he will be,
@@ -33,12 +33,12 @@ export function covers(g, q) {
 }
 /** May he start an attack now? */
 export function mayAttack(g, q) {
-  if (g.cheat.peace || q.room !== g.room || g.wits.rest > 0) return false;
+  if (g.cheat.peace || !faces(g, q) || g.wits.rest > 0) return false;
   if (Math.abs(q.x - g.p.x) > SCREEN[0] || Math.abs(q.y - g.p.y) > SCREEN[1]) return false;
   if (onlooker(g, q)) return false;
   if (covers(g, q)) return false;
   let busy = 0;
-  for (const o of g.guards) if (o !== q && (o.st === 'lock' || o.st === 'commit') && o.room === q.room) busy++;
+  for (const o of g.guards) if (o !== q && (o.st === 'lock' || o.st === 'commit') && meets(g, o)) busy++;
   return busy < AT_ONCE + (g.heat >> 1);
 }
 

@@ -8,7 +8,7 @@ import { makeView } from './view/view.js';
 import { LEVELS } from './view/quality.js';
 import { makeAudio } from './audio/player.js';
 import { $, deviceStorage } from './ui/dom.js';
-import { buildTools, drawHud } from './ui/hud.js';
+import { buildTools, drawHud, refuse } from './ui/hud.js';
 import { ICONS, TURN, svg } from './ui/icons.js';
 import { makeEntrance } from './ui/entrance.js';
 import { makeInput } from './ui/input.js';
@@ -18,6 +18,7 @@ import { makePause } from './ui/pause.js';
 import { makeScreen } from './ui/screen.js';
 import { inApp, makeFull } from './ui/screen-full.js';
 import { makeSettings } from './ui/settings.js';
+import { makeMute } from './ui/mute.js';
 import { facing, makeMeasure, makeTitle } from './ui/start.js';
 import { copyText, reportText } from './ui/report.js';
 import { hidePanel, makeStory, panel } from './ui/words.js';
@@ -27,6 +28,7 @@ const query = new URLSearchParams(location.search);
 const save = openSave(deviceStorage());
 const diary = openDiary(deviceStorage());
 const audio = makeAudio();
+const setMute = makeMute(audio, save);
 const story = makeStory();
 const game = makeGame({ place: PLACES[query.get('place')] ? query.get('place') : 'vault' });
 let view = null;
@@ -107,6 +109,7 @@ function frame(dt) {
   if (events.length && settings.values.vibration && !game.tape) buzz(events);
   screen.feel(events, dt);
   audio.hear(events, g);
+  for (const e of events) if (e.k === 'refuse' && !game.tape) denied(e.tool);
   story.events(events);
   if (!game.tape) for (const hear of [diary.hear, entrance]) hear(events, g);
   if (!lookBack.on) view.events(events);
@@ -174,13 +177,12 @@ function measure() {
     },
   });
 }
-function setMute(on) {
-  audio.mute(on);
-  save.set({ mute: on });
-  $('mute').innerHTML = svg(on ? ICONS.silent : ICONS.sound);
-  $('mute').setAttribute('aria-pressed', on);
+/** A tool that is not ready or finds nobody: the button shakes and a dull tap is heard. */
+function denied(tool) {
+  refuse(tool);
+  audio.ui('refuse');
 }
-const copyReport = () => copyText(reportText(game.g, game.code(), screen.fps), 'Bug report copied. Paste it in the chat.');
+const copyReport = () => copyText(reportText(game.g, game.code(), screen.fps, audio.status), 'Bug report copied. Paste it in the chat.');
 /** Escape and the phone's back button: closes what is open, else pauses. Returns 'ask' when the next step would be to leave. */
 function back() {
   if (settings.on) settings.close();
@@ -237,7 +239,6 @@ function buildShell() {
     pause.drop();
     restart(false);
   };
-  $('mute').onclick = () => setMute(!audio.muted);
   document.addEventListener('visibilitychange', () => document.hidden && running() && !game.tape && pause.enter());
   addEventListener('resize', onSize);
   addEventListener('pointerup', (e) => {
@@ -265,6 +266,7 @@ function start() {
     job: () => game.g,
     playing: () => running() && !game.tape && !pause.frozen,
     help: (tool, dx, dy) => (settings.values.aimHelp ? helpAim(game.g, tool, dx, dy) : [dx, dy]),
+    refuse: denied,
     onKey,
     onGesture: audio.unlock,
     onTouch() {

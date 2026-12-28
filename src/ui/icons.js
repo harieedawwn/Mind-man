@@ -1,17 +1,21 @@
 // The one family of pictures: solid shapes, one inner tone (.t), a dark contour from the style sheet. Each shows the act.
+// The tools and Focus are pictures of their own kind, drawn by tools/tool-art.py: they fill the whole button.
 // Box 32 x 32. No line under 3 units. The tools bring their own (src/tools), drawn with the same rules.
 
+import focus from './art/focus.js';
+
 /** Wraps shapes of a 32 x 32 box. */
-export const svg = (inner) => `<svg viewBox="0 0 32 32" aria-hidden="true">${inner}</svg>`;
+export const svg = (inner) =>
+  inner.startsWith('<g class="art"')
+    ? `<svg class="full" viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`
+    : `<svg viewBox="0 0 32 32" aria-hidden="true">${inner}</svg>`;
 
 const CORNERS = 'M4 4h10v5H9v5H4zM28 4v10h-5V9h-5V4zM28 28H18v-5h5v-5h5zM4 28V18h5v5h5v5z';
 const INWARD = 'M14 14H4V9h5V4h5zM18 14V4h5v5h5v5zM18 18h10v5h-5v5h-5zM14 18v10H9v-5H4v-5z';
 const SPEAKER = '<path d="M3 11h6l8-7v24l-8-7H3z"/>';
 
 export const ICONS = {
-  // time held back: the clock drags behind itself
-  focus:
-    '<path class="t" d="M8 4C2 8 0 13 0 16s2 8 8 12l1-4c-4-3-5-6-5-8s1-5 5-8z"/><path d="M19 3a13 13 0 1 1 0 26 13 13 0 0 1 0-26z"/><path class="d" d="M17 8h4v7l5 4-2.500 3-6.500-5z"/>',
+  focus,
   play: '<path d="M8 3.500 28 16 8 28.500z"/><path class="t" d="M8 16h20L8 28.500z"/>',
   pause: '<path d="M6 4h8v24H6zM18 4h8v24h-8z"/>',
   full: `<path d="${CORNERS}"/>`,
@@ -23,7 +27,9 @@ export const ICONS = {
   // two frames back: the strip of the last seconds, run backwards
   look: '<path d="M2 6h28v20H2z"/><path class="t" d="M5 9h3v3H5zM5 20h3v3H5zM24 9h3v3h-3zM24 20h3v3h-3z"/><path class="t" d="M16 9v14l-6-7zM23 9v14l-7-7z"/>',
   close: '<path d="m5 9 4-4 7 7 7-7 4 4-7 7 7 7-4 4-7-7-7 7-4-4 7-7z"/>',
-  armour: '<path d="M4 4 16 2l12 2v12c0 7-5 11-12 14C9 27 4 23 4 16z"/><path class="t" d="M16 2l12 2v12c0 7-5 11-12 14z"/>',
+  // one hit he can take; the two colours of his clothes
+  heart:
+    '<path d="M16 29C7 22 2 17 2 10.500 2 6 5.500 3 9.500 3c3 0 5.200 1.600 6.500 4 1.300-2.400 3.500-4 6.500-4C26.500 3 30 6 30 10.500 30 17 25 22 16 29z"/><path class="t" d="M16 7c1.300-2.400 3.500-4 6.500-4C26.500 3 30 6 30 10.500 30 17 25 22 16 29z"/><path class="s" d="M27.500 4.700C29 6 30 8 30 10.500 30 17 25 22 16 29v-5c7-5 12-10 11.500-19.300z"/><path class="l" d="M5 10.500C5 7.500 7 5.800 10 6c-2.500 1-3 3-2.500 6.500C6 12.500 5 12 5 10.500z"/>',
   seal: '<path d="M9 3h14l5 7-3 19H7L4 10z"/><path class="t" d="M16 8l6 7-6 9-6-9z"/>',
   cracked:
     '<path d="M9 3h6l-2 8 5 4-4 6 2 8H7L4 10z"/><path d="M18 3h5l5 7-3 19h-6l-2-8 5-6-6-5z"/><path class="t" d="M9 13l5 3-4 6-2-5zM24 12l1 4-3 5-2-1 5-6z"/>',

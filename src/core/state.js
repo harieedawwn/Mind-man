@@ -15,12 +15,12 @@ export const [UNSEEN, SEEN, ENTERED] = [0, 1, 2];
 
 /** job: docs/spec/contracts.md. place: an id or a place itself. Without a loadout: the three first tools, nothing worn. */
 export function newRun({ place, seed = 1, heat = 0, conditions = [], loadout }) {
-  const level = makeLevel(typeof place === 'string' ? PLACES[place] : place, seed);
+  const level = makeLevel(typeof place === 'string' ? PLACES[place] : place, seed, conditions);
   const g = {
     level,
     seed,
     heat,
-    conditions, // wished for on the map table; the building does not obey them yet
+    conditions, // asked for on the map table; what the building has is level.conditions
     loadout: makeLoadout(loadout),
     rng: seed | 0,
     state: 'play', // play, dead, out

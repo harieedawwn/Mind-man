@@ -24,7 +24,7 @@ case "${1:-}" in
   --force) ;;
   *) [ -f "$mark" ] && [ "$(cat "$mark")" = "$now" ] && { echo "check: already passed on this code"; exit 0; } ;;
 esac
-[ -f package-lock.json ] && [ ! -d node_modules ] && { npm ci --no-audit --no-fund --loglevel=error || exit 1; }
+[ -f package-lock.json ] && [ ! -d node_modules/playwright-core ] && { npm ci --include=dev --no-audit --no-fund --loglevel=error || exit 1; }
 
 dir=$(mktemp -d); pids=(); names=()
 for s in "${STEPS[@]}"; do

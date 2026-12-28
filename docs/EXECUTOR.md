@@ -19,6 +19,16 @@ You finish one phase of this repo, push it, and report. The manager decided what
 - Look phases: get a rough version working end to end, then improve what looks worst, then one `critic` subagent pass and one fix round. Stop there.
 - Two failed attempts at the same thing: write "tried X, failed because Y" in the Log and change the approach. Still stuck: mark it PARTIAL.
 
+## Budget
+Usage is scarce and the user waits. Quality comes from a clear target and one honest look, not from more rounds.
+- Read at most the files `Read:` names plus the code you change. Start building within the first fifth of the work.
+- Bots: `npm run bots 100` while working, 200 once at the end. CI plays the 1000. The balance table only when the phase asks, `npm run balance 350`, twice at most.
+- Looks: three sheets for a whole phase (rough, better, after the critic), plus one per real bug. One critic for the phase, not one per part.
+- One smoke run on one screen while working; the three screens run in CI.
+- Many small files of one kind come from one script or one table, not from many edits.
+- While a long command runs, do the next thing. Do not poll it.
+- When every `Done when` item is ticked, stop. Ideas for more go in the Log.
+
 ## Finish
 1. Every `Done when` item is checked by a command or a named image.
 2. In the phase file: tick the items, write the Log (what changed, gotchas, what you assumed or could not test), then `phase.py set P## DONE`, or PARTIAL with the exact remaining steps.

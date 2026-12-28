@@ -21,7 +21,7 @@
     <div id="vig"></div>
     <div id="stick" hidden><i id="knob"></i></div>
     <header id="hud">
-      <div id="armor" role="img" aria-label="Armor"></div>
+      <div id="armor" role="img" aria-label="Hearts"></div>
       <div id="bag" role="img" aria-label="Bag"></div>
       <div id="goal" role="img"></div>
     </header>
@@ -51,13 +51,14 @@
     <section id="title" hidden>
       <nav class="corner">
         <button data-full class="disc"></button>
+        <button data-mute class="disc" aria-label="Mute" aria-pressed="false"></button>
         <button data-open="settings" class="disc" aria-label="Settings"></button>
       </nav>
       <button id="play" class="disc go" aria-label="Play"></button>
     </section>
     <section id="pause" hidden>
       <button id="over" class="disc" aria-label="Start over"></button>
-      <button id="mute" class="disc" aria-label="Mute" aria-pressed="false"></button>
+      <button id="mute" data-mute class="disc" aria-label="Mute" aria-pressed="false"></button>
       <button id="resume" class="disc go" aria-label="Go on"></button>
       <button data-open="settings" class="disc" aria-label="Settings"></button>
       <button data-full class="disc"></button>

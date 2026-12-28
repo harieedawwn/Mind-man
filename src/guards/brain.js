@@ -10,7 +10,7 @@ import { moveBody, placeSafe } from '../core/move.js';
 import { covers, struck, takeSlot } from '../core/director.js';
 import { isHidden } from '../core/combat.js';
 import { judge, setMood } from '../core/mood.js';
-import { isSure, sight } from '../core/senses.js';
+import { faces, isSure, meets, sight } from '../core/senses.js';
 import { choose } from './intent.js';
 import { toward } from './nav.js';
 const HEAT = 0.14; // each harder run shortens the waits by this much
@@ -230,7 +230,7 @@ export function brain(def) {
       q.v = m.vx = m.vy = 0;
       return;
     }
-    if (q.st === 'lock' && (g.room !== q.room || g.cheat.peace)) {
+    if (q.st === 'lock' && (!meets(g, q) || g.cheat.peace)) {
       Object.assign(m, { ready: 1, plan: 0 }); // the hero left: no blow without a warning he can see
       enter(g, q, tune, 'idle');
     }
@@ -270,7 +270,7 @@ export function brain(def) {
       enter(g, q, tune, 'rest', hasty || m.mood === 'shaken' ? 0.3 : 1);
       m.ready = hasty ? 0 : tune.idle * 0.7;
     } else {
-      const hasty = m.again && def.temper.hasty && g.room === q.room && isSure(m) && !g.cheat.peace && !covers(g, q);
+      const hasty = m.again && def.temper.hasty && faces(g, q) && isSure(m) && !g.cheat.peace && !covers(g, q);
       if (hasty) return strike(g, q);
       enter(g, q, tune, 'idle');
       m.plan = 0;

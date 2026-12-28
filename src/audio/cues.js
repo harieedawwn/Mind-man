@@ -58,6 +58,7 @@ const EVENT_CUES = {
   claim: { sound: 'claim', rank: 5 },
   lift: { sound: 'lift', rank: 2, near: true },
   barred: { sound: 'shut', rank: 5, gap: 4 },
+  refuse: { why: 'the button answers with a dull press of its own (ui)' },
   room: { why: 'a new room is told by its guards and by the wall that shuts; a sound at every doorway would mean nothing after a minute' },
   'mood.calm': { why: 'nothing is about to happen, and the quiet says so' },
   'mood.curious': { why: 'notice and lose already said it in the same moment' },
@@ -79,6 +80,7 @@ const OWN = { 'commit.shade': { near: true } };
 export const UI_CUES = {
   press: { id: 'press', sound: 'press' },
   confirm: { id: 'confirm', sound: 'confirm' },
+  refuse: { id: 'refuse', sound: 'press', rate: 0.6 }, // lower and duller than a press
 };
 let table = null;
 

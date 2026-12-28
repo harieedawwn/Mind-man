@@ -80,7 +80,7 @@ svg {
   overflow: visible;
   color: var(--pale);
 }
-svg * {
+svg :where(*:not(.art, .art *)) {
   fill: currentColor;
   stroke: var(--ink);
   stroke-width: 2.4px;
@@ -93,6 +93,21 @@ svg .t {
 svg .d {
   fill: var(--ink);
   stroke: none;
+}
+svg .s {
+  fill: rgb(6 20 26 / 0.35);
+  stroke: none;
+}
+svg .l {
+  fill: #fff6cf;
+  stroke: none;
+}
+/* a picture that is the whole button */
+.disc svg.full {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
 }
 .disc {
   position: relative;
@@ -152,14 +167,19 @@ input:focus-visible {
 }
 #armor svg {
   width: 24px;
-  --tone: #b9c0bd;
-  color: #f4efe2;
+  --tone: #1fa383;
+  color: var(--gold);
 }
 #armor[data-n='0'] svg,
 #armor[data-n='1'] svg:nth-child(n + 2),
 #armor[data-n='2'] svg:nth-child(3) {
   color: #2a3138;
   --tone: #1d2329;
+}
+#armor[data-n='0'] svg .l,
+#armor[data-n='1'] svg:nth-child(n + 2) .l,
+#armor[data-n='2'] svg:nth-child(3) .l {
+  fill: none;
 }
 #bag {
   position: relative;
@@ -239,10 +259,6 @@ kbd {
   display: flex;
   gap: 12px;
 }
-#tools .disc svg {
-  width: 62%;
-  height: 62%;
-}
 #tools kbd {
   position: absolute;
   bottom: -5px;
@@ -259,7 +275,7 @@ kbd {
   background: conic-gradient(transparent calc(360deg - 360deg * var(--cd, 0)), rgb(7 8 11 / 0.72) 0);
 }
 .cool svg {
-  opacity: 0.6;
+  filter: grayscale(0.85) brightness(0.65);
 }
 #tools .on {
   border-color: var(--pale);

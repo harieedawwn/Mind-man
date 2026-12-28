@@ -1,4 +1,5 @@
 // Decoy: his shape runs on. Guards who see it believe it; a blow that finds it finds smoke, and he feels a fool.
+import art from './art/decoy.js';
 import { cos, sin } from '../core/math.js';
 import { changed } from '../core/loadout.js';
 import { addDecoy, tickDecoys } from '../core/lures.js';
@@ -13,7 +14,7 @@ export default {
   id: 'decoy',
   name: 'Decoy',
   line: 'Your shape runs on and guards go for it',
-  icon: '<g transform="translate(13.5 3)"><path class="t" d="M8 0l5 3 3 6-1.500 5 3 13h-17l3-13L2 9l1-6z"/><path class="d" d="M5 8h2.700v6H5zM10.300 8H13v6h-2.700z"/></g><g transform="translate(0 3)"><path d="M8 0l5 3 3 6-1.500 5 3 13h-17l3-13L2 9l1-6z"/><path class="d" d="M5 8h2.700v6H5zM10.300 8H13v6h-2.700z"/></g>',
+  icon: art,
   changes: [
     { id: 'trade', name: 'Second Self', line: 'Press again to be where it is' },
     { id: 'twins', name: 'Twins', line: 'Two run, one to each side' },
