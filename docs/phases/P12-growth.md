@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-28T01:45Z
 Needs: none
 Touches: src/growth/**, src/content/goods/**, src/content/hideout/**, src/content/relics/**, src/core/save.js, test/unit/growth*, test/unit/save*, tools/economy*, package.json
 Model: Opus 5.6 · medium — the reason to play again; data and rules that everything later stands on
