@@ -50,3 +50,6 @@ test('A guard on the far side of a door makes up his mind: 14 m from him he does
 test('A guard who meets a plinth at rest on his way gets round it', () => {
   assert.equal(runJob(jobAt(41)).problem, null);
 });
+test('A Ram who runs into the Warden during his entrance does not leave him on his knees', () => {
+  assert.equal(runJob(jobAt(811)).problem, null);
+});

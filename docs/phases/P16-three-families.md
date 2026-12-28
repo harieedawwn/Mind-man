@@ -47,7 +47,7 @@ The user liked all three casts and wants every one of them. The twelve guards of
 
 **Not reached**: `outside` (limit 12 cm) stands at 40 to 180 cm for guards that lean, lunge or have wings, about what the placeholders had. Forcing it would undo the acting the user approved. Arms, and feet in recorded blows, are over the limit too. Printed, not enforced. Remaining step: the manager picks one of the two ways in `docs/REQUESTS.md`.
 
-**Bugs found on the way, each with a test**: a second noise cut the warning of a waking plinth short; a guard 14 m from his goal turned back and forth in a doorway (job 126); a guard pushed for ever against one who stands (job 41).
+**Bugs found on the way, each with a test**: a second noise cut the warning of a waking plinth short; a guard 14 m from his goal turned back and forth in a doorway (job 126); a guard pushed for ever against one who stands (job 41); a Ram who hit the Warden during his entrance left him on his knees for its whole length (job 811, found by CI) - nothing touches him in it now.
 
 **Assumed**
 - A plinth at rest still notices as before, though it does not look about; blind ones made rooms trivial.

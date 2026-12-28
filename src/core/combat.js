@@ -83,7 +83,7 @@ function crumble(g, s, ang) {
 }
 /** A borrowed blow: the first staggers, one more soon after breaks his armour, the next takes him out of the job. */
 export function breakGuard(g, q, ang, by = null) {
-  if (q.felled || (q.broken > 0 && q.hurt < ONCE)) return;
+  if (q.felled || (g.scene && q === g.hunt.warden) || (q.broken > 0 && q.hurt < ONCE)) return; // nothing touches the Warden during his entrance: his own time stands still
   if (by) by.mind.fooled = 'friend';
   const last = q.wounds >= 2;
   if (!last) q.wounds = q.open > 0 ? 2 : 1;
