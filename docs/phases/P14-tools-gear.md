@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-28T01:45Z
 Needs: none
 Touches: src/tools/**, src/content/gear/**, src/core/loadout.js, src/core/perks.js, src/core/state.js, src/core/replay.js, src/core/commands.js, src/core/combat.js, src/view/setpieces.js, src/view/pieces.js, src/view/aim*, src/ui/hud.js, src/ui/input.js, src/dev/index.js, test/scenes/tools*, test/scenes/gear*, test/unit/replay*
 Model: Opus 5.6 · medium — the skill set replaces a dash: depth of play depends on it
