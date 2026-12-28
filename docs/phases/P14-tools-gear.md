@@ -33,7 +33,7 @@ Three slots, eight tools that play with each other and with the guards' minds, t
 
 **Built.** Loadout (`core/loadout.js`), `perk(g, id)` (`core/perks.js`), what gear does (`core/worn.js`), throwing and stopping (`core/forces.js`), what fools a guard (`core/lures.js`), five tools, 24 changes, 32 pieces (one file each), replay codes `MM2` with the whole job. Codes `MM1` still play; a newer one is refused in words. Dev page: "What he brings". Three HUD slots on Q, E, R, whatever tool is in them.
 
-**Table:** `P14-table.md`, 28 pairs and 32 guard cells. **Pictures:** `P14-icons.jpg`, `P14-tools.jpg`.
+**Table:** `docs/ref/tools-table.md`, 28 pairs and 32 guard cells. **Pictures:** `P14-icons.jpg`, `P14-tools.jpg`.
 
 **Released games that do it this way.** Decoy: Apex Legends (Mirage), Dishonored 2 (Doppelganger). Tether: Dishonored 2 (Domino), Just Cause 3. Push: Dishonored (Windblast), Half-Life 2 (gravity gun). Ping: Hitman (coin), Thief (noisemaker). Stasis: Zelda Breath of the Wild, Dead Space. One change fitted per tool: Hades, Dead Cells.
 
