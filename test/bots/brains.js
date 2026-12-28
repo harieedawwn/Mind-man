@@ -1,5 +1,5 @@
 // Five players with different habits. Each is (g, job, memory, dice) -> { x, y, focus, acts }. They see the state, never change it.
-import { GUARDS, packAim } from '../../src/rules.js';
+import { guardOf, packAim } from '../../src/rules.js';
 import { toward } from './path.js';
 
 /** Small seeded generator of its own: bots never touch the game's rng. */
@@ -7,7 +7,7 @@ export const dice = (seed) => {
   let s = (seed * 977 + 13) % 2147483647;
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 };
-const attackers = (g, room) => g.guards.filter((q) => q.room === room && !q.felled && GUARDS[q.type].spaced);
+const attackers = (g, room) => g.guards.filter((q) => q.room === room && !q.felled && guardOf(q).spaced);
 const isSeal = (room) => (s) => s.room === room && s.hp > 0;
 
 const inRoom = (g, room) => g.loot.filter((c) => g.level.roomAt(c.x, c.y) === room);

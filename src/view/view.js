@@ -7,6 +7,7 @@ import { makeCamera } from './camera.js';
 import { makeDecals } from './decals.js';
 import { makeParticles } from './particles.js';
 import { makePeople } from './people.js';
+import { makeMissiles } from './missiles.js';
 import { makeSetpieces } from './setpieces.js';
 import { makeEffects } from './effects/index.js';
 import { drawWarnings } from './warnings.js';
@@ -65,6 +66,7 @@ export function makeView(first) {
   const people = makePeople(scene, size, lightAt);
   const kit = { decal: decals.draw, rock: particles.rock, puff: particles.puff };
   const setpieces = makeSetpieces(scene, kit);
+  const missiles = makeMissiles(scene);
   const mood = makeMood();
   const thin = makeThin(kit);
   const effects = makeEffects(thin);
@@ -135,6 +137,7 @@ export function makeView(first) {
     if (posing) clock += dt - passed;
     const hero = people.draw(S, { dt: passed, heroDt, dead, clock, near: nearBody, puff: kit.puff });
     setpieces.draw(S, clock, near, hero);
+    missiles.draw(S.things, decals.draw, warm);
     blobs(S, !level.shadow, nearBody);
     drawWarnings(S, warning);
     drawBlows(S, kit);

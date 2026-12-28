@@ -272,7 +272,7 @@ export function brain(def) {
       enter(g, q, tune, 'fire');
       q.hit = false;
       const shape = def.begin(g, q);
-      emit(g, 'strike', q.x, q.y, { type: q.type, id: q.id, ang: q.ang, ...shape });
+      emit(g, 'strike', q.x, q.y, { type: q.type, id: q.id, ang: q.ang, move: def.move, ...shape });
       def.land?.(g, q);
     } else if (q.st === 'fire') {
       judge(g, q);

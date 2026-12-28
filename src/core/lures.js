@@ -1,6 +1,6 @@
 // What guards take for the hero: his running shape (Decoy), a sound (Ping), the bag on the floor. quarry() is asked by senses.js.
 import { TUNE } from '../content/tuning.js';
-import { GUARDS } from './registry.js';
+import { guardOf } from './registry.js';
 import { angDiff, atan2, cos, dist, sin } from './math.js';
 import { burst } from './forces.js';
 import { moveBody, placeSafe } from './move.js';
@@ -35,7 +35,7 @@ export function strikeDecoys(g, q, gapTo) {
 function touched(g, d, dt) {
   for (const q of g.guards) {
     if (q.st !== 'fire' || q.still > 0 || q.room !== g.room) continue;
-    const def = GUARDS[q.type];
+    const def = guardOf(q);
     const gap = dist(d.x - q.x, d.y - q.y);
     if (def.steers && gap < q.r + d.r) return popDecoy(g, d, q);
     if (def.spaced || !(gap < def.tune.radius)) continue;

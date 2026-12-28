@@ -9,8 +9,9 @@ import warden from './warden/index.js';
 import locks from './families/locks.js';
 import plinths from './families/plinths.js';
 import stayed from './families/stayed.js';
+import watch from './families/watch/index.js';
 
-const FAMILIES = { plinths, locks, stayed };
+const FAMILIES = { watch, plinths, locks, stayed };
 const dressed = Object.entries(FAMILIES).flatMap(([family, looks]) =>
   [headsman, ram, lodestar, shade].map((job) => ({ ...job, ...looks[job.id], id: `${job.id}.${family}`, job: job.id, family })),
 );

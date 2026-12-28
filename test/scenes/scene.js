@@ -32,8 +32,9 @@ class Scene {
     );
     return this.tick();
   }
-  /** A guard at (x, y), already awake. The last one is this.q. */
-  guard(type, x, y) {
+  /** A guard at (x, y), already awake. The last one is this.q. A job alone means the one of the Watch, who has the first blow of his job. */
+  guard(who, x, y) {
+    const type = who.includes('.') || who === 'warden' ? who : `${who}.watch`;
     this.do('spawn', type, Math.round(x * 100), Math.round(y * 100)).tick();
     this.q = this.g.guards.at(-1);
     return this;

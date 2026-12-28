@@ -29,6 +29,14 @@ const SETS = {
     ['stir', { ...calm, stance: 'stir' }],
   ],
   gestures: ['double', 'point', 'stamp', 'scream', 'still', 'trudge'].map((g) => mood(g, { mood: 'hunting', stance: g })),
+  // --set blow --move quake: the four phases of a move, on any body (actors/moves.js)
+  blow: [
+    ['lock', { st: 'lock', runs: 1.3 }],
+    ['commit', { st: 'commit', runs: 1.4 }],
+    ['fire', { st: 'fire', runs: 2.2 }],
+    ['fire2', { st: 'fire', runs: 1.3 }],
+    ['rest', { st: 'rest', runs: 2.6 }],
+  ].map(([n, s]) => [n, { mood: 'hunting', stance: 'stalk', move: o.move, ...s }]),
   down: [
     ['dazed', { st: 'broken', mood: 'hunting', stance: 'dazed', runs: 2.2 }],
     ['armour', { st: 'broken', mood: 'hunting', stance: 'dazed', wounds: 2, runs: 2.2 }],

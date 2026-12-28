@@ -1,6 +1,6 @@
 // Plain copies of what a renderer needs. The view draws snapshots and never touches the state.
 import { TUNE } from '../content/tuning.js';
-import { GUARDS, TOOLS } from './registry.js';
+import { guardOf, TOOLS } from './registry.js';
 import { atRest } from './families.js';
 import { angDiff, dist } from './math.js';
 const PHASE = { lock: 0, commit: 1, fire: 2 };
@@ -14,7 +14,7 @@ function stanceOf(q) {
   return q.mind.beat || q.mind.stance;
 }
 function pose(q) {
-  const def = GUARDS[q.type];
+  const def = guardOf(q);
   const own = {
     id: q.id,
     type: q.type,
@@ -36,6 +36,7 @@ function pose(q) {
     still: q.still > 0,
     wounds: q.wounds || 0, // 2: his armour is broken
   };
+  if (def.move) own.move = def.move; // how the body does it: actors/moves.js
   const blow = def.blow?.(q);
   if (blow) own.blow = blow;
   if (q.close) own.close = true;
@@ -51,7 +52,7 @@ function warnings(g) {
   for (const q of g.guards) {
     const ph = PHASE[q.st];
     if (ph === undefined || q.broken > 0 || q.crash > 0) continue;
-    const shape = GUARDS[q.type].warn?.(q, ph);
+    const shape = guardOf(q).warn?.(q, ph);
     if (shape) list.push({ ...shape, id: q.id, ph, p: q.p });
   }
   return list;
@@ -117,6 +118,7 @@ export function snapshot(g, aim = null) {
     bars: g.bars.map((b) => ({ ...b, life: b.life / b.full })),
     anchor: g.anchor && { ...g.anchor, life: g.anchor.life / g.anchor.full },
     kit: kitView(g),
+    things: g.things || [], // what moves throw or leave: view/missiles.js
     aim: aim ? TOOLS[aim.tool]?.aim?.(g, aim.ang) || [] : [],
   };
 }

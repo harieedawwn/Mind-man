@@ -1,5 +1,5 @@
 // Being thrown, stunned and held still: what tools and gear do to bodies without a blow. Nobody is ever wounded here.
-import { GUARDS } from './registry.js';
+import { guardOf } from './registry.js';
 import { angDiff, atan2, clamp, cos, dist, sin } from './math.js';
 import { isAwake, isHidden } from './combat.js';
 import { moveBody, settle } from './move.js';
@@ -21,7 +21,7 @@ export function shove(g, o, ang, far) {
   if (o.type) {
     if (!movable(o) || o.still > 0) return false;
     if (o.st === 'fire') {
-      if (!GUARDS[o.type].steers) return false;
+      if (!guardOf(o).steers) return false;
       o.ang += clamp(angDiff(ang, o.ang), -BEND, BEND);
       return true;
     }
@@ -82,7 +82,7 @@ export function isHeld(g, q, dt) {
   q.still -= dt;
   if (q.still > 0) return true;
   // a blow that comes back into time still keeps its distance from the others
-  if (q.st === 'commit' && GUARDS[q.type].spaced && !takeSlot(g, q.time)) {
+  if (q.st === 'commit' && guardOf(q).spaced && !takeSlot(g, q.time)) {
     q.still = 0.05;
     return true;
   }

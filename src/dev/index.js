@@ -1,5 +1,6 @@
 // The dev page (?dev): a closed button until it is opened. Lists come from the registries, so new content shows up by itself.
-import { GUARDS } from '../core/registry.js';
+import { FAMILIES } from '../core/families.js';
+import { GUARDS, guardOf } from '../core/registry.js';
 import { TICK } from '../core/step.js';
 import { element } from '../ui/dom.js';
 import { cues } from '../audio/cues.js';
@@ -42,7 +43,14 @@ export function startDev(app) {
   }
   const speed = slider('Speed', 0, 2, 0.05, 1, (v) => (game.speed = v));
   const guards = section('Guards', [
-    row(Object.values(GUARDS).map((q) => button(q.name, () => act('spawn', q.id, ...ahead())))),
+    row([button(GUARDS.warden.name, () => act('spawn', 'warden', ...ahead()))]),
+    ...FAMILIES.map((family) =>
+      row(
+        ['headsman', 'ram', 'lodestar', 'shade'].map((type) =>
+          button(`${guardOf({ type, family }).name.replace('The ', '')} · ${family}`, () => act('spawn', `${type}.${family}`, ...ahead())),
+        ),
+      ),
+    ),
     element('div', { className: 'dev-list' }),
   ]);
   const play = section('Play', [
@@ -99,7 +107,7 @@ export function startDev(app) {
     const key = here.map((q) => q.id).join();
     if (key === listed) return;
     listed = key;
-    guards.lastChild.replaceChildren(...here.map((q) => button(`Remove ${GUARDS[q.type].name} ${q.id}`, () => act('remove', q.id))));
+    guards.lastChild.replaceChildren(...here.map((q) => button(`Remove ${guardOf(q).name} ${q.id}`, () => act('remove', q.id))));
   }
   return {
     frame() {

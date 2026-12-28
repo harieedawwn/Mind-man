@@ -9,6 +9,20 @@ const DANGER = {
     const d = w.r * 2 + 0.4;
     decal('circle', w.x, w.y, 0, d, d, { size: [w.r], p: w.p, ph: w.ph, fill: CEL.dangerFill, c: CEL.danger });
   },
+  /** A slice: x, y, ang, r, wide = the whole angle. */
+  fan: (decal, w) => {
+    const d = w.r * 2 + 0.4;
+    decal('fan', w.x, w.y, w.ang, d, d, { size: [w.r, w.wide / 2], p: w.p, ph: w.ph, fill: CEL.dangerFill, c: CEL.danger });
+  },
+  /** Between two circles, r and inner; inside is safe. */
+  band: (decal, w) => {
+    const d = w.r * 2 + 0.4;
+    decal('band', w.x, w.y, 0, d, d, { size: [w.r, w.inner], p: w.p, ph: w.ph, fill: CEL.dangerFill, c: CEL.danger });
+  },
+  /** Several shapes of one move: w.parts, each with its own k. */
+  many: (decal, w) => {
+    for (const o of w.parts) DANGER[o.k](decal, { ...o, p: w.p, ph: w.ph });
+  },
   field: (decal, w) => {
     const power = w.ph === 2 ? Math.min(1, w.p * 5, (1 - w.p) * 6) : w.p;
     decal('field', w.x, w.y, 0, w.r * 2, w.r * 2, { size: [w.r], p: power, ph: w.ph, c: CEL.force });

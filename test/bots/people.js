@@ -1,6 +1,6 @@
 // Players with human limits, for the balance table. Same shape as the characters of brains.js: play(g, job, memory, dice) -> input.
 // They act on what they saw a moment ago, watch only so many dangers at once and miss a little. What they want is a plan.
-import { GUARDS, TOOLS, blockedBy, packAim } from '../../src/rules.js';
+import { guardOf, TOOLS, blockedBy, packAim } from '../../src/rules.js';
 import { toward } from './path.js';
 
 /** react: seconds until something seen changes what the hands do. aim: error in radians. follows: dangers watched at once.
@@ -29,7 +29,7 @@ const seen = (g) =>
     .map((q) => {
       const ph = { lock: 0, commit: 1, fire: 2 }[q.st];
       const dazed = q.broken > 0 || q.crash > 0;
-      const warn = ph !== undefined && !dazed ? GUARDS[q.type].warn(q, Math.min(ph, 1)) : null;
+      const warn = ph !== undefined && !dazed ? guardOf(q).warn(q, Math.min(ph, 1)) : null;
       return { id: q.id, type: q.type, room: q.room, x: q.x, y: q.y, ph, dazed, warn, sees: !!q.mind?.sees };
     });
 
@@ -159,7 +159,7 @@ const barred = (g, m) => {
 /** Between a guard and a stone, close to the stone. A new pair when this one does not work. */
 function baitAt(g, m) {
   const seals = g.seals.filter((s) => s.room === g.room && s.hp > 0);
-  const strikers = g.guards.filter((q) => q.room === g.room && !q.felled && GUARDS[q.type].spaced);
+  const strikers = g.guards.filter((q) => q.room === g.room && !q.felled && guardOf(q).spaced);
   if (!seals.length || !strikers.length) return null;
   if (strikers.every((q) => q.mind.mood === 'calm' || q.mind.mood === 'curious')) {
     const q = strikers[0]; // nobody is after him: he shows himself

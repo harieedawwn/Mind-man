@@ -1,6 +1,6 @@
 // Makes and resets the game state. Everything the rules remember is in this one plain object.
 import { TUNE } from '../content/tuning.js';
-import { GUARDS, TOOLS } from './registry.js';
+import { GUARDS, guardOf, TOOLS } from './registry.js';
 import { familyOf } from './families.js';
 import { columnLimits, makeColumns } from './columns.js';
 import { makeLevel } from './level.js';
@@ -139,9 +139,11 @@ const LATER = [
   ...['home', 'wounds', 'open', 'mind', 'felled', 'blind', 'near', 'grazed', 'outsider', 'mate', 'emptied'],
   ...['cds', 'learning', 'knows', 'mark', 'close', 'fixed', 'back', 'swept', 'ox', 'oy', 'throwAng', 'throws', 'second', 'took', 'paid'],
 ];
-export function addGuard(g, type, room, hx, hy) {
+/** who: a job ("ram"), or a job in the clothes of a family wherever he stands ("ram.locks"). */
+export function addGuard(g, who, room, hx, hy) {
+  const [type, dressed] = who.split('.');
   if (!GUARDS[type]) throw new Error(`unknown guard ${type}`);
-  const q = { id: g.nextId++, type, family: familyOf(g, room), room, hx, hy, r: GUARDS[type].r };
+  const q = { id: g.nextId++, type, family: dressed || familyOf(g, room), room, hx, hy, r: GUARDS[type].r };
   for (const k of LATER) q[k] = undefined;
   g.guards.push(q);
   resetGuard(g, q);
@@ -159,8 +161,8 @@ function thinOut(g) {
   const n = (g.falls[g.checkpoint] = (g.falls[g.checkpoint] || 0) + 1);
   if (n % ENOUGH) return;
   const here = g.guards.filter((q) => (q.home ?? q.room) === g.checkpoint && !q.felled);
-  const strikers = here.filter((q) => GUARDS[q.type].spaced);
-  const leaves = strikers.length > 1 ? strikers.at(-1) : here.find((q) => !GUARDS[q.type].spaced);
+  const strikers = here.filter((q) => guardOf(q).spaced);
+  const leaves = strikers.length > 1 ? strikers.at(-1) : here.find((q) => !guardOf(q).spaced);
   if (leaves) g.guards = g.guards.filter((q) => q !== leaves);
 }
 /** Back to the entrance of the room you died in. Broken seals and open doors stay. */

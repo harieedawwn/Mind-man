@@ -15,7 +15,7 @@ const BY_GUARD = ['notice', 'spot', 'lose', 'wake', 'signal', 'felled', 'windup'
 
 test('every event has a sound that exists, or a stated reason for silence', () => {
   for (const k of Object.keys(EVENTS)) {
-    const types = BY_GUARD.includes(k) || k === 'mood' ? Object.keys(GUARDS) : [undefined];
+    const types = BY_GUARD.includes(k) || k === 'mood' ? Object.keys(GUARDS).filter((id) => !id.includes('.')) : [undefined];
     for (const type of types) {
       for (const mood of k === 'mood' ? MOODS : [undefined]) {
         const cue = cueFor({ k, type, mood });
@@ -31,7 +31,9 @@ test('every event has a sound that exists, or a stated reason for silence', () =
 });
 test('no two guards share a sound for what they think and do', () => {
   for (const k of ['notice', 'spot', 'lose', 'windup', 'commit', 'strike']) {
-    const used = Object.keys(GUARDS).map((type) => cueFor({ k, type }).sound);
+    const used = Object.keys(GUARDS)
+      .filter((id) => !id.includes('.'))
+      .map((type) => cueFor({ k, type }).sound);
     assert.equal(new Set(used).size, used.length, k);
   }
 });

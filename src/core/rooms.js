@@ -1,6 +1,6 @@
 // Rooms while he is in them: what entering means, doors that open for him, strongrooms that shut, guards who change places.
 import { CONDITIONS } from '../content/rooms/conditions.js';
-import { GUARDS } from './registry.js';
+import { guardOf } from './registry.js';
 import { dist } from './math.js';
 import { emit } from './events.js';
 import { openDoor } from './combat.js';
@@ -80,7 +80,7 @@ function meet(g, i) {
   });
 }
 
-const strikers = (g, room, where) => g.guards.some((q) => where(q) === room && GUARDS[q.type].spaced && !q.felled);
+const strikers = (g, room, where) => g.guards.some((q) => where(q) === room && guardOf(q).spaced && !q.felled);
 const inside = (q) => q.room;
 const owner = (q) => q.home ?? q.room;
 /** A strongroom closes once he is well inside with somebody who can break its stones (lured out, they leave it open), opens when its stones are broken, and forgets him when a tool took him out. */

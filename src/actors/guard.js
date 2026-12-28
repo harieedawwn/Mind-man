@@ -3,6 +3,7 @@
 import { clamp, lerp } from './ease.js';
 import { embody, memory, riseOf, think } from './acting.js';
 import { mixInto, warmClips } from './mix.js';
+import { momentsOf } from './moves.js';
 import { cast } from './pose.js';
 const BLOW = { lock: 1, commit: 1, fire: 1, rest: 1 };
 const LONG_AGO = 99;
@@ -45,7 +46,8 @@ export function guardPose(part) {
       if (st === 'broken' || st === 'crash') {
         extra = q.wounds > 1 ? dazed.broken : dazed.dazed;
         at = p;
-      } else part.act(a, q, out);
+      } else if ((extra = momentsOf(q.move, st) || null)) at = p;
+      else part.act(a, q, out);
     }
     a.wear(q.wounds > 1, a.met, dt);
     a.decor?.userData.wear?.(q);

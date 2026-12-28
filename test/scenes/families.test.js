@@ -12,7 +12,7 @@ function vault(s, type) {
   for (const q of s.g.guards.filter((o) => o.room === 1)) s.do('remove', q.id);
   s.g.strong[1] = 'clear';
   const r = s.g.level.rooms[1];
-  return s.guard(type, r.x + r.w / 2, r.y + r.h / 2 + 3);
+  return s.guard(`${type}.locks`, r.x + r.w / 2, r.y + r.h / 2 + 3);
 }
 
 test('no strongroom and no common room mixes families, whatever the seed, the heat and the change of patrol', () => {
@@ -22,7 +22,7 @@ test('no strongroom and no common room mixes families, whatever the seed, the he
       g.level.rooms.forEach((r, room) => {
         const own = new Set(g.guards.filter((q) => !q.outsider && (q.home ?? q.room) === room).map((q) => q.family));
         assert.ok(own.size <= 1, `seed ${seed} room ${room}: ${[...own]}`);
-        for (const f of own) assert.equal(f, r.strong ? 'locks' : 'plinths');
+        for (const f of own) assert.ok(r.strong ? f === 'locks' : f === 'plinths' || f === 'watch');
       });
       assert.ok([g.hunt.warden, ...g.hunt.pairs.flatMap((o) => o.who)].every((q) => q.family === 'stayed'));
     };
@@ -34,7 +34,7 @@ test('no strongroom and no common room mixes families, whatever the seed, the he
 });
 for (const type of ['headsman', 'ram', 'lodestar', 'shade'])
   scene(`Plinths: a ${type} at rest does not move, and stone grinds before he does`, (s) => {
-    s.room('empty').hero(21, 15).do('cheat', 'peace', 1).guard(type, 6, 5).run(0.2);
+    s.room('empty').hero(21, 15).do('cheat', 'peace', 1).guard(`${type}.plinths`, 6, 5).run(0.2);
     const at = { x: s.q.x, y: s.q.y, ang: s.q.ang };
     s.hero(s.q.x, s.q.y - 1.3); // one step away, behind his back
     for (let i = 0; i < 600 && !s.events.some((e) => e.k === 'wake' && e.stir); i++) {

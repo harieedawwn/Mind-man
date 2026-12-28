@@ -25,6 +25,8 @@ const EVENT_CUES = {
   wake: { sound: 'wake', rank: 1 },
   'wake.stir': { sound: 'wake', rank: 6, rate: 1.15 }, // stone grinds: something here is no furniture
   hoof: { sound: 'hoof', rank: 7, moves: 'strike' },
+  land: { sound: 'crash', rank: 7, rate: 0.8, duck: [0.6, 0.3] },
+  wave: { sound: 'chip', rank: 6, rate: 0.55 },
   crash: { sound: 'crash', rank: 7, ends: 'strike', duck: [0.6, 0.3] },
   break: { sound: 'break', rank: 5, stops: ['windup', 'commit', 'strike'], climb: 'trick' },
   chip: { sound: 'chip', rank: 5 },

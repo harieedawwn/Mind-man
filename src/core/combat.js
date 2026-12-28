@@ -1,6 +1,6 @@
 // What a blow does: to the hero, to a guard, to a seal. Guards decide when and where; this file decides the result.
 import { TUNE } from '../content/tuning.js';
-import { GUARDS } from './registry.js';
+import { guardOf } from './registry.js';
 import { PI, clamp, cos, dist, segDist, sin } from './math.js';
 import { blockedBy } from './move.js';
 import { emit } from './events.js';
@@ -13,7 +13,7 @@ const OPEN = 12; // seconds after a stagger in which the next borrowed blow brea
 const BODY = 2.3; // metres a fallen guard covers from where he stood
 const ONCE = 0.6; // one blow counts once
 
-export const isHidden = (q) => !!GUARDS[q.type].hidden?.(q);
+export const isHidden = (q) => !!guardOf(q).hidden?.(q);
 export const isAwake = (q) => q.st !== 'sleep';
 export const addFocus = (g, n) => {
   g.focus = clamp(g.focus + n, 0, 100);
@@ -87,7 +87,7 @@ export function breakGuard(g, q, ang, by = null) {
   if (by) by.mind.fooled = 'friend';
   const last = q.wounds >= 2;
   if (!last) q.wounds = q.open > 0 ? 2 : 1;
-  q.open = GUARDS[q.type].window || OPEN;
+  q.open = guardOf(q).window || OPEN;
   q.broken = q.broken > 0 ? Math.max(q.broken, ONCE) : TUNE.stagger; // hit on his knees he does not stay down longer
   q.crash = 0;
   q.st = 'rest';
@@ -115,7 +115,7 @@ function roomToLie(g, q, a) {
 }
 /** The way he turns so that he lies on free floor: the smallest turn that will do. */
 function turnToFall(g, q) {
-  const falls = GUARDS[q.type].falls || 0;
+  const falls = guardOf(q).falls || 0;
   let best = 0;
   let most = 0;
   for (let i = 0; i < 16; i++) {
@@ -132,7 +132,7 @@ function fell(g, q, ang) {
   q.broken = 0;
   q.st = 'sleep';
   emit(g, 'felled', q.x, q.y, { type: q.type, id: q.id });
-  if (g.guards.some((o) => o.home === q.home && !o.felled && GUARDS[o.type].spaced)) return;
+  if (g.guards.some((o) => o.home === q.home && !o.felled && guardOf(o).spaced)) return;
   for (const s of g.seals) if (s.room === q.home && s.hp > 0) crumble(g, s, ang);
 }
 

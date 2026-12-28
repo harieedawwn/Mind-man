@@ -6,7 +6,7 @@ import { breakColumn } from '../core/columns.js';
 import { stun } from '../core/forces.js';
 import { changed } from '../core/loadout.js';
 import { moveBody } from '../core/move.js';
-import { GUARDS } from '../core/registry.js';
+import { guardOf } from '../core/registry.js';
 import { tell } from '../core/tool-events.js';
 import { lasting } from '../core/worn.js';
 import { shareOf } from '../core/perks.js';
@@ -24,13 +24,13 @@ function ends(g, ang) {
   const b = from(guards) || (a.type && (from(stones(g)) || from(g.loot))) || g.p;
   return [a, b];
 }
-const isFixed = (g, o) => o.hp !== undefined || o.still > 0 || (o.type && o.st === 'fire' && !GUARDS[o.type].steers);
+const isFixed = (g, o) => o.hp !== undefined || o.still > 0 || (o.type && o.st === 'fire' && !guardOf(o).steers);
 function isThere(g, o) {
   if (o === g.p) return true;
   if (o.type) return g.guards.includes(o) && !o.felled;
   return o.hp === undefined ? g.loot.includes(o) : o.hp > 0;
 }
-const isCharging = (q) => q.type && GUARDS[q.type].steers && q.st === 'fire' && q.v > tune.fast && !(q.still > 0);
+const isCharging = (q) => q.type && guardOf(q).steers && q.st === 'fire' && q.v > tune.fast && !(q.still > 0);
 /** A charge at the end of the rope: whoever is tied to it pays. Stone or a guard held still: he does. */
 function yank(g, q, o) {
   const away = atan2(q.y - o.y, q.x - o.x);

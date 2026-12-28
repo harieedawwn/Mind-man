@@ -2,7 +2,7 @@
 // draw(kind, x, y, ang, w, h, { size, p, ph, fill, seed, c, c2 }): size = [a, b], measures of the shape; p = progress 0..1.
 import * as T from 'three';
 const POOL = 32;
-const KIND = { lane: 0, circle: 1, field: 2, crack: 3, slam: 4, streak: 5, bar: 6, ring: 7, glow: 8, arc: 9 };
+const KIND = { lane: 0, circle: 1, field: 2, crack: 3, slam: 4, streak: 5, bar: 6, ring: 7, glow: 8, arc: 9, fan: 10, band: 11 };
 const VS = `varying vec2 q; uniform vec4 uD;
 void main(){ q = position.xz * uD.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
 // uD = plane width, height, size a, size b.  uE = progress, phase, fill, seed.
@@ -35,6 +35,22 @@ float field(){
   float streak = smoothstep(.72, .95, s) * smoothstep(1., .96, s) * step(.55, h1(k)) * smoothstep(.0, .3, r / R) * (1. - r / R * .6);
   return (rim * .8 + streak * smoothstep(.5, .3, abs(fract(an * 6.366) - .5)) + .10 * (1. - r / R)) * p;
 }
+float fan(){ // a slice of a circle, u along his aim; size = radius, half the angle
+  float r = length(q), R = uD.z, an = abs(atan(q.y, q.x)), H = uD.w, side = (an - H) * r;
+  if (r > R + .1 || side > .1) discard;
+  float in_ = step(r, R) * step(an, H);
+  float rim = max(smoothstep(px * 1.2, 0., abs(r - R) - .04) * step(an, H), smoothstep(px * 1.2, 0., abs(side) - .035) * step(r, R));
+  if (ph > .5) return rim + in_ * mix(fillA, fillA + .4, step(r, R * p));
+  float dash = step(.45, fract((r + atan(q.y, q.x) * R) * .9 - uT * .5));
+  return rim * mix(.3, .95, dash) * smoothstep(0., .25, p) + in_ * fillA * .45 * p * (r / R);
+}
+float band(){ // danger between two circles, safe inside; size = outer, inner
+  float r = length(q), R = uD.z, I = uD.w;
+  if (r > R + .1 || r < I - .1) discard;
+  float rim = max(smoothstep(px * 1.2, 0., abs(r - R) - .04), smoothstep(px * 1.2, 0., abs(r - I) - .04)), in_ = step(r, R) * step(I, r);
+  if (ph > .5) return rim + in_ * mix(fillA, fillA + .4, step(r, mix(I, R, p)));
+  return rim * mix(.3, .95, step(.5, fract(atan(q.y, q.x) * 3.8197 + uT * .25))) * smoothstep(0., .25, p) + in_ * fillA * .5 * p;
+}
 float crack(){
   float u = q.x + uD.x * .5, L = uD.w, f = uE.y;
   if (u > min(L, f) || u < .5) discard;
@@ -65,7 +81,7 @@ float arc(){ return smoothstep(.1, 0., abs(length(q) - .75 - p * .3)) * smoothst
 void main(){
   p = uE.x; ph = uE.y; fillA = uE.z; sd = uE.w; c = uC; px = fwidth(q.x) + fwidth(q.y);
   float a = uK == 0 ? lane() : uK == 1 ? circle() : uK == 2 ? field() : uK == 3 ? crack() : uK == 4 ? slam() : uK == 5 ? streak()
-    : uK == 6 ? step(abs(q.y), .05) * .9 : uK == 7 ? ring() : uK == 8 ? glow() : arc();
+    : uK == 6 ? step(abs(q.y), .05) * .9 : uK == 7 ? ring() : uK == 8 ? glow() : uK == 9 ? arc() : uK == 10 ? fan() : band();
   if (a < .01) discard;
   gl_FragColor = vec4(c, min(a, 1.));
   #include <colorspace_fragment>

@@ -6,7 +6,7 @@ import { emit } from '../core/events.js';
 import { shove } from '../core/forces.js';
 import { changed } from '../core/loadout.js';
 import { settle } from '../core/move.js';
-import { GUARDS } from '../core/registry.js';
+import { guardOf } from '../core/registry.js';
 import { lasting } from '../core/worn.js';
 import { gesture, toDanger } from './targets.js';
 const tune = { cd: 7, life: 5, ahead: 1.4, half: 1.5, danger: 11, waits: 16, near: 1.1, throw: 3 };
@@ -22,7 +22,7 @@ function wall(g, ang) {
 /** Whose blow ended in this wall just now: a charge that crashed, or a strike along the floor that got no further. */
 function struckBy(g, b) {
   return g.guards.find((q) => {
-    if (q.crash > 0) return q.crash === GUARDS[q.type].tune.crash && segDist(q.x, q.y, b.x1, b.y1, b.x2, b.y2) < q.r + 0.5;
+    if (q.crash > 0) return q.crash === guardOf(q).tune.crash && segDist(q.x, q.y, b.x1, b.y1, b.x2, b.y2) < q.r + 0.5;
     if (q.st !== 'fire' || !(q.front > 0) || q.front < q.reach) return false;
     const [x, y] = [q.x + cos(q.ang) * q.reach, q.y + sin(q.ang) * q.reach];
     return segDist(x, y, b.x1, b.y1, b.x2, b.y2) < 0.6;

@@ -1,7 +1,7 @@
 // Moods and what causes them: calm, curious, hunting, furious or shaken, calm again. Every change has a cause in one word.
 import { emit } from './events.js';
 import { STIR, atRest } from './families.js';
-import { GUARDS } from './registry.js';
+import { guardOf } from './registry.js';
 import { believe, isSure } from './senses.js';
 import { dist, PI } from './math.js';
 import { alert, share } from './threat.js';
@@ -68,7 +68,7 @@ export const freshMind = (q) => ({
   hold: 0,
   full: 1,
 });
-export const temper = (q) => GUARDS[q.type].temper;
+export const temper = (q) => guardOf(q).temper;
 
 export function setMood(g, q, mood, why) {
   const m = q.mind;
@@ -164,7 +164,7 @@ export function trick(g, q, why) {
   const m = q.mind;
   Object.assign(m, { misses: 0, trick: TRICKED, again: true });
   setMood(g, q, temper(q).tricked, why);
-  GUARDS[q.type].tricked?.(g, q, why);
+  guardOf(q).tricked?.(g, q, why);
 }
 /** At the end of a blow: did he make a fool of himself? */
 export function judge(g, q) {

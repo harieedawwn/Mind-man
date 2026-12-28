@@ -1,6 +1,6 @@
 // The map in the corner: rooms he knows as solid shapes, himself, doors, chests, strongrooms, the way out. No words.
 // Small it shows what is around him, large (tap or M) all he knows. Reads the state, changes nothing.
-import { GUARDS } from '../core/registry.js';
+import { guardOf } from '../core/registry.js';
 import { ENTERED } from '../core/state.js';
 import { $, element } from './dom.js';
 const SMALL = 110; // px
@@ -132,7 +132,7 @@ export function makeMinimap() {
       COLOUR.gold,
     );
   function sees(g, q) {
-    if (GUARDS[q.type].hidden?.(q)) return false;
+    if (guardOf(q).hidden?.(q)) return false;
     if (level.conditions.includes('blackout') && Math.hypot(q.x - g.p.x, q.y - g.p.y) > SIGHT) return false;
     return level.zoneAt(q.x, q.y) === level.zoneAt(g.p.x, g.p.y);
   }

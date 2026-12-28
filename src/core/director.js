@@ -1,6 +1,6 @@
 // The director: blows stay apart in time, every hunter has a part of his own, pressure is followed by a rest.
 import { TUNE } from '../content/tuning.js';
-import { GUARDS } from './registry.js';
+import { guardOf } from './registry.js';
 import { dist } from './math.js';
 import { faces, isSure, meets } from './senses.js';
 import { onlooker } from './entrance.js';
@@ -44,14 +44,14 @@ export function mayAttack(g, q) {
 
 const part = (n) => n - Math.floor(n);
 function fits(g, q, role, hunters) {
-  const own = GUARDS[q.type].temper.roles[role] ?? 0.2;
+  const own = guardOf(q).temper.roles[role] ?? 0.2;
   const m = q.mind;
   if (role === 'guard' && !g.loot.some((c) => g.level.roomAt(c.x, c.y) === q.room)) return -9;
   if ((role === 'shield' || role === 'drive') && hunters.length < 2) return -9;
   let s = own + (m.role === role ? 0.8 : 0) + part(q.id * 0.618034 + g.seed * 0.137) * 0.01;
   if (role === 'cut' && hunters.length > 1) s += 1; // the second one takes the other door
   if (role === 'press') s += 2 - dist(m.ax - q.x, m.ay - q.y) * 0.05 - (m.tired > 0 ? 1.6 : 0) - (q.broken > 0 || q.crash > 0 ? 4 : 0);
-  if (role === 'press' && GUARDS[q.type].spaced && m.waited > IMPATIENT) s += 6;
+  if (role === 'press' && guardOf(q).spaced && m.waited > IMPATIENT) s += 6;
   return s;
 }
 /** Best fit first; a part that is taken is gone. */
