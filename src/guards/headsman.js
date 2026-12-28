@@ -2,8 +2,8 @@
 import { cos, dist, sin } from '../core/math.js';
 import { reach, strike } from '../core/combat.js';
 import { noise, sight } from '../core/senses.js';
-import { brain, toHero, turn } from './brain.js';
-const tune = { idle: 2, lock: 1.25, commit: 0.6, fire: 0.6, rest: 1.7, width: 1.15, length: 13, speed: 30, windup: 0.1 };
+import { ahead, brain, turn } from './brain.js';
+const tune = { idle: 2, lock: 1.25, commit: 0.6, fire: 0.6, rest: 1.7, width: 1.15, length: 13, speed: 30, windup: 0.1, lead: 1.25 };
 
 export default brain({
   id: 'headsman',
@@ -12,6 +12,7 @@ export default brain({
   keep: 6,
   pace: 1.5,
   spaced: true,
+  ground: true, // his blow runs along the floor
   tune,
   // Cold and proud: exact steps, never a run. He would rather wait than miss.
   temper: {
@@ -31,12 +32,13 @@ export default brain({
   dare(g, q, d) {
     const m = q.mind;
     if (d > 11.5 || m.unseen > 0.5) return '';
-    if (m.waited > 3) return 'waited long enough';
-    if (d < 1.2 || !sight(g, q.x, q.y, m.ax, m.ay)) return '';
+    const clean = sight(g, q.x, q.y, m.ax, m.ay, true);
+    if (m.waited > (clean ? 3 : 7)) return 'waited long enough';
+    if (d < 1.2 || !clean) return '';
     return d < q.r + 7.5 && m.waited > 0.4 ? 'the line is clean' : '';
   },
   track(g, q, dt) {
-    turn(q, toHero(g, q), q.p < 0.8 ? 6 : 2.5, dt);
+    turn(q, ahead(g, q, tune.lead), q.p < 0.8 ? 6 : 2.5, dt);
     q.reach = reach(g, q.x, q.y, q.ang, tune.length, tune.width);
   },
   begin(g, q) {

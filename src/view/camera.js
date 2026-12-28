@@ -6,6 +6,7 @@ import { clamp } from './curves.js';
 const KICK = {
   hurt: 0.75,
   seal: 0.7,
+  chip: 0.35,
   break: 0.55,
   crash: 0.55,
   column: 0.25,

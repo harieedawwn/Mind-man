@@ -25,6 +25,20 @@ const MIGRATE = {
   // version 1 knew no settings
   1: (old) => ({ ...old, v: 2, measured: null, settings: { ...SETTINGS } }),
 };
+/** What each setting may be: a level that no longer exists or a number from nowhere must not stop the game from starting. */
+const ALLOWED = {
+  quality: ['auto', 'low', 'medium', 'high'],
+  side: ['left', 'right'],
+  size: [0.5, 2],
+  fps: [0, 240],
+};
+function fits(key, value) {
+  if (typeof value !== typeof SETTINGS[key] || Number.isNaN(value)) return false;
+  if (typeof value === 'string') return ALLOWED[key].includes(value);
+  const [least, most] = ALLOWED[key] || [0, 1];
+  return typeof value !== 'number' || (value >= least && value <= most);
+}
+const sound = (settings) => Object.fromEntries(Object.entries(SETTINGS).map(([k, v]) => [k, fits(k, settings?.[k]) ? settings[k] : v]));
 const read = (storage, key) => {
   try {
     return storage.getItem(key);
@@ -41,8 +55,12 @@ function load(storage) {
   }
   if (!data || typeof data.v !== 'number') data = { v: 0, best: read(storage, 'mm2.best'), mute: read(storage, 'mm2.mute') };
   if (data.v > VERSION) return fresh(); // written by a newer game
-  while (data.v < VERSION) data = MIGRATE[data.v](data);
-  return { ...fresh(), ...data, settings: { ...SETTINGS, ...data.settings } };
+  while (data.v < VERSION) {
+    if (!MIGRATE[data.v]) return fresh(); // no version that ever was
+    data = MIGRATE[data.v](data);
+  }
+  const measured = ALLOWED.quality.slice(1).includes(data.measured) ? data.measured : null;
+  return { ...fresh(), best: Number(data.best) || 0, mute: data.mute === true, measured, settings: sound(data.settings) };
 }
 export function openSave(storage) {
   const known = !!read(storage, KEY);

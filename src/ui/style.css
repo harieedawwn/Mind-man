@@ -186,7 +186,8 @@ input:focus-visible {
   display: block;
   width: 26px;
 }
-#goal .seal svg {
+#goal .seal svg,
+#goal .cracked svg {
   color: #d9d6ca;
   --tone: #ff3b1f;
 }

@@ -30,11 +30,17 @@ export function buildTools() {
 function goal(g) {
   if (g.state !== 'play') return '';
   const here = g.seals.filter((s) => s.room === g.room);
-  if (g.strong[g.room] === 'shut') return here.map((s) => (s.hp > 0 ? 'seal' : 'broken')).join();
+  if (g.strong[g.room] === 'shut') return here.map((s) => (s.hp <= 0 ? 'broken' : s.hp < s.full ? 'cracked' : 'seal')).join();
   if (g.loot.some((c) => c.prize && g.level.roomAt(c.x, c.y) === g.room)) return 'chest';
   return g.value > 0 && g.room === 0 ? 'gate' : '';
 }
-const NAME = { seal: 'a stone to break', broken: 'a broken stone', chest: 'the great chest', gate: 'the way out' };
+const NAME = {
+  seal: 'a stone to break',
+  cracked: 'a cracked stone',
+  broken: 'a broken stone',
+  chest: 'the great chest',
+  gate: 'the way out',
+};
 function showGoal(list) {
   const all = list ? list.split(',') : [];
   $('goal').innerHTML = all.map((k) => `<b class="${k}">${svg(ICONS[k])}</b>`).join('');

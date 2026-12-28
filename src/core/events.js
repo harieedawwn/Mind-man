@@ -19,6 +19,7 @@ export const EVENTS = {
   crash: 'a charging guard hits something solid; ang',
   column: 'a column falls under a charge and is no longer in the way; ang',
   break: 'a guard is staggered by a borrowed blow; type, id, ang, wounds = 1, or 2 when his armour breaks',
+  chip: 'a stone seal cracks: one more blow and it breaks; ang',
   seal: 'a stone seal breaks; ang',
   door: 'a door starts to open',
   loot: 'a chest goes into the bag; v = value',

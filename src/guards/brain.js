@@ -3,7 +3,7 @@
 // A guard is brain({ id, name, r, keep, pace, spaced, tune, temper, dare, ... }) with these optional parts:
 //   dare(g, q, d)  why he strikes now, or ''     aimAt(g, q)  start of lock     track(g, q, dt)  during lock
 //   begin(g, q)  start of fire, returns strike event fields     fire(g, q, dt)  during fire     steers  true: fire moves the body itself
-//   hidden(q)     warn(q, phase)  floor shape     tricked(g, q, why)     idle(g, q, dt)  true: he is busy with something of his own
+//   ground  true: a hole stops his blow     falls  which way he goes over, from where he faces (0 = forward)     hidden(q)     warn(q, phase)  floor shape     tricked(g, q, why)     idle(g, q, dt)  true: he is busy with something of his own
 import { PI, angDiff, approach, atan2, clamp, cos, dist, sin } from '../core/math.js';
 import { emit } from '../core/events.js';
 import { moveBody, placeSafe } from '../core/move.js';
@@ -18,6 +18,7 @@ const RETHINK = 0.4;
 const STEP = 0.08; // seconds between two looks at the way
 const ABROAD = 12; // seconds away from his room before he gives up
 const JAM = 0.7; // seconds of pushing against a friend in a narrow place before he squeezes by
+const NOT_THERE = 0.4; // seconds without a way to a place he only wants to look at
 const NO_WAY = 2; // seconds without a way home before he is put back, if nobody sees it
 
 /** approach() for the few rates used here, worked out once per length of slice. */
@@ -35,6 +36,15 @@ export const turn = (q, a, rate, dt) => {
 };
 /** Toward the hero as far as he knows. */
 export const toHero = (g, q) => atan2(q.mind.ay - q.y, q.mind.ax - q.x);
+
+const FAR = 5.5; // metres he aims ahead, at most
+/** Toward where the hero will be in `t` seconds if he runs on as this guard sees him run. */
+export function ahead(g, q, t) {
+  const m = q.mind;
+  const v = m.sees ? dist(m.mx, m.my) : 0;
+  const k = v > 0.5 ? Math.min(t, FAR / v) : 0;
+  return atan2(m.ay + m.my * k - q.y, m.ax + m.mx * k - q.x);
+}
 
 function enter(g, q, tune, st, quick = 1) {
   q.st = st;
@@ -60,11 +70,12 @@ function body(g, q, wx, wy, dt) {
   let dy = m.vy * dt;
   for (const o of g.guards) {
     if (o === q || o.felled || m.squeeze > 0 || isHidden(o) || isHidden(q)) continue;
-    const ox = q.x + dx - o.x;
+    let ox = q.x + dx - o.x;
     const oy = q.y + dy - o.y;
+    if (Math.abs(ox) + Math.abs(oy) < 0.01) ox = q.id < o.id ? 0.01 : -0.01; // on the very same spot: one to each side
     const d = dist(ox, oy);
     const min = o.r + q.r + 0.5;
-    if (d >= min || d < 1e-4) continue;
+    if (d >= min) continue;
     const push = (min - d) * 0.1;
     dx += (ox / d) * push;
     dy += (oy / d) * push;
@@ -135,7 +146,9 @@ function walk(g, q, def, dt) {
     }
     const { way } = m;
     m.blocked = way ? 0 : m.blocked + dt;
-    if (way) {
+    if (way && d < 2 && dist(way[0] - q.x, way[1] - q.y) < 0.3)
+      m.going = false; // the nearest he can get: a closed door or a stone has the rest
+    else if (way) {
       const a = atan2(way[1] - q.y, way[0] - q.x);
       const v = def.temper.pace[m.goal === 'home' ? 'hunting' : m.mood] * m.haste * Math.min(1, d + 0.25);
       wx = cos(a) * v;
@@ -145,7 +158,7 @@ function walk(g, q, def, dt) {
   if (m.goal === 'search' && !still) m.scan = 0;
   body(g, q, wx, wy, dt);
   attend(g, q, def, dt, !still && dist(m.vx, m.vy) > 0.3);
-  if (m.blocked > NO_WAY) stranded(g, q);
+  if (m.blocked > (m.goal === 'search' ? NOT_THERE : NO_WAY)) stranded(g, q);
 }
 /** No way to where he wants to be: another idea, or, on the way to his post and out of sight, back at once. */
 function stranded(g, q) {

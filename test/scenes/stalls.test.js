@@ -1,0 +1,44 @@
+// Nobody waits for ever: moments in which a hunt once stood still, found by the balance bots.
+import assert from 'node:assert/strict';
+import { scene } from './scene.js';
+import { PLACES } from '../../src/rules.js';
+import { makeLevel } from '../../src/core/level.js';
+import { isSure } from '../../src/core/senses.js';
+
+for (const type of ['shade', 'headsman', 'ram'])
+  scene(`A ${type} comes for a hero who hugs the wall at the other end of the room`, (s) => {
+    s.room('empty').do('cheat', 'god', 1).hero(4, 16.6).guard(type, 4.5, 11);
+    s.until((o) => isSure(o.q.mind) && o.q.st === 'idle', 20).takeGuard(21, 16.2);
+    s.until((o) => Math.hypot(o.g.p.x - o.q.x, o.g.p.y - o.q.y) < 10, 12).until((o) => o.q.st === 'commit', 20);
+  });
+scene('A shade and a lodestar left alone with him do not hold their places for ever: the one who can strike steps forward', (s) => {
+  s.room('empty').do('cheat', 'god', 1).hero(4.5, 5).guard('lodestar', 9, 8);
+  const ring = s.q;
+  s.guard('shade', 9, 5).until(() => isSure(ring.mind) && isSure(s.q.mind), 20);
+  s.do('move', ring.id, 2100, 1400).takeGuard(21, 15.5);
+  s.events = [];
+  s.q.mind.role = 'cut'; // he already holds the way out, at the far end
+  s.until((o) => o.events.some((e) => e.k === 'strike' && e.type === 'shade'), 25);
+});
+/** Did this blow end at the edge of a hole? */
+const isEdge = (level, { x, y, ang, len }) => level.isHole(x + Math.cos(ang) * (len + 0.3), y + Math.sin(ang) * (len + 0.3));
+for (const type of ['headsman', 'ram'])
+  scene(`A ${type} walks round a hole instead of striking into it for ever`, (s) => {
+    s.setup.seed = [1, 2, 3, 4, 5, 6, 7, 8, 9].find((n) => makeLevel(PLACES.vault, n).rooms[1].id === 'strong-well');
+    s.place('vault').do('cheat', 'god', 1).do('jump', 1).tick();
+    const r = s.g.level.rooms[1];
+    for (const q of s.g.guards.filter((o) => o.room === 1)) s.do('remove', q.id);
+    s.g.strong[1] = 'clear'; // no door in this scene
+    const [x, y] = [r.x + r.w / 2, r.y + r.h / 2];
+    s.guard(type, x, y + 4)
+      .hero(x, y - 4)
+      .until((o) => isSure(o.q.mind), 20);
+    s.events = [];
+    s.run(40);
+    const strikes = s.events.filter((e) => e.k === 'strike');
+    const blows = s.events
+      .filter((e) => e.k === 'crash')
+      .map((e) => ({ ...e, over: s.g.level.isHole(e.x + Math.cos(e.ang), e.y + Math.sin(e.ang)) }));
+    const wasted = type === 'ram' ? blows.filter((e) => e.over).length : strikes.filter((e) => isEdge(s.g.level, e)).length;
+    assert.ok(strikes.length > 3 && wasted <= strikes.length / 3, `${wasted} of ${strikes.length} ended at the hole`);
+  });

@@ -8,9 +8,10 @@ import { isSure } from './senses.js';
 export const ROLES = ['press', 'cut', 'flank', 'drive', 'guard', 'lurk', 'shield', 'back'];
 const AT_ONCE = 2; // guards in the middle of an attack
 const FULL = 3; // blows that make a wave
-const REST = 2.2; // seconds of quiet after a wave
+const REST = 2.2; // seconds of quiet after a wave, shorter with every heat
 const SCREEN = [11, 7.5]; // metres from the hero to the edge of a wide screen
 const RETHINK = 0.5;
+const IMPATIENT = 8; // seconds ready to strike without a chance: then he goes and makes one
 const TIRED = 4; // after two blows someone else presses
 
 /** May a blow land `after` seconds from now? If so the slot is taken. */
@@ -18,7 +19,7 @@ export function takeSlot(g, after) {
   const land = g.t + after;
   if (land - g.lastHit < TUNE.gap) return false;
   g.lastHit = land;
-  if (g.wits && ++g.wits.pressure >= FULL) Object.assign(g.wits, { pressure: 0, rest: REST });
+  if (g.wits && ++g.wits.pressure >= FULL) Object.assign(g.wits, { pressure: 0, rest: REST / (1 + g.heat * 0.5) });
   return true;
 }
 /** May he start an attack now? */
@@ -27,7 +28,7 @@ export function mayAttack(g, q) {
   if (Math.abs(q.x - g.p.x) > SCREEN[0] || Math.abs(q.y - g.p.y) > SCREEN[1]) return false;
   let busy = 0;
   for (const o of g.guards) if (o !== q && (o.st === 'lock' || o.st === 'commit') && o.room === q.room) busy++;
-  return busy < AT_ONCE;
+  return busy < AT_ONCE + (g.heat >> 1);
 }
 
 const part = (n) => n - Math.floor(n);
@@ -39,6 +40,7 @@ function fits(g, q, role, hunters) {
   let s = own + (m.role === role ? 0.8 : 0) + part(q.id * 0.618034 + g.seed * 0.137) * 0.01;
   if (role === 'cut' && hunters.length > 1) s += 1; // the second one takes the other door
   if (role === 'press') s += 2 - dist(m.ax - q.x, m.ay - q.y) * 0.05 - (m.tired > 0 ? 1.6 : 0) - (q.broken > 0 || q.crash > 0 ? 4 : 0);
+  if (role === 'press' && GUARDS[q.type].spaced && m.waited > IMPATIENT) s += 6;
   return s;
 }
 /** Best fit first; a part that is taken is gone. */

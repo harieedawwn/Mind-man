@@ -1,5 +1,5 @@
 // Opens the built page on three screen shapes, presses real buttons, plays a recorded job, checks the drawing budget.
-// node test/smoke/run.js [phone-landscape|phone-small|desktop] [playAsPerson|watchReplay|devPage|shell|settingsWork|oldSave]
+// node test/smoke/run.js [phone-landscape|phone-small|desktop] [playAsPerson|watchReplay|devPage|shell|settingsWork|oldSave|hostile]
 // Needs dist/ (npm run build) and a Chrome; without one it is skipped, except in CI.
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync } from 'node:fs';
@@ -7,6 +7,7 @@ import { chromium } from 'playwright-core';
 import { decode } from '../../src/rules.js';
 import { jobAt, runJob } from '../bots/job.js';
 import { FLAGS, PAGE, SHAPES, frames, layoutProblems, open, shots, waitReady } from './page.js';
+import { hostile } from './hostile.js';
 import { oldSave, settingsWork, shell } from './shell.js';
 const BUDGET = { calls: 90, triangles: 120000, script: process.env.CI ? 4 : 8 }; // script: median ms per frame. CI judges; other machines are slower and uneven
 async function playAsPerson(browser, shape) {
@@ -125,7 +126,7 @@ async function devPage(browser, shape) {
   const labels = await page.$$eval('.dev-body button', (all) => all.map((b) => b.textContent));
   for (const want of ['The gate', 'The Ram', 'No damage', 'Bodies', 'crack', 'strike.ram', 'Copy bug report'])
     assert.ok(labels.includes(want), `dev page lists ${want}`);
-  const skip = /report|Play this code|Go to|Leave/;
+  const skip = /report|played jobs|Play this code|Go to|Leave/;
   await page.evaluate((source) => {
     for (const b of document.querySelectorAll('.dev-body button')) {
       if (new RegExp(source).test(b.textContent) || !b.isConnected) continue;
@@ -168,7 +169,7 @@ const browser = await chromium.launch(local ? { executablePath: local, args: FLA
 });
 let failed = 0;
 for (const shape of wanted) {
-  for (const part of [playAsPerson, shell, settingsWork, oldSave, watchReplay, devPage].filter(
+  for (const part of [playAsPerson, shell, settingsWork, oldSave, hostile, watchReplay, devPage].filter(
     (f) => !process.argv[3] || f.name === process.argv[3],
   )) {
     const t = performance.now();

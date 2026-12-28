@@ -33,7 +33,7 @@ test('five minutes of play end in the same state, twice and through a code', () 
   const c = replay(a.code);
   assert.ok(c.same);
   assert.deepEqual(c.g, { ...a.g, ev: [] });
-  assert.ok(a.g.room > 0 && a.g.t > 100, 'something was played');
+  assert.ok(a.g.seen.filter((o) => o === 2).length > 1 && a.g.t > 100, 'something was played');
 });
 test('the fingerprint notices the smallest difference', () => {
   const g = newRun({ place: PLACES.vault });

@@ -28,6 +28,7 @@ const BUZZ = {
   hurt: 70,
   dead: [90, 50, 160],
   seal: 35,
+  chip: 18,
   break: 30,
   swap: 12,
   barrier: 18,

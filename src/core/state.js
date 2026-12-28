@@ -28,10 +28,13 @@ export function newRun({ place, seed = 1, heat = 0 }) {
     entry: null, // where he came into the room he is in
     nextPatrol: 0,
     prize: false,
+    falls: {}, // deaths by room
     stats: { breaks: 0, grazes: 0 },
     cheat: { god: false, focus: false, cooldown: false },
     doors: level.doors.map((d) => ({ ...d, open: false, lift: 0, met: false })),
-    seals: level.rooms.flatMap((r, room) => r.seals.map(([x, y]) => ({ x, y, room, r: 0.6, hp: 1, age: 0, ang: 0 }))),
+    seals: level.rooms.flatMap((r, room) =>
+      r.seals.map(([x, y]) => ({ x, y, room, r: 0.6, hp: r.strong ? 2 : 1, full: r.strong ? 2 : 1, hitT: -9, age: 0, ang: 0 })),
+    ),
     columns: makeColumns(level),
     spare: columnLimits(level, seed), // columns each room may still lose
     loot: level.rooms.flatMap((r) => [
@@ -53,9 +56,27 @@ export function newRun({ place, seed = 1, heat = 0 }) {
   g.seen[g.checkpoint] = ENTERED;
   clearRoom(g);
   level.rooms.forEach((r, room) => r.guards.forEach(([type, x, y]) => addGuard(g, type, room, x, y)));
+  reinforce(g);
   resetHero(g, level.start[0], level.start[1], 0);
   g.p.ang = level.start[2] ?? -PI / 2;
   return g;
+}
+
+const HELP = ['headsman', 'ram', 'shade']; // who comes when the job is played again, harder
+/** Every step of heat brings new company: first one more in the strongrooms, then one more in the others, and so on. */
+function reinforce(g) {
+  g.level.rooms.forEach((r, room) => {
+    const more = r.strong ? (g.heat + 1) >> 1 : r.depth ? g.heat >> 1 : 0;
+    const taken = (at) => g.guards.some((q) => q.hx === at[0] && q.hy === at[1]);
+    const free = (r.spots || []).filter((at) => !taken(at));
+    for (let i = 0; i < Math.min(more, free.length); i++) {
+      const here = g.guards.filter((q) => q.room === room).map((q) => q.type);
+      const count = (type) => here.filter((o) => o === type).length;
+      const least = Math.min(...HELP.map(count));
+      const pick = HELP.filter((type) => count(type) === least); // the one the room lacks
+      addGuard(g, pick[(g.seed + room + i) % pick.length], room, ...free[i]);
+    }
+  });
 }
 
 /** Forget everything short-lived: barriers, cooldowns, the hero's trail. */
@@ -89,9 +110,20 @@ export function resetGuard(g, q) {
   placeSafe(g, q, q.hx, q.hy);
 }
 
+const ENOUGH = 3; // deaths in one room before it gets easier
+/** Help without shame: after every third death in a room one guard is not there any more. Whoever can break its seals stays. */
+function thinOut(g) {
+  const n = (g.falls[g.checkpoint] = (g.falls[g.checkpoint] || 0) + 1);
+  if (n % ENOUGH) return;
+  const here = g.guards.filter((q) => (q.home ?? q.room) === g.checkpoint && !q.felled);
+  const strikers = here.filter((q) => GUARDS[q.type].spaced);
+  const leaves = strikers.length > 1 ? strikers.at(-1) : here.find((q) => !GUARDS[q.type].spaced);
+  if (leaves) g.guards = g.guards.filter((q) => q !== leaves);
+}
 /** Back to the entrance of the room you died in. Broken seals and open doors stay. */
 export function retry(g) {
   const room = g.level.rooms[g.checkpoint];
+  thinOut(g);
   clearRoom(g);
   g.state = 'play';
   g.armor = TUNE.armor;

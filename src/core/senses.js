@@ -17,6 +17,7 @@ export const CONE = {
   furious: [1.5, 20],
   shaken: [1.5, 20],
 };
+const JUMP = 0.8; // metres in one slice: further than anybody walks
 const BLINK = 0.03; // seconds between two looks
 export const FEEL = 1.9; // closer than this he notices without looking
 
@@ -93,7 +94,9 @@ export function sense(g, q, dt) {
   m.unseen = m.sees ? 0 : m.unseen + dt;
   let news = null;
   if (m.sees) {
-    if (kept) {
+    if (dist(p.x - m.ax, p.y - m.ay) > JUMP)
+      m.mx = m.my = 0; // a swap is no run
+    else if (kept) {
       m.mx += ((p.x - m.ax) / dt - m.mx) * Math.min(1, dt * 4);
       m.my += ((p.y - m.ay) / dt - m.my) * Math.min(1, dt * 4);
     }

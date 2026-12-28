@@ -1,5 +1,6 @@
 // Connects the parts: rules (game.js), picture (view/), page (ui/), sound (audio/). Owns the frame loop and nothing else.
 import { PLACES } from './rules.js';
+import { openDiary } from './core/diary.js';
 import { openSave } from './core/save.js';
 import { makeGame } from './game.js';
 import { makeLookBack } from './lookback.js';
@@ -23,6 +24,7 @@ import { startDev } from './dev/index.js';
 const MAP_EVERY = 1 / 20; // seconds between two drawings of the small map
 const query = new URLSearchParams(location.search);
 const save = openSave(deviceStorage());
+const diary = openDiary(deviceStorage());
 const audio = makeAudio();
 const story = makeStory();
 const game = makeGame({ place: PLACES[query.get('place')] ? query.get('place') : 'vault' });
@@ -108,6 +110,7 @@ function frame(dt) {
   screen.feel(events, dt);
   audio.hear(events, g);
   story.events(events);
+  if (!game.tape) diary.hear(events, g);
   if (!lookBack.on) view.events(events);
   if (g.state === 'dead') deadFor += dt;
   const dead = g.state === 'dead' ? Math.max(0.001, Math.min(1, deadFor / 1.4)) : 0;
@@ -281,8 +284,10 @@ function start() {
     if (settings.values.quality === 'auto' && !save.data.measured) measure();
   }
   onSize();
-  window.__mm = { game, view, input, screen, frame, settings, pause, title, full, save, hold: false }; // for tests and the console
-  if (query.has('dev')) dev = startDev({ game, view, input, audio, fresh, copyReport, problem });
+  window.__mm = { game, view, input, screen, frame, settings, pause, title, full, save, diary, hold: false }; // for tests and the console
+  if (query.has('dev')) dev = startDev({ game, view, input, audio, fresh, copyReport, problem, diary });
+  const last = Number(query.get('last')); // ?dev&replay=<code>&last=8 opens the code eight seconds before its end
+  if (game.tape && last > 0) fresh(() => game.skipTo(game.tape.ticks - last * 60));
   $('load').hidden = true;
   tellApp(`ready, save ${save.known ? 'found' : 'new'}`);
   requestAnimationFrame(loop);

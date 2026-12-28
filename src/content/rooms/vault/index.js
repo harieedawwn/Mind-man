@@ -62,6 +62,7 @@ export default {
     { cost: 4, who: ['shade', 'ram'] },
     { cost: 5, who: ['headsman', 'ram', 'lodestar'] },
     { cost: 5, who: ['headsman', 'shade', 'lodestar'] },
+    { cost: 6, who: ['headsman', 'ram', 'shade'] },
   ],
   value: { chest: 50, deeper: 25, big: 250, strongChest: 100 },
   // Jobs made by hand, by seed. The first building stays as seed 0: tests stand on its exact metres.

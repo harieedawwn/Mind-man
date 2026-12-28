@@ -15,6 +15,7 @@ const LOOPS = [
   [3, 3],
 ];
 const FROM_DOOR = 4; // metres between a door and a guard who waits
+const SHARE = 1.4; // a common room is worth this many chests
 const BRANCH = 3; // most rooms in one branch
 
 const pick = (rng, list) => list[Math.floor(random(rng) * list.length)];
@@ -117,7 +118,7 @@ function furnish(rng, place, { rooms, deepest }) {
   const used = new Map();
   for (const o of rooms) {
     const tag = o.depth === 0 ? 'start' : o.strong ? 'strong' : 'common';
-    o.pressure = o.depth === 0 ? 0 : o.strong ? 4 + Math.round(random(rng)) : Math.max(1, Math.round((o.depth / deepest) * 3));
+    o.pressure = o.depth === 0 ? 0 : o.strong ? 5 + Math.round(random(rng)) : Math.ceil((o.depth / deepest) * 3);
     const need = o.next.map((n) => sideOf(o, n));
     const fits = drawings.filter((d) => {
       const [least, most] = d.pressure;
@@ -199,8 +200,8 @@ function settleRoom(rng, place, o, conditions) {
   const spots = awayFromDoors(shuffled(rng, put('G')), o, crew.length);
   const worth = conditions.reduce((k, c) => k * (CONDITIONS[c].worth || 1), 1);
   const v = place.value;
-  const chests = shuffled(rng, put('$')).slice(0, o.strong ? 1 : 1 + (o.next.length === 1 || random(rng) < 0.4));
-  const small = o.strong ? v.strongChest : v.chest + v.deeper * o.depth;
+  const chests = shuffled(rng, put('$')).slice(0, o.strong ? 1 : 3);
+  const small = o.strong ? v.strongChest : ((v.chest + v.deeper * o.depth) * SHARE) / chests.length; // the room is worth the same however many lie in it
   return {
     id: d.id,
     name: d.name,

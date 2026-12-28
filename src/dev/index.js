@@ -6,6 +6,7 @@ import { cues } from '../audio/cues.js';
 import { button, row, section, slider, toggle } from './parts.js';
 import { makeOverlay, LAYERS } from './overlay.js';
 import { lookSection } from './look.js';
+import { diarySection } from './diary.js';
 import { replaySection } from './replay.js';
 import css from './dev.css';
 const CHEATS = { god: 'No damage', focus: 'Endless Focus', cooldown: 'No cooldowns', peace: 'No attacks' };
@@ -71,6 +72,7 @@ export function startDev(app) {
     lookSection(app),
     section('Effects', [row(effects)]),
     section('Sound cues', [row(sounds)]),
+    diarySection(app),
     replaySection(app, say),
   );
   const open = button('Dev', () => {

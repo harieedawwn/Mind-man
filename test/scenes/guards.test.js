@@ -1,5 +1,8 @@
 // What each guard's attack does to the hero, to stone and to other guards.
+import assert from 'node:assert/strict';
 import { scene } from './scene.js';
+import { breakGuard } from '../../src/core/combat.js';
+import { GUARDS, blockedBy } from '../../src/rules.js';
 const near = (a, b, d) => Math.hypot(a.x - b.x, a.y - b.y) < d;
 const state = (st) => (s) => s.q.st === st;
 
@@ -112,3 +115,36 @@ scene('A guard who ends up in another room, behind a wall, comes home', (s) =>
     .takeGuard(37, 5)
     .until((x) => x.g.level.roomAt(x.q.x, x.q.y) === 0, 40),
 );
+for (const type of Object.keys(GUARDS))
+  scene(`A ${type} who falls beside a wall falls away from it, wherever he looked`, (s) => {
+    for (const ang of [0, 1.6, 3.1, -1.6]) {
+      s.room('empty').guard(type, 4.2, 4.2);
+      s.q.ang = ang;
+      for (let i = 0; i < 3; i++, s.q.hurt = 9) breakGuard(s.g, s.q, 0);
+      s.run(1);
+      const a = s.q.ang + (GUARDS[type].falls || 0);
+      for (const d of [0.8, 1.4, 2])
+        assert.equal(blockedBy(s.g, s.q.x + Math.cos(a) * d, s.q.y + Math.sin(a) * d, 0.25), null, `${ang} at ${d} m`);
+      s.do('remove', s.q.id).tick();
+    }
+  });
+scene('The headsman aims ahead of a hero who runs across, and one who turns back is safe', (s) => {
+  for (const [turns, blows] of [
+    [false, 1],
+    [true, 0],
+  ]) {
+    s.room('empty').do('cheat', 'god', 0).hero(5, 14).guard('headsman', 13, 6);
+    s.events = [];
+    s.until(state('lock'), 12).hero(5, 14).walk(1, 0).until(state('commit'), 4);
+    if (turns) s.run(0.2).walk(-1, 0);
+    s.until(state('rest'), 4).walk(0, 0);
+    s.expect((o) => o.events.filter((e) => e.k === 'hurt').length === blows);
+    s.do('remove', s.q.id).run(2);
+  }
+});
+scene('The flash of the last blow leaves a fallen guard again', (s) => {
+  s.room('empty').guard('ram', 13, 8);
+  for (let i = 0; i < 3; i++, s.q.hurt = 9) breakGuard(s.g, s.q, 0);
+  s.q.hurt = 0;
+  s.run(1).expect((o) => o.q.felled && o.q.hurt > 0.5);
+});

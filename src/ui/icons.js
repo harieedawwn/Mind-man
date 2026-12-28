@@ -25,6 +25,8 @@ export const ICONS = {
   close: '<path d="m5 9 4-4 7 7 7-7 4 4-7 7 7 7-4 4-7-7-7 7-4-4 7-7z"/>',
   armour: '<path d="M4 4 16 2l12 2v12c0 7-5 11-12 14C9 27 4 23 4 16z"/><path class="t" d="M16 2l12 2v12c0 7-5 11-12 14z"/>',
   seal: '<path d="M9 3h14l5 7-3 19H7L4 10z"/><path class="t" d="M16 8l6 7-6 9-6-9z"/>',
+  cracked:
+    '<path d="M9 3h6l-2 8 5 4-4 6 2 8H7L4 10z"/><path d="M18 3h5l5 7-3 19h-6l-2-8 5-6-6-5z"/><path class="t" d="M9 13l5 3-4 6-2-5zM24 12l1 4-3 5-2-1 5-6z"/>',
   broken: '<path d="M9 3h6l-3 8 4 5-5 6 1 7H7L3 10z"/><path class="t" d="M20 3h4l5 7-3 19H16l-1-6 6-7-4-5z"/>',
   chest: '<path d="M3 14C3 7 7 5 10 5h12c3 0 7 2 7 9z"/><path class="t" d="M3 16h26v11H3z"/><path d="M12 13h8v8h-8z"/>',
   gate: '<path d="M4 29V12C4 5 9 2 16 2s12 3 12 10v17h-6V13c0-4-3-5-6-5s-6 1-6 5v16z"/><path class="t" d="M16 12l6 7h-3v10h-6V19h-3z"/>',

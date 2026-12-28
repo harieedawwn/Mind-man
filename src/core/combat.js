@@ -1,11 +1,13 @@
 // What a blow does: to the hero, to a guard, to a seal. Guards decide when and where; this file decides the result.
 import { TUNE } from '../content/tuning.js';
 import { GUARDS } from './registry.js';
-import { clamp, cos, dist, segDist, sin } from './math.js';
+import { PI, clamp, cos, dist, segDist, sin } from './math.js';
+import { blockedBy } from './move.js';
 import { emit } from './events.js';
 import { friendDown } from './mood.js';
 import { noise } from './senses.js';
 const OPEN = 12; // seconds after a stagger in which the next borrowed blow breaks his armour
+const BODY = 2.3; // metres a fallen guard covers from where he stood
 const ONCE = 0.6; // one blow counts once
 
 export const isHidden = (q) => !!GUARDS[q.type].hidden?.(q);
@@ -49,9 +51,19 @@ export function checkDoor(g, room) {
   const r = g.level.rooms[room];
   if (!sealsLeft(g, room) && (!r.prize || g.prize)) openDoor(g, r.door);
 }
+/** One blow on a stone. In a strongroom the first one cracks it, the next breaks it. by = null: it falls to pieces at once. */
 export function breakSeal(g, s, ang, by = null) {
-  if (s.hp <= 0 || g.room !== s.room) return;
-  if (by) by.mind.fooled ||= 'stone';
+  if (s.hp <= 0 || g.room !== s.room || g.t - s.hitT < ONCE) return;
+  s.hitT = g.t;
+  s.hp -= by ? 1 : s.hp;
+  if (s.hp > 0) {
+    s.ang = ang;
+    g.stop = 0.06;
+    addFocus(g, TUNE.seal / 3);
+    noise(g, 'break', s.x, s.y, -2);
+    return emit(g, 'chip', s.x, s.y, { ang });
+  }
+  if (by) by.mind.fooled ||= 'stone'; // it broke: now he knows what he did
   crumble(g, s, ang);
   g.stop = 0.1;
   addFocus(g, TUNE.seal);
@@ -85,9 +97,28 @@ export function breakGuard(g, q, ang, by = null) {
   friendDown(g, q);
   if (last) fell(g, q, ang);
 }
+/** How far his body can lie in a direction before it meets something solid. */
+function roomToLie(g, q, a) {
+  let d = 0.6;
+  while (d < BODY && !blockedBy(g, q.x + cos(a) * d, q.y + sin(a) * d, 0.3)) d += 0.2;
+  return d;
+}
+/** The way he turns so that he lies on free floor: the smallest turn that will do. */
+function turnToFall(g, q) {
+  const falls = GUARDS[q.type].falls || 0;
+  let best = 0;
+  let most = 0;
+  for (let i = 0; i < 16; i++) {
+    const by = (((i + 1) >> 1) * (i % 2 ? 1 : -1) * PI) / 8;
+    const free = roomToLie(g, q, q.ang + falls + by);
+    if (free > most + 0.1) [best, most] = [by, free];
+    if (free >= BODY) break;
+  }
+  return q.ang + best;
+}
 /** He falls once and stays there. The seals of a room hold only as long as someone who can strike them stands. */
 function fell(g, q, ang) {
-  q.felled = { x: q.x, y: q.y };
+  q.felled = { x: q.x, y: q.y, ang: turnToFall(g, q) };
   q.broken = 0;
   q.st = 'sleep';
   emit(g, 'felled', q.x, q.y, { type: q.type, id: q.id });

@@ -64,6 +64,7 @@ export function snapshot(g, aim = null) {
       x: s.x,
       y: s.y,
       hp: s.hp,
+      full: s.full,
       age: s.age,
       ang: s.ang,
       live: s.room === g.room && (!g.level.rooms[s.room].prize || g.prize),

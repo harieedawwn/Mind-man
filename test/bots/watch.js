@@ -1,5 +1,6 @@
 // What must always be true, whoever plays. watch(g) returns a function to call after every tick; it answers with the problem or null.
 import { GUARDS, blockedBy } from '../../src/rules.js';
+import { segDist } from '../../src/core/math.js';
 import { TUNE } from '../../src/content/tuning.js';
 const SLACK = 0.05;
 const STUCK = 4.2;
@@ -12,6 +13,7 @@ const walking = (g, q) =>
   q.mind?.going &&
   q.st === 'idle' &&
   !q.felled &&
+  !g.bars.some((b) => segDist(q.x, q.y, b.x1, b.y1, b.x2, b.y2) < q.r + 0.6) && // a barrier is there to hold him
   !(q.broken > 0 || q.crash > 0 || q.mind.beatT > 0) &&
   !(q.mind.mood === 'calm' && q.room !== g.room) &&
   Math.hypot(q.mind.gx - q.x, q.mind.gy - q.y) > FAR;

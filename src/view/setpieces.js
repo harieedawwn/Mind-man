@@ -29,16 +29,19 @@ export function makeSetpieces(scene, kit) {
   function seals(S, clock, near) {
     S.seals.forEach((s, i) => {
       const o = piece(made.seal, i, pieces.seal);
-      const { mark, standing } = o.userData;
+      const { mark, standing, split } = o.userData;
       o.visible = near(s);
       o.position.set(s.x, 0, s.y);
       for (const c of standing) c.visible = s.hp > 0;
+      const cracked = s.hp > 0 && s.hp < s.full;
+      split.visible = cracked;
+      o.rotation.set(cracked ? Math.sin(s.ang) * 0.09 : 0, 0, cracked ? -Math.cos(s.ang) * 0.09 : 0); // it leans the way it was hit
       mark.color.set(CEL.danger).multiplyScalar(s.live ? 0.75 + 0.25 * Math.sin(clock * 2.4) : 0.18);
       if (s.live && s.hp > 0) glow(s.x, s.y, 1.7, CEL.danger);
-      if (s.hp > 0) return;
-      for (let k = 0; k < 7; k++) {
+      if (s.hp > 0 && !cracked) return;
+      for (let k = 0; k < (cracked ? 3 : 7); k++) {
         const a = k * 0.9 + i;
-        const r = 0.25 + scatter(k + i) * 0.45;
+        const r = (cracked ? 0.8 : 0.25) + scatter(k + i) * 0.45;
         rock(s.x + Math.cos(a) * r, 0.16, s.y + Math.sin(a) * r, 0.42, 0.34, 0.38, a, CEL.stone);
       }
     });

@@ -12,7 +12,7 @@ A normal job is 5 to 9 minutes [M]. Retry or next job starts in under 2 seconds.
 - A place is a graph of hand-made rooms joined by corridors, picked by seed: 7 to 11 rooms, 1 or 2 branches, always one loop. Fixed jobs use a fixed seed plus hand edits; the endless mode uses new seeds [U: both].
 - A room is dark and unknown until its door opens; then it is revealed at once. The minimap shows the same.
 - **Common rooms never lock.** You may run through; guards follow into the next room, lose you, and go home annoyed. **Strongrooms** (good chests, marked on the door) shut behind you until their seals break. The player chooses to enter, so a locked door never feels unfair [M].
-- Seals break only from guard attacks. This is the signature of the game: stand between the blow and the stone, then move.
+- Seals break only from guard attacks. This is the signature of the game: stand between the blow and the stone, then move. In a strongroom the first blow cracks a stone, the second breaks it; three stones to a room.
 - The way out is always known and marked. The deeper the room, the better the chests.
 - Rooms change between visits [U]: a job may carry one or two **conditions** (blackout, alarm, fog, broken floor, patrol change), each altering light and one rule.
 
@@ -41,4 +41,4 @@ Three slots. Start: Swap, Barrier, Anchor. To unlock, in this order: Decoy (your
 Every tool must touch at least two others and at least two guards in an interesting way. Focus slows time to 18% and refills from risk, never from waiting.
 
 ## Removing a guard [U: possible, only with borrowed blows]
-First borrowed hit staggers. Second inside the window breaks armour and drops a part. Third takes him out of the job. He falls once, heavily, and stays there. The window is 12 s from the last blow; broken armour stays broken. When the last guard of a room who can strike a seal is down, the room's seals crumble, so nobody is ever locked in.
+First borrowed hit staggers. Second inside the window breaks armour and drops a part. Third takes him out of the job. He falls once, heavily, away from walls, and stays there. The window is 12 s from the last blow; broken armour stays broken. When the last guard of a room who can strike a seal is down, the room's seals crumble, so nobody is ever locked in.

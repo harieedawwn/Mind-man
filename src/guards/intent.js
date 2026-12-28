@@ -28,10 +28,11 @@ function around(c, a, d) {
   let first = null;
   for (const by of [0, 0.5, -0.5, 1, -1]) {
     const place = fit(g, q, m.ax + cos(to + by) * d, m.ay + sin(to + by) * d, m.ax, m.ay);
+    if (place[0] === q.x && place[1] === q.y) continue; // no room there: he hugs a wall. Another side will do
     first ||= place;
-    if (sight(g, ...place, m.ax, m.ay)) return place; // no use standing where a column hides him
+    if (sight(g, ...place, m.ax, m.ay, c.def.ground)) return place; // no use standing where a column hides him, or a hole stops the blow
   }
-  return first;
+  return first || [q.x, q.y];
 }
 const angleFrom = (m, o) => atan2(o.y - m.ay, o.x - m.ax);
 const mates = (c) => c.g.guards.filter((o) => o !== c.q && o.mind && !o.felled && o.room === c.q.room && isSure(o.mind));

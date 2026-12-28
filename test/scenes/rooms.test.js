@@ -2,7 +2,7 @@
 import { scene } from './scene.js';
 import { makeLevel } from '../../src/core/level.js';
 import { breakSeal } from '../../src/core/combat.js';
-import { PLACES, blockedBy } from '../../src/rules.js';
+import { GUARDS, PLACES, blockedBy } from '../../src/rules.js';
 const STRONG = 1; // strongrooms come right after the gate in the list of rooms
 const count = (s, k) => s.events.filter((e) => e.k === k).length;
 const door = (s, room = STRONG) => s.g.doors.find((d) => d.room === room);
@@ -155,7 +155,8 @@ scene('The way out works as soon as he carries something', (s) => {
 });
 scene('Blackout: no torch burns, and the dark pays more', (s) => {
   building(s, seedWith('blackout')).expect((o) => !o.g.level.lamps.length && o.g.level.cold.length > 9);
-  s.expect((o) => o.g.loot.every((c) => c.v >= 100));
+  const worth = (o, room) => o.g.loot.filter((c) => o.g.level.roomAt(c.x, c.y) === room).reduce((n, c) => n + c.v, 0);
+  s.expect((o) => o.g.level.rooms.every((r, i) => !r.depth || worth(o, i) >= 150)); // by torchlight the poorest room holds 105
 });
 scene('Patrol change: two rooms he cannot see trade guards', (s) => {
   building(s, seedWith('patrol'));
@@ -163,4 +164,42 @@ scene('Patrol change: two rooms he cannot see trade guards', (s) => {
   const before = homes(s);
   s.until((o) => homes(o) !== before, 150);
   s.expect((o) => o.g.guards.every((q) => o.g.level.roomAt(q.x, q.y) === q.room));
+});
+scene('A swap from a shut strongroom to the edge of another room shuts the door once, not at every tick', (s) => {
+  enter(building(s));
+  const other = s.g.level.rooms.findIndex((r) => r.depth && !r.strong);
+  const r = s.g.level.rooms[other];
+  s.hero(r.x + 0.6, r.y + r.h / 2 + 3).run(1);
+  s.expect((o) => count(o, 'shut') === 1 && o.g.strong[STRONG] === 'waiting' && o.g.room === -1);
+});
+scene('A strongroom stone cracks at the first blow and breaks at the second; one blow counts once', (s) => {
+  enter(building(s));
+  const [stone] = s.g.seals.filter((o) => o.room === STRONG);
+  const by = s.g.guards.find((q) => q.room === STRONG);
+  breakSeal(s.g, stone, 0, by);
+  breakSeal(s.g, stone, 0, by);
+  s.run(1).saw('chip').didNotSee('seal');
+  s.expect(() => stone.hp === 1);
+  breakSeal(s.g, stone, 0, by);
+  s.tick()
+    .saw('seal')
+    .expect(() => stone.hp === 0);
+});
+scene('After three deaths in one room a guard is missing, but never the last who can break its stones', (s) => {
+  enter(building(s));
+  const here = () => s.g.guards.filter((q) => q.room === STRONG);
+  const before = here().length;
+  for (const [deaths, gone] of [
+    [2, 0],
+    [1, 1],
+    [12, before - 1],
+  ]) {
+    for (let i = 0; i < deaths; i++) {
+      s.g.state = 'dead';
+      s.g.checkpoint = STRONG;
+      s.do('retry').tick();
+    }
+    s.expect(() => here().length === before - gone);
+  }
+  s.expect(() => GUARDS[here()[0].type].spaced);
 });

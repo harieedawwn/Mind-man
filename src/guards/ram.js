@@ -1,5 +1,5 @@
 // The Ram: a charge that ends in the first solid thing. Slow to start, then unstoppable.
-import { atan2, cos, dist, pow16, sin } from '../core/math.js';
+import { PI, atan2, cos, dist, pow16, sin } from '../core/math.js';
 import { emit } from '../core/events.js';
 import { TUNE } from '../content/tuning.js';
 import { breakGuard, breakSeal, graze, hurt, isHidden, reach } from '../core/combat.js';
@@ -7,9 +7,21 @@ import { struck } from '../core/director.js';
 import { breakColumn } from '../core/columns.js';
 import { gesture, judge } from '../core/mood.js';
 import { moveBody } from '../core/move.js';
-import { noise } from '../core/senses.js';
-import { brain, toHero, turn } from './brain.js';
-const tune = { idle: 1.7, lock: 1.15, commit: 0.55, fire: 4, rest: 1.3, width: 1.5, speed: 13.5, ramp: 0.42, crash: 2.3, stride: 1.6 };
+import { noise, sight } from '../core/senses.js';
+import { ahead, brain, turn } from './brain.js';
+const tune = {
+  idle: 1.7,
+  lock: 1.15,
+  commit: 0.55,
+  fire: 4,
+  rest: 1.3,
+  width: 1.5,
+  speed: 13.5,
+  ramp: 0.42,
+  crash: 2.3,
+  stride: 1.6,
+  lead: 0.5,
+};
 
 function crash(g, q) {
   q.st = 'rest';
@@ -43,9 +55,11 @@ export default brain({
   id: 'ram',
   name: 'The Ram',
   r: 0.75,
+  falls: PI / 2, // over his side, seen from where he faces
   keep: 7,
   pace: 1.4,
   spaced: true,
+  ground: true, // he runs, so a hole stops him
   steers: true,
   tune,
   // Short fuse: cannot stand still, goes straight at things, forgets quickly. Made a fool of, he charges again at once, blind.
@@ -71,6 +85,7 @@ export default brain({
     const pull = g.guards.find((o) => o.type === 'lodestar' && o.st === 'fire' && o.room === q.room);
     if (pull) return 'the ring holds him for me';
     if (d < 2.2 && m.waited < 1.5) return '';
+    if (m.waited < 6 && !sight(g, q.x, q.y, m.ax, m.ay, true)) return ''; // a hole lies in between: he goes round
     return m.mood === 'furious' ? 'enough of this' : 'he is in front of me';
   },
   tricked(g, q) {
@@ -82,7 +97,7 @@ export default brain({
     q.ty = q.mind.ay;
   },
   track(g, q, dt) {
-    turn(q, q.blind ? atan2(q.ty - q.y, q.tx - q.x) : toHero(g, q), q.p < 0.8 ? 6 : 2.5, dt);
+    turn(q, q.blind ? atan2(q.ty - q.y, q.tx - q.x) : ahead(g, q, tune.lead), q.p < 0.8 ? 6 : 2.5, dt);
     q.reach = reach(g, q.x, q.y, q.ang, 30, tune.width);
   },
   begin(g, q) {

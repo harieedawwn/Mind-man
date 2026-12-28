@@ -4,7 +4,7 @@ import { strike } from '../core/combat.js';
 import { alarm, gesture } from '../core/mood.js';
 import { blockedBy, placeSafe } from '../core/move.js';
 import { brain, toHero } from './brain.js';
-const tune = { idle: 1.6, lock: 1, commit: 0.7, fire: 0.45, rest: 1.7, radius: 1.9, back: 1.7 };
+const tune = { idle: 1.6, lock: 1, commit: 0.7, fire: 0.45, rest: 1.7, radius: 1.75, back: 1.7 };
 
 /** Where the hero was `back` seconds ago, if this guard saw it; else where he believes him to be. The trail is kept by this guard only. */
 const past = (g, q) => (q.mind.unseen < tune.back && g.trail[0]) || { x: q.mind.ax, y: q.mind.ay };
@@ -36,6 +36,7 @@ export default brain({
   id: 'shade',
   name: 'The Shade',
   r: 0.5,
+  falls: -PI / 2, // over his side, seen from where he faces
   keep: 5,
   pace: 1.6,
   spaced: true,

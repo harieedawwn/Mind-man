@@ -31,6 +31,7 @@ export function makeInput({ toWorld, hero, playing, help, onTouch, onKey, onGest
   function clear() {
     keys.clear();
     aim = null;
+    acts = []; // a tool pressed just before a break does not go off after it
     focusHeld = null;
     Object.assign(stick, { id: null, dx: 0, dy: 0 });
     $('stick').hidden = true;

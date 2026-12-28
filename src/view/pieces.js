@@ -51,9 +51,29 @@ export function seal() {
   mark.position.set(0, 1.12, 0.415);
   mark.rotation.x = -0.09;
   g.add(mark);
-  g.userData = { mark: mark.material, standing: [g.children[0], mark, contour(g, 0.98, 1.5, 0.98, 0.95)] };
+  const standing = [g.children[0], mark, contour(g, 0.98, 1.5, 0.98, 0.95)];
+  const split = new T.Mesh(SPLIT, line.clone());
+  split.material.side = T.FrontSide;
+  g.add(split);
+  g.userData = { mark: mark.material, standing, split };
   return g;
 }
+/** After the first blow: one jagged split round the shaft, wide enough to be read from the camera. */
+const SPLIT = mergeGeometries(
+  [0, 1, 2, 3].flatMap((side) =>
+    [
+      [-0.3, 1.5, 0.7],
+      [-0.08, 1.3, -0.75],
+      [0.12, 1.12, 0.7],
+      [0.32, 0.9, -0.6],
+    ].map(([x, y, turn]) =>
+      box(0.4, 0.13, 0.1)
+        .rotateZ(-turn)
+        .translate(x, y, 0.4 - (y - 0.95) * 0.09)
+        .rotateY((side * Math.PI) / 2),
+    ),
+  ),
+);
 /** A gate of bars that sinks into the floor. strong: heavy plates, and a sign with a chest on it that can be read from the camera. */
 export function door({ axis, wide = 4, strong = false }) {
   if (strong) return vaultDoor(axis, wide);

@@ -29,7 +29,7 @@ export function followRoom(g) {
     emit(g, 'room', p.x, p.y, { room, first: g.seen[room] !== ENTERED });
   }
   if (g.room >= 0) g.seen[g.room] = ENTERED;
-  if (room < 0 && g.room >= 0 && g.level.roomAt(p.x, p.y) < 0) g.room = -1;
+  if (room < 0 && g.room >= 0 && g.level.roomAt(p.x, p.y) !== g.room) g.room = -1; // out, also when a swap put him on the edge of another room
 }
 function nearestDoor(g, room) {
   let best = null;
@@ -74,18 +74,20 @@ function meet(g, i) {
   });
 }
 
-const canStrike = (g, room) => g.guards.some((q) => q.room === room && GUARDS[q.type].spaced && !q.felled);
-/** A strongroom closes once he is well inside, opens when its stones are broken, and forgets him when a tool took him out. */
+const strikers = (g, room, where) => g.guards.some((q) => where(q) === room && GUARDS[q.type].spaced && !q.felled);
+const inside = (q) => q.room;
+const owner = (q) => q.home ?? q.room;
+/** A strongroom closes once he is well inside with somebody who can break its stones (lured out, they leave it open), opens when its stones are broken, and forgets him when a tool took him out. */
 export function watchStrongrooms(g) {
   g.strong.forEach((now, room) => {
     if (!now || now === 'clear') return;
     const doors = [];
     g.doors.forEach((d, i) => d.room === room && doors.push(i));
-    const done = !g.seals.some((s) => s.room === room && s.hp > 0) || !canStrike(g, room); // nobody left to break them: let him go
+    const done = !g.seals.some((s) => s.room === room && s.hp > 0) || !strikers(g, room, now === 'shut' ? inside : owner); // nobody left to break them: let him go
     if (done) {
       g.strong[room] = 'clear';
       if (now === 'shut') for (const i of doors) openDoor(g, i);
-    } else if (now === 'waiting' && g.room === room) {
+    } else if (now === 'waiting' && g.room === room && strikers(g, room, inside)) {
       g.strong[room] = 'shut';
       for (const i of doors) g.doors[i].open = false;
       emit(g, 'shut', g.doors[doors[0]].x, g.doors[doors[0]].y, { room });

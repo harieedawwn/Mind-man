@@ -1,5 +1,5 @@
 // The Lodestar: pulls everyone toward him, and bends a charge that passes by.
-import { angDiff, atan2, dist } from '../core/math.js';
+import { PI, angDiff, atan2, dist } from '../core/math.js';
 import { isHidden } from '../core/combat.js';
 import { moveBody } from '../core/move.js';
 import { brain, toHero, turn } from './brain.js';
@@ -9,6 +9,7 @@ export default brain({
   id: 'lodestar',
   name: 'The Lodestar',
   r: 0.6,
+  falls: PI, // on his back, seen from where he faces
   keep: 5,
   pace: 1.2,
   tune,

@@ -12,6 +12,7 @@ Every recording is CC0 1.0 (licence read on each page, 27 Dec 2026), taken as th
 - "Concrete Hit 2" by dslrguide, https://freesound.org/s/321478/, CC0 1.0
 - "Body fall 1.wav" by deleted_user_2104797, https://freesound.org/s/325270/, CC0 1.0
 - "Male Gasp 1.wav" by jawbutch, https://freesound.org/s/344407/, CC0 1.0
+- "Dropping sheet metal" by SamsterBirdies, https://freesound.org/s/587442/, CC0 1.0
 - "Brick Falling.mp3" by LittleRainySeasons, https://freesound.org/s/418861/, CC0 1.0
 - "Sand slidding out of shovel slowly.wav" by XfiXy8, https://freesound.org/s/467301/, CC0 1.0
 - "Tumbling Rocks" by Fission9, https://freesound.org/s/488660/, CC0 1.0

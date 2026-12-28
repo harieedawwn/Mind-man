@@ -1,5 +1,5 @@
 // The cue table: what every event of the rules sounds like, or why it is silent on purpose. Data only; mixer.js decides, graph.js plays.
-// An event looks for the narrowest name first: "mood.furious.ram", "mood.furious", "strike.ram", then "strike".
+// An event looks for the narrowest name first: "mood.furious.ram", "mood.furious", "strike.ram", then "strike". A second wound is "break.2".
 // sound: name in sounds.json (built by lab/sound/make.py). Repeats walk through its takes; pitch is never random.
 // gap: seconds before the same cue may sound again.
 // rank: who wins when too much is loud. duck: how far everything that is not danger steps back, for how long.
@@ -25,8 +25,10 @@ const EVENT_CUES = {
   hoof: { sound: 'hoof', rank: 7, moves: 'strike' },
   crash: { sound: 'crash', rank: 7, ends: 'strike', duck: [0.6, 0.3] },
   break: { sound: 'break', rank: 5, stops: ['windup', 'commit', 'strike'], climb: 'trick' },
+  chip: { sound: 'chip', rank: 5 },
   seal: { sound: 'seal', rank: 5, climb: 'trick' },
-  column: { sound: 'seal', rank: 6, delay: 0.12 }, // stone breaks: the seal's sound until it has its own
+  'break.2': { sound: 'break2', rank: 6, stops: ['windup', 'commit', 'strike'], climb: 'trick' }, // his armour gives way
+  column: { sound: 'column', rank: 6 },
   door: { sound: 'door', rank: 2, delay: 0.25 },
   loot: { rank: 3, climb: 'chest' },
   prize: { sound: 'prize', rank: 6 },
@@ -70,5 +72,6 @@ export function cues() {
 }
 export function cueFor(e) {
   const all = cues();
+  if (e.k === 'break' && e.wounds === 2) return all['break.2'];
   return all[`${e.k}.${e.mood}.${e.type}`] || all[`${e.k}.${e.mood}`] || all[`${e.k}.${e.type}`] || all[e.k] || null;
 }

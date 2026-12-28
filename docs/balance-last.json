@@ -1,0 +1,27 @@
+{
+  "per": 300,
+  "rows": {
+    "first job, careful: gets out": 99.67,
+    "usual job, average: gets out": 67,
+    "usual job, good, heat 2: gets out": 88,
+    "strongroom opened by those who enter": 70.18,
+    "common room he searches, seconds": 11.7,
+    "common room, blows": 0.13,
+    "strongroom, seconds until open": 48.01,
+    "Focus empty per strongroom": 1.08,
+    "deaths by the headsman": 37.31,
+    "deaths by the headsman where he is": 44.25,
+    "deaths by the ram": 26.12,
+    "deaths by the ram where he is": 45.83,
+    "deaths in the pull of the lodestar": 33.93,
+    "deaths by the shade": 36.57,
+    "deaths by the shade where he is": 54.44,
+    "swap used, average player": 99.67,
+    "barrier used, average player": 35,
+    "anchor used, average player": 91.67,
+    "weak: chance to get out, greedy / usual": 0,
+    "weak: worth brought home, greedy / usual": 0,
+    "good: chance to get out, greedy / usual": 0.82,
+    "good: worth brought home, greedy / usual": 1.46
+  }
+}
